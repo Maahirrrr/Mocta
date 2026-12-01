@@ -172,8 +172,8 @@ export function buildEmptySnapshot(): CritiqueSnapshot {
   return {
     verdictStatus: 'examining',
     classification: 'evidence-gap',
-    classificationMeaning: 'Submit a live thesis with your API key or proxy to inspect real assumptions.',
-    cognitiveTrap: 'Awaiting live evaluation',
+    classificationMeaning: 'Submit a claim to inspect load-bearing assumptions.',
+    cognitiveTrap: 'Waiting for your thesis',
     loadBearingAssumptions: [],
     missingEvidence: [],
     unansweredCounters: [],
@@ -210,8 +210,7 @@ export function buildSampleSeed(): { turns: ChatTurn[]; snapshot: CritiqueSnapsh
       verdictStatus: 'examining',
       classification: 'evidence-gap',
       classificationMeaning: classificationMeaning('evidence-gap'),
-      cognitiveTrap:
-        'Design-as-Distribution Assumption (observed pattern in sample prompt, not clinical diagnosis)',
+      cognitiveTrap: 'Design-as-Distribution Assumption',
       loadBearingAssumptions: [
         'Target buyers are actively searching for a replacement today.',
         'Product quality alone triggers unprompted referrals.',
@@ -223,7 +222,7 @@ export function buildSampleSeed(): { turns: ChatTurn[]; snapshot: CritiqueSnapsh
         'How will the first 20 strangers discover this product if organic growth stays zero?',
       ],
       falsificationTest48h:
-        'Sample 48h test: Put the core offer in front of 5 real buyers directly and measure booked pilots.',
+        'Put the core offer in front of 5 real buyers directly and measure booked pilots.',
     },
   };
 }

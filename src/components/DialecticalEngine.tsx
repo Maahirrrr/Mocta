@@ -5,8 +5,6 @@ import {
   Copy,
   CornerDownLeft,
   Download,
-  FileText,
-  Info,
   KeyRound,
   RotateCcw,
   Send,
@@ -246,34 +244,32 @@ export const DialecticalEngine: React.FC = () => {
       className="w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
     >
       <div className="sheet-pad">
-        {/* Header + Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-6">
-          <div className="lg:col-span-6">
-            <h2
-              id="engine-heading"
-              data-reveal
-              className="font-serif-editorial text-[clamp(32px,3.6vw,52px)] leading-[1.02] tracking-[-0.03em] text-[#f7f6f2]"
-            >
-              State your thesis
-            </h2>
-          </div>
+        {/* Minimal Editorial Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <h2
+            id="engine-heading"
+            data-reveal
+            className="font-serif-editorial text-[clamp(32px,3.6vw,52px)] leading-[1.02] tracking-[-0.03em] text-[#f7f6f2]"
+          >
+            State your thesis
+          </h2>
 
-          <div className="lg:col-span-6 flex flex-wrap items-center lg:justify-end gap-3">
-            <label className="inline-flex items-center gap-2 border border-[#2d2d2a] bg-[#20201e] px-3 py-1.5 text-[14px] text-[#f7f6f2] cursor-pointer">
+          <div className="flex flex-wrap items-center gap-5 text-[13.5px]">
+            <label className="inline-flex items-center gap-2 text-[#a3a29a] hover:text-[#f7f6f2] cursor-pointer transition-colors">
               <input
                 type="checkbox"
                 checked={memoryOn}
                 onChange={toggleConsent}
                 className="accent-[#2b8bf2]"
               />
-              <span>Opt-in Anti-Reset Memory</span>
+              <span>Anti-Reset Memory</span>
             </label>
 
             {storedPatterns.length > 0 && (
               <button
                 type="button"
                 onClick={eraseMemory}
-                className="border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] px-3 py-1.5 text-[14px] inline-flex items-center gap-1.5 transition-colors"
+                className="text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Erase ({storedPatterns.length})</span>
@@ -283,46 +279,23 @@ export const DialecticalEngine: React.FC = () => {
             <button
               type="button"
               onClick={() => setApiKeyOpen((v) => !v)}
-              className={`border px-3 py-1.5 text-[14px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+              className={`inline-flex items-center gap-1.5 font-medium transition-colors ${
                 apiKey.trim()
-                  ? 'border-[#2b8bf2] bg-[#20201e] text-[#f7f6f2]'
-                  : 'border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#f7f6f2]'
+                  ? 'text-[#2b8bf2]'
+                  : 'text-[#f7f6f2] hover:text-[#2b8bf2]'
               }`}
             >
               <KeyRound className="w-3.5 h-3.5 text-[#2b8bf2]" aria-hidden="true" />
-              <span>{apiKey.trim() ? 'BYO Key Active (Session)' : 'Add BYO API Key'}</span>
+              <span>{apiKey.trim() ? 'BYO Key · Active' : 'Add BYO API Key'}</span>
             </button>
           </div>
         </div>
 
-        {/* EU AI Act & India IT Rules Transparency Banner */}
-        <div
-          role="note"
-          aria-label="AI System Transparency Notice"
-          className="mb-6 border border-[#2d2d2a] bg-[#20201e] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[14.5px]"
-        >
-          <div className="flex items-start gap-3">
-            <Info className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
-            <div className="text-[#a3a29a] leading-relaxed max-w-[68ch]">
-              <strong className="font-medium text-[#f7f6f2]">
-                AI Transparency Notice (EU AI Act Art. 50 · India IT Rules / MeitY):
-              </strong>{' '}
-              Automated dialectical reasoning—not human counsel or clinical diagnosis. Live turns require your BYO key (kept solely in tab <code className="text-[#f7f6f2]">sessionStorage</code>) or a configured proxy URL.
-            </div>
-          </div>
-          <Link
-            to="/compliance"
-            className="shrink-0 text-[#2b8bf2] hover:underline font-medium self-start md:self-center"
-          >
-            Compliance specs -&gt;
-          </Link>
-        </div>
-
         {apiKeyOpen && (
-          <div data-ui className="mb-6 border border-[#2b8bf2]/60 bg-[#20201e] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-[13.5px] text-[#a3a29a] max-w-[60ch]">
-              Stored solely in this browser tab’s <code className="text-[#f7f6f2]">sessionStorage</code> and sent only to <code className="text-[#f7f6f2]">api.openai.com</code>. Never logged or persisted to any MOCTA server.
-            </div>
+          <div data-ui className="mb-5 border border-[#2d2d2a] bg-[#20201e] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-[13px] text-[#a3a29a]">
+              Kept solely in this tab’s <code className="text-[#f7f6f2]">sessionStorage</code>; sent directly to <code className="text-[#f7f6f2]">api.openai.com</code>.
+            </span>
             <div className="flex items-center gap-2 shrink-0">
               <input
                 type="password"
@@ -354,10 +327,10 @@ export const DialecticalEngine: React.FC = () => {
 
         {/* Two-Column Instrument */}
         <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#2d2d2a] bg-[#171716]">
-          {/* Left 7 Cols: Chatbox + Core & Philosophy Lenses */}
+          {/* Left 7 Cols: Minimal Lens Underline Strip + Thread + Composer */}
           <div data-ui className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#2d2d2a]">
-            <div className="p-4 border-b border-[#2d2d2a] bg-[#20201e] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="px-4 border-b border-[#2d2d2a] flex items-center justify-between gap-3 bg-[#1b1b19]">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-0.5">
                 {LENSES.map((item) => {
                   const active = lens === item.id;
                   return (
@@ -367,10 +340,10 @@ export const DialecticalEngine: React.FC = () => {
                       disabled={loading}
                       onClick={() => setLens(item.id)}
                       title={item.hint}
-                      className={`px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 disabled:opacity-50 ${
+                      className={`shrink-0 py-3 text-[13px] font-medium border-b-2 transition-colors duration-150 disabled:opacity-50 ${
                         active
-                          ? 'bg-[#2b8bf2] text-[#ffffff]'
-                          : 'bg-[#171716] border border-[#2d2d2a] text-[#a3a29a] hover:text-[#f7f6f2]'
+                          ? 'border-[#2b8bf2] text-[#f7f6f2]'
+                          : 'border-transparent text-[#7b7f8a] hover:text-[#f7f6f2]'
                       }`}
                     >
                       {item.label}
@@ -379,87 +352,67 @@ export const DialecticalEngine: React.FC = () => {
                 })}
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={startFreshThesis}
-                  className="border border-[#2d2d2a] bg-[#171716] hover:bg-[#242422] disabled:opacity-40 text-[#a3a29a] hover:text-[#f7f6f2] px-3 py-1.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Clear</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleEndConvo}
-                  disabled={turns.length === 0 || loading}
-                  className="bg-[#1C1C1B] border border-[#2d2d2a] hover:bg-[#D9603A] hover:border-[#D9603A] disabled:opacity-40 text-[#F4EFE6] px-4 py-1.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors duration-200"
-                >
-                  <FileText className="w-3.5 h-3.5 text-[#FFD0B8]" aria-hidden="true" />
-                  <span>End Convo</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Starter Claim Chips */}
-            <div className="px-4 py-2.5 border-b border-[#2d2d2a] flex items-center gap-2 overflow-x-auto bg-[#171716]">
-              <span className="text-[12.5px] text-[#a3a29a] shrink-0">Try:</span>
-              {STARTER_CLAIMS.map((sample) => (
-                <button
-                  key={sample.tag}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => submitThesisOrReply(sample.text)}
-                  className="shrink-0 text-[12.5px] px-2.5 py-1 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] hover:text-[#2b8bf2] disabled:opacity-45 text-[#f7f6f2] transition-colors"
-                >
-                  {sample.tag}
-                </button>
-              ))}
-              {turns.length === 0 && (
-                <button
-                  type="button"
-                  onClick={loadSamplePreview}
-                  className="shrink-0 text-[12.5px] px-2.5 py-1 text-[#a3a29a] hover:text-[#f7f6f2] underline"
-                >
-                  Load sample
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={loading || turns.length === 0}
+                onClick={startFreshThesis}
+                className="shrink-0 text-[12.5px] text-[#7b7f8a] hover:text-[#f7f6f2] disabled:opacity-30 inline-flex items-center gap-1.5 py-2 transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                <span>Clear</span>
+              </button>
             </div>
 
             {/* Thread */}
             <div
               ref={chatScrollRef}
-              className="flex-1 min-h-[340px] max-h-[460px] overflow-y-auto p-5 flex flex-col gap-4 bg-[#171716]"
+              className="flex-1 min-h-[340px] max-h-[460px] overflow-y-auto p-5 flex flex-col gap-5 bg-[#171716]"
             >
               {turns.length === 0 ? (
-                <div className="my-auto text-center px-4 py-8">
+                <div className="my-auto text-center px-4 py-8 flex flex-col items-center">
                   <p className="font-serif-editorial text-[26px] text-[#f7f6f2] mb-2">
-                    What do you believe that you want challenged?
+                    What belief do you want challenged?
                   </p>
-                  <p className="text-[14.5px] text-[#a3a29a] max-w-[40ch] mx-auto">
+                  <p className="text-[14px] text-[#a3a29a] max-w-[38ch] mb-5">
                     {isLiveConfigured
-                      ? 'Submit a claim below to begin live Socratic interrogation.'
-                      : 'Add your OpenAI API key above to run live LLM critique under any lens.'}
+                      ? 'Submit a claim below to begin live interrogation.'
+                      : 'Add your BYO API key above to run live critique under any lens.'}
                   </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    {STARTER_CLAIMS.map((sample) => (
+                      <button
+                        key={sample.tag}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => submitThesisOrReply(sample.text)}
+                        className="text-[12.5px] px-3 py-1.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] hover:text-[#f7f6f2] disabled:opacity-45 text-[#a3a29a] transition-colors"
+                      >
+                        {sample.tag}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={loadSamplePreview}
+                      className="text-[12.5px] px-2.5 py-1.5 text-[#7b7f8a] hover:text-[#f7f6f2] underline"
+                    >
+                      Load sample
+                    </button>
+                  </div>
                 </div>
               ) : (
                 turns.map((turn) => {
                   const isUser = turn.role === 'user';
+                  const lensTitle =
+                    LENSES.find((l) => l.id === (turn.lens || 'first-principles'))?.label ||
+                    turn.lens ||
+                    'First-Principles';
                   return (
                     <div
                       key={turn.id}
                       className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                     >
-                      <span className="text-[12px] text-[#a3a29a] mb-1">
-                        {isUser
-                          ? `You · ${turn.isSample ? 'Sample' : turn.timestamp}`
-                          : `MOCTA AI (${turn.lens || 'first-principles'}${
-                              turn.isSample
-                                ? ' · Sample Preview'
-                                : turn.classification
-                                ? ` · ${classificationLabel(turn.classification)}`
-                                : ''
-                            })`}
+                      <span className="text-[11.5px] text-[#7b7f8a] mb-1">
+                        {isUser ? 'You' : `MOCTA · ${lensTitle}`}
                       </span>
                       <div
                         className={`max-w-[92%] px-4 py-3 text-[14.5px] leading-[1.55] whitespace-pre-line ${
@@ -508,7 +461,7 @@ export const DialecticalEngine: React.FC = () => {
                 e.preventDefault();
                 submitThesisOrReply();
               }}
-              className="p-4 border-t border-[#2d2d2a] bg-[#20201e] flex flex-col sm:flex-row gap-2.5"
+              className="p-4 border-t border-[#2d2d2a] bg-[#1b1b19] flex flex-col sm:flex-row gap-2.5"
             >
               <input
                 type="text"
@@ -517,8 +470,8 @@ export const DialecticalEngine: React.FC = () => {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
                   turns.filter((t) => !t.isSample).length === 0
-                    ? 'I believe my startup can grow without paid marketing...'
-                    : 'Defend your thesis with concrete evidence...'
+                    ? 'State a belief, strategy, or bet...'
+                    : 'Respond with concrete evidence...'
                 }
                 aria-label="Enter thesis or response"
                 className="flex-1 bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[14.5px] text-[#f7f6f2] placeholder:text-[#7b7f8a] disabled:opacity-50 focus:outline-none focus:border-[#2b8bf2]"
@@ -536,7 +489,7 @@ export const DialecticalEngine: React.FC = () => {
                   {loading
                     ? 'Thinking...'
                     : turns.filter((t) => !t.isSample).length === 0
-                    ? 'Challenge Thesis'
+                    ? 'Challenge'
                     : 'Reply'}
                 </span>
                 {turns.filter((t) => !t.isSample).length === 0 ? (
@@ -548,17 +501,17 @@ export const DialecticalEngine: React.FC = () => {
             </form>
           </div>
 
-          {/* Right 5 Cols: Live Blindspot Sheet OR Portable AI Brief */}
-          <div data-ui className="lg:col-span-5 flex flex-col bg-[#20201e]">
+          {/* Right 5 Cols: Minimal Live Blindspot Sheet OR Portable AI Brief */}
+          <div data-ui className="lg:col-span-5 flex flex-col bg-[#1b1b19]">
             {!convoEnded ? (
-              <div className="p-6 flex flex-col justify-between h-full gap-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#2d2d2a] mb-4">
+              <div className="p-6 flex flex-col justify-between h-full gap-6">
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#2d2d2a]">
                     <span className="text-[14px] font-semibold text-[#f7f6f2]">
-                      Live Blindspot Sheet
+                      Blindspot Sheet
                     </span>
                     <span
-                      className={`text-[12.5px] font-medium px-2.5 py-0.5 border ${
+                      className={`text-[12px] font-medium px-2.5 py-0.5 border ${
                         snapshot.verdictStatus === 'survived'
                           ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
                           : 'border-[#2d2d2a] bg-[#171716] text-[#2b8bf2]'
@@ -569,55 +522,49 @@ export const DialecticalEngine: React.FC = () => {
                   </div>
 
                   {memoryOn && storedPatterns.length > 0 && (
-                    <div className="mb-4 p-3 bg-[#171716] border border-[#2b8bf2]/50 text-[12.5px]">
-                      <div className="flex items-center gap-1.5 text-[#2b8bf2] font-medium mb-1">
+                    <div className="p-3 bg-[#171716] border-l-2 border-[#2b8bf2] text-[12.5px]">
+                      <div className="flex items-center gap-1.5 text-[#2b8bf2] font-medium mb-0.5">
                         <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Anti-Reset Memory (Local Opt-In)</span>
+                        <span>Recurring Pattern</span>
                       </div>
                       <p className="text-[#a3a29a]">
-                        Recurring theme: {storedPatterns[0].theme} ({storedPatterns[0].occurrences}×).
+                        {storedPatterns[0].theme} ({storedPatterns[0].occurrences}×)
                       </p>
                     </div>
                   )}
 
-                  <div className="mb-4">
-                    <span className="text-[12.5px] text-[#a3a29a] block mb-1">
-                      Cognitive Trap / Observed Pattern
+                  <div>
+                    <span className="text-[12px] text-[#7b7f8a] block mb-1">
+                      Observed Pattern
                     </span>
-                    <p className="text-[13.5px] font-medium text-[#f7f6f2] leading-snug mb-1">
+                    <p className="text-[14px] font-medium text-[#f7f6f2] leading-snug">
                       {snapshot.cognitiveTrap}
-                    </p>
-                    <p className="text-[13px] text-[#a3a29a] leading-snug">
-                      {snapshot.classificationMeaning}
                     </p>
                   </div>
 
-                  <div className="mb-4">
-                    <span className="text-[12.5px] text-[#a3a29a] block mb-1.5">
+                  <div>
+                    <span className="text-[12px] text-[#7b7f8a] block mb-2">
                       Load-Bearing Assumptions ({snapshot.loadBearingAssumptions.length})
                     </span>
                     {snapshot.loadBearingAssumptions.length > 0 ? (
-                      <ul className="space-y-1.5">
+                      <ul className="space-y-2 border-l border-[#2d2d2a] pl-3">
                         {snapshot.loadBearingAssumptions.map((item, i) => (
-                          <li
-                            key={i}
-                            className="text-[13px] text-[#f7f6f2] leading-snug bg-[#171716] border border-[#2d2d2a] p-2.5"
-                          >
+                          <li key={i} className="text-[13px] text-[#d5d4cc] leading-snug">
                             {item}
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-[13px] text-[#a3a29a]">None flagged yet.</p>
+                      <p className="text-[13px] text-[#7b7f8a]">None flagged yet.</p>
                     )}
                   </div>
 
                   <div>
-                    <span className="text-[12.5px] text-[#a3a29a] block mb-1">
-                      48-Hour Falsification Experiment
+                    <span className="text-[12px] text-[#7b7f8a] block mb-1">
+                      48h Validation Test
                     </span>
-                    <p className="text-[13px] text-[#f7f6f2] leading-relaxed">
-                      {snapshot.falsificationTest48h || 'Will populate from live evaluation.'}
+                    <p className="text-[13px] text-[#d5d4cc] leading-relaxed">
+                      {snapshot.falsificationTest48h || 'Updates from live evaluation.'}
                     </p>
                   </div>
                 </div>
@@ -627,7 +574,7 @@ export const DialecticalEngine: React.FC = () => {
                   disabled={turns.length === 0 || loading}
                   onClick={handleEndConvo}
                   label="End Convo"
-                  sublabel="Generate full portable AI brief"
+                  sublabel="Generate portable AI brief"
                 />
               </div>
             ) : (
@@ -636,10 +583,10 @@ export const DialecticalEngine: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2d2d2a]">
                     <div>
                       <span className="text-[14px] font-semibold text-[#f7f6f2] block">
-                        Portable Intelligence Handoff
+                        Portable Brief
                       </span>
-                      <span className="text-[12.5px] text-[#a3a29a] tabular">
-                        {promptWordCount} words · includes AI provenance tag
+                      <span className="text-[12px] text-[#7b7f8a] tabular">
+                        {promptWordCount} words · AI-tagged
                       </span>
                     </div>
                     <button
@@ -647,7 +594,7 @@ export const DialecticalEngine: React.FC = () => {
                       onClick={() => setConvoEnded(false)}
                       className="text-[12.5px] text-[#2b8bf2] hover:underline shrink-0"
                     >
-                      Back to chat
+                      Back
                     </button>
                   </div>
 
@@ -725,6 +672,17 @@ export const DialecticalEngine: React.FC = () => {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Quiet Single-Line Transparency Footer */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#7b7f8a]">
+          <span>
+            AI-generated dialectical critique (non-clinical) · Live BYO key stays in tab{' '}
+            <code className="text-[#a3a29a]">sessionStorage</code>
+          </span>
+          <Link to="/compliance" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            Compliance specs -&gt;
+          </Link>
         </div>
       </div>
     </section>
