@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from '../lib/router';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { SKY_ASSETS } from '../lib/assets';
 import { mountSkyTearCanvas } from '../lib/skyTearShader';
@@ -63,9 +64,9 @@ export const CtaFooter: React.FC = () => {
     <footer
       id="night-band"
       ref={footerRef}
-      className="w-full pt-4 pb-8 bg-[#ffffff] text-[#14161c]"
+      className="w-full pt-4 pb-8 text-[#f7f6f2]"
     >
-      {/* Sky-to-Night Tear Band (inset inside the white sheet) */}
+      {/* Sky-to-Night Tear Band */}
       <div
         className="relative w-full h-[clamp(300px,31vw,460px)] overflow-hidden bg-cover bg-center mb-10"
         style={{ backgroundImage: `url("${SKY_ASSETS.skyPlaceholder}")` }}
@@ -78,85 +79,93 @@ export const CtaFooter: React.FC = () => {
           }`}
         />
 
-        {/* Overlay Typography & CTA */}
         <div className="pointer-events-none absolute inset-0 sheet-pad py-[clamp(24px,3.2vw,44px)] flex flex-col justify-between z-10">
-          <h2 className="font-serif-editorial text-[clamp(36px,4.4vw,64px)] leading-[0.98] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+          <h2 className="font-serif-editorial text-[clamp(36px,4.4vw,64px)] leading-[0.98] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_2px_18px_rgba(0,0,0,0.72)]">
             <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
               <span data-line style={{ ['--i' as string]: 0 }}>
-                Question Every
+                QUESTION EVERY
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
               <span data-line style={{ ['--i' as string]: 1 }}>
-                Assumption
+                ASSUMPTION.
               </span>
             </span>
           </h2>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <p className="text-[16px] text-[#ffffff] leading-relaxed max-w-[40ch] drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
-              Every thesis, blindspot, and counter-argument tested in one place—then exported cleanly to any AI.
+            <p className="text-[16px] text-[#ffffff] leading-relaxed max-w-[40ch] drop-shadow-[0_1px_8px_rgba(0,0,0,0.5)]">
+              Challenge assumptions. Expose blindspots. Make decisions that survive scrutiny.
             </p>
 
-            <a
-              href="#engine"
-              className="pointer-events-auto self-start sm:self-end h-[52px] px-[32px] bg-[#ffffff] hover:bg-[#2b8bf2] text-[#14161c] hover:text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
+            <Link
+              to="/engine"
+              className="pointer-events-auto self-start sm:self-end h-[52px] px-[32px] bg-[#171716] border border-[#2d2d2a] hover:bg-[#2b8bf2] hover:border-[#2b8bf2] text-[#f7f6f2] hover:text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
             >
-              Test a Thesis
-            </a>
+              Open Live Engine
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* Studio Links + Resizing MOCTA Wordmark + Legal Row */}
+      {/* Navigation Directory + Governance + Resizing White MOCTA Wordmark */}
       <div className="sheet-pad">
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#e6e7ea] text-[13.5px]">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#2d2d2a] text-[13.5px]">
           <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
-            <span className="font-semibold text-[#14161c] mb-1">Mocta</span>
-            <a href="#engine" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Dialectical Engine
-            </a>
-            <a href="#features" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Method
-            </a>
-            <a href="#capabilities" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Mocta vs Yes-Man AI
-            </a>
-            <a href="#pricing" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Plans
-            </a>
+            <span className="font-semibold text-[#f7f6f2] mb-1">Product</span>
+            <Link to="/" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+              Overview
+            </Link>
+            <Link to="/engines" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+              5 Reasoning Engines
+            </Link>
+            <Link to="/engine" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+              Live Arena
+            </Link>
+            <Link to="/pricing" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+              Pricing &amp; Roadmap
+            </Link>
           </div>
 
           <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
-            <span className="font-semibold text-[#14161c] mb-1">Channels</span>
+            <span className="font-semibold text-[#f7f6f2] mb-1">Governance &amp; Legal</span>
+            <Link to="/compliance" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+              EU AI Act &amp; India Governance
+            </Link>
+            <Link to="/privacy" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+              Privacy Policy (DPDPA / GDPR)
+            </Link>
+            <Link to="/terms" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+              Terms of Use
+            </Link>
             <a
               href="https://github.com/Maahirrrr/Mocta"
               target="_blank"
               rel="noreferrer"
-              className="text-[#7b7f8a] hover:text-[#14161c] transition-colors"
+              className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
             >
-              GitHub
-            </a>
-            <a
-              href="mailto:hello@mocta.design"
-              className="text-[#7b7f8a] hover:text-[#14161c] transition-colors"
-            >
-              hello@mocta.design
+              GitHub Source
             </a>
           </div>
 
-          <div className="col-span-2 md:col-span-6 flex flex-col md:items-end justify-between gap-2 text-[#7b7f8a]">
+          <div className="col-span-2 md:col-span-6 flex flex-col md:items-end justify-between gap-2 text-[#a3a29a]">
             <div className="md:text-right">
-              <span className="font-semibold text-[#14161c] block mb-1">Studio Clock</span>
-              <span className="tabular text-[#14161c] font-medium">{timeStr} IST</span>
+              <span className="font-semibold text-[#f7f6f2] block mb-1">Contact &amp; Clock</span>
+              <a
+                href="mailto:hello@mocta.design"
+                className="text-[#f7f6f2] underline underline-offset-4 mr-3"
+              >
+                hello@mocta.design
+              </a>
+              <span className="tabular text-[#a3a29a]">{timeStr} IST</span>
             </div>
-            <p className="md:text-right max-w-[38ch]">
-              Anti-sycophancy AI grounded in dialectics, behavioral psychology, and portable reasoning handoffs.
+            <p className="md:text-right max-w-[44ch]">
+              MOCTA is an AI-assisted dialectical software preview. Outputs require independent human judgment and never constitute legal, financial, or medical advice.
             </p>
           </div>
         </div>
 
-        {/* Expanding Monumental MOCTA Wordmark */}
+        {/* Expanding Monumental White MOCTA Wordmark */}
         <div className="w-full overflow-hidden select-none pt-8 pb-5">
           <motion.div
             style={{ height: logoHeight }}
@@ -169,13 +178,13 @@ export const CtaFooter: React.FC = () => {
                 preserveAspectRatio="none"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                aria-label="Mocta"
+                aria-label="MOCTA"
               >
                 <path
                   fillRule="evenodd"
                   clipRule="evenodd"
                   d={moctaPath}
-                  fill="#14161c"
+                  fill="#f7f6f2"
                 />
               </svg>
 
@@ -187,9 +196,15 @@ export const CtaFooter: React.FC = () => {
           </motion.div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13.5px] text-[#7b7f8a] pt-2">
-          <span>&copy; 2026 Mocta Studio</span>
-          <span>Privacy · Terms · Status</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13.5px] text-[#a3a29a] pt-2">
+          <span>&copy; 2026 MOCTA · The Dialectical Thinking Engine</span>
+          <span>
+            <Link to="/compliance" className="hover:text-[#f7f6f2]">AI Transparency</Link>
+            {' · '}
+            <Link to="/privacy" className="hover:text-[#f7f6f2]">Privacy</Link>
+            {' · '}
+            <Link to="/terms" className="hover:text-[#f7f6f2]">Terms</Link>
+          </span>
         </div>
       </div>
     </footer>

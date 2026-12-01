@@ -7,13 +7,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        backdrop: "#bdbdbd",
-        paper: "#ffffff",
+        backdrop: "#0c0c0b",
+        paper: "#171716",
+        surface: "#20201e",
         skyBlue: "#2b8bf2",
         skyBlueHover: "#1f78dc",
-        ink: "#14161c",
-        mutedInk: "#7b7f8a",
-        hairline: "#e6e7ea",
+        ember: "#d9603a",
+        ink: "#f7f6f2",
+        mutedInk: "#a3a29a",
+        hairline: "#2d2d2a",
       },
       fontFamily: {
         sans: ["'Inter Tight'", "'Helvetica Neue'", "Arial", "sans-serif"],

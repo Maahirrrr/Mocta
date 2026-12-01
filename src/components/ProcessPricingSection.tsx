@@ -1,185 +1,149 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { Link } from '../lib/router';
+import { ArrowUpRight } from 'lucide-react';
 
-interface Addon {
-  id: string;
-  label: string;
-  price: number;
-  summary: string;
+interface LaunchPlan {
+  id: 'free' | 'solo' | 'founder' | 'studio';
+  name: string;
+  price: string;
+  cadence: string;
+  features: string;
+  status: string;
 }
 
-const addons: Addon[] = [
+const PLANS: LaunchPlan[] = [
   {
-    id: 'memory',
-    label: 'Pattern & Blindspot Memory',
-    price: 12,
-    summary: 'Tracks recurring cognitive traps across months',
+    id: 'free',
+    name: 'Free Preview',
+    price: '₹0',
+    cadence: 'always free locally',
+    features: 'Browser dialectical debates and full End Convo portable prompt exports',
+    status: 'Live in browser now',
   },
   {
-    id: 'pitch',
-    label: 'Pitch & Memo Stress-Test',
-    price: 19,
-    summary: 'Upload decks or memos to surface investor objections',
+    id: 'solo',
+    name: 'Solo',
+    price: '₹499',
+    cadence: '/ month (test price)',
+    features: 'Expanded fine-tuned LLM sessions and cloud-synced conversation history',
+    status: 'Upcoming India-market hypothesis',
   },
   {
-    id: 'handoff-pro',
-    label: 'Custom Studio Prompt Schemas',
-    price: 25,
-    summary: 'Tailored End-Convo prompt templates for Cursor & Claude',
+    id: 'founder',
+    name: 'Founder',
+    price: '₹1,499',
+    cadence: '/ month (test price)',
+    features: 'Consent-gated Blindspot Memory, pitch deck & memo stress-testing',
+    status: 'Primary launch wedge for founders',
+  },
+  {
+    id: 'studio',
+    name: 'Studio',
+    price: 'Custom',
+    cadence: 'team scope',
+    features: 'Shared team debate rooms and bespoke reasoning frameworks',
+    status: 'On request',
   },
 ];
 
 export const ProcessPricingSection: React.FC = () => {
-  const [tier, setTier] = useState<'solo' | 'founder' | 'lab'>('founder');
-  const [selectedAddons, setSelectedAddons] = useState<string[]>(['memory']);
+  const [selectedId, setSelectedId] = useState<LaunchPlan['id']>('founder');
+  const current = PLANS.find((p) => p.id === selectedId) || PLANS[2];
 
-  const toggleAddon = (id: string) => {
-    setSelectedAddons((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const basePrices: Record<'solo' | 'founder' | 'lab', { price: number; name: string; cadence: string }> = {
-    solo: { price: 15, name: 'Solo Thinker', cadence: '/ mo' },
-    founder: { price: 29, name: 'Founder Pro', cadence: '/ mo' },
-    lab: { price: 490, name: 'Custom Studio Audit', cadence: ' sprint' },
-  };
-
-  const addonTotal = addons
-    .filter((a) => selectedAddons.includes(a.id))
-    .reduce((sum, a) => sum + a.price, 0);
-  const total = basePrices[tier].price + addonTotal;
-
-  const chosenNames = addons
-    .filter((a) => selectedAddons.includes(a.id))
-    .map((a) => a.label)
-    .join(', ');
-
-  const mailSubject = encodeURIComponent(`Mocta Plan: ${basePrices[tier].name}`);
+  const mailSubject = encodeURIComponent(`MOCTA Early Access Interest: ${current.name}`);
   const mailBody = encodeURIComponent(
-    `Plan: ${basePrices[tier].name}\nModules: ${chosenNames || 'Core'}\nEstimate: $${total.toLocaleString()}${basePrices[tier].cadence}\n\nWhat I want to test with Mocta:`
+    `Interested Tier (Proposed Hypothesis): ${current.name} (${current.price})\nRole (Founder / Investor / Researcher): \nMain decision I want to stress-test:`
   );
 
   return (
     <section
       id="pricing"
       aria-labelledby="pricing-heading"
-      className="w-full py-[clamp(56px,7vw,96px)] bg-[#ffffff] text-[#14161c] border-t border-[#e6e7ea]"
+      className="w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
     >
       <div className="sheet-pad">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div data-reveal className="lg:col-span-5 flex flex-col gap-5">
             <h2
               id="pricing-heading"
-              className="font-serif-editorial text-[clamp(38px,4.2vw,58px)] leading-[0.98] tracking-[-0.03em] text-[#14161c] max-w-[13ch]"
+              className="font-serif-editorial text-[clamp(32px,3.8vw,54px)] leading-[0.98] tracking-[-0.03em] text-[#f7f6f2] max-w-[15ch]"
             >
-              Plans for deep thinking
+              Launch plans &amp; roadmap
             </h2>
-            <p className="text-[17px] text-[#7b7f8a] leading-relaxed max-w-[30ch]">
-              Run local tests free above, or configure hosted blindspot tracking and founder pitch stress-testing.
+            <p className="text-[17px] text-[#a3a29a] leading-relaxed max-w-[34ch]">
+              Built first as a <strong className="text-[#f7f6f2] font-medium">Founder Thinking Engine</strong>, expanding toward universal critical inquiry.
             </p>
+            <p className="text-[13.5px] text-[#a3a29a] border-l-2 border-[#2b8bf2] pl-3.5 leading-relaxed max-w-[38ch]">
+              <strong className="text-[#f7f6f2] font-medium">Full Transparency:</strong> Prices below are proposed India-market willingness-to-pay test hypotheses for hosted fine-tuned LLM access—not live recurring billing today.
+            </p>
+            <Link
+              to="/pricing"
+              className="self-start text-[14.5px] font-medium text-[#2b8bf2] hover:underline"
+            >
+              View full 5-stage build roadmap -&gt;
+            </Link>
           </div>
 
           <div
             data-ui
             data-reveal
             style={{ ['--rd' as string]: '90ms' }}
-            className="lg:col-span-7 border border-[#e6e7ea] bg-[#fafbfc] p-6 md:p-8 flex flex-col gap-6"
+            className="lg:col-span-7 border border-[#2d2d2a] bg-[#20201e] p-6 md:p-8 flex flex-col gap-5"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {(
-                [
-                  { id: 'solo', title: 'Solo Thinker', price: '$15/mo' },
-                  { id: 'founder', title: 'Founder Pro', price: '$29/mo' },
-                  { id: 'lab', title: 'Custom Lab', price: '$490' },
-                ] as const
-              ).map((item) => {
-                const isSelected = tier === item.id;
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {PLANS.map((plan) => {
+                const isSelected = selectedId === plan.id;
                 return (
                   <button
-                    key={item.id}
+                    key={plan.id}
                     type="button"
-                    onClick={() => setTier(item.id)}
-                    className={`p-4 text-left border transition-colors duration-150 ${
+                    onClick={() => setSelectedId(plan.id)}
+                    className={`p-5 text-left border transition-colors duration-150 flex flex-col justify-between gap-3 ${
                       isSelected
                         ? 'bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]'
-                        : 'bg-[#ffffff] border-[#e6e7ea] text-[#14161c] hover:bg-[#f6f7f9]'
+                        : 'bg-[#171716] border-[#2d2d2a] text-[#f7f6f2] hover:bg-[#242422]'
                     }`}
                   >
-                    <span className="block text-[13.5px] font-medium">
-                      {item.title}
+                    <div className="flex items-baseline justify-between gap-2 w-full">
+                      <span className="text-[14.5px] font-medium">{plan.name}</span>
+                      <span
+                        className={`text-[12px] ${
+                          isSelected ? 'text-[#ffffff]/90' : 'text-[#a3a29a]'
+                        }`}
+                      >
+                        {plan.cadence}
+                      </span>
+                    </div>
+                    <span className="font-serif-editorial text-[34px] leading-none tabular block">
+                      {plan.price}
                     </span>
-                    <span className="font-serif-editorial text-[32px] leading-none tabular block mt-2">
-                      {item.price}
+                    <span
+                      className={`text-[13px] leading-snug ${
+                        isSelected ? 'text-[#ffffff]/95' : 'text-[#a3a29a]'
+                      }`}
+                    >
+                      {plan.features}
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex flex-col gap-2">
-              {addons.map((addon) => {
-                const active = selectedAddons.includes(addon.id);
-                return (
-                  <button
-                    key={addon.id}
-                    type="button"
-                    onClick={() => toggleAddon(addon.id)}
-                    aria-pressed={active}
-                    className={`w-full p-4 text-left border flex items-center justify-between gap-4 transition-colors duration-150 ${
-                      active
-                        ? 'bg-[#14161c] border-[#14161c] text-[#ffffff]'
-                        : 'bg-[#ffffff] border-[#e6e7ea] text-[#14161c] hover:bg-[#f6f7f9]'
-                    }`}
-                  >
-                    <div>
-                      <span className="block text-[15.5px] font-medium">
-                        {addon.label}
-                      </span>
-                      <span
-                        className={`text-[13.5px] ${
-                          active ? 'text-[#a5aab5]' : 'text-[#7b7f8a]'
-                        }`}
-                      >
-                        {addon.summary}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-medium tabular text-[14px]">
-                        +${addon.price}
-                      </span>
-                      <span
-                        className={`w-5 h-5 flex items-center justify-center ${
-                          active
-                            ? 'bg-[#2b8bf2] text-[#ffffff]'
-                            : 'bg-[#e6e7ea] text-transparent'
-                        }`}
-                      >
-                        {active ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : null}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#e6e7ea]">
+            <div className="pt-3 border-t border-[#2d2d2a] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-[13.5px] text-[#7b7f8a] block">
-                  Selected setup
+                <span className="text-[13px] text-[#a3a29a] block">
+                  {current.name} · {current.status}
                 </span>
-                <span className="font-serif-editorial text-[40px] leading-none tabular text-[#14161c]">
-                  ${total.toLocaleString()}
-                  <span>{basePrices[tier].cadence}</span>
+                <span className="font-serif-editorial text-[36px] leading-none tabular text-[#f7f6f2]">
+                  {current.price}
                 </span>
               </div>
 
               <a
                 href={`mailto:hello@mocta.design?subject=${mailSubject}&body=${mailBody}`}
-                className="bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-7 py-3.5 text-[15px] font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150"
+                className="bg-[#f7f6f2] hover:bg-[#2b8bf2] text-[#171716] hover:text-[#ffffff] px-7 py-3.5 text-[15px] font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150"
               >
-                <span>Request Early Access</span>
+                <span>Join Early Access List</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
