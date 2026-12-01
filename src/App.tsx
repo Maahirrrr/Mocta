@@ -2,23 +2,35 @@ import React, { useEffect } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
-import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { IntroSection } from './components/IntroSection';
+import { FeaturesSection } from './components/FeaturesSection';
 import { ServicesSection } from './components/ServicesSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { ProcessPricingSection } from './components/ProcessPricingSection';
 import { CtaFooter } from './components/CtaFooter';
 
 export const App: React.FC = () => {
-  // Smooth inertial scroll & single-shot section reveal observer
   useEffect(() => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
 
+    let disconnectObserver: (() => void) | undefined;
     if (calm || !('IntersectionObserver' in window)) {
       revealEls.forEach((el) => el.classList.add('is-in'));
     } else {
+      const revealVisible = () => {
+        const limit = window.innerHeight * 1.35;
+        for (const el of revealEls) {
+          if (!el.classList.contains('is-in')) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= limit) {
+              el.classList.add('is-in');
+            }
+          }
+        }
+      };
+
       const io = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -28,12 +40,15 @@ export const App: React.FC = () => {
             }
           }
         },
-        { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+        { rootMargin: '350px 0px 350px 0px', threshold: 0.01 }
       );
       revealEls.forEach((el) => io.observe(el));
-
-      // Cleanup observer on unmount
-      var disconnectObserver = () => io.disconnect();
+      revealVisible();
+      window.addEventListener('scroll', revealVisible, { passive: true });
+      disconnectObserver = () => {
+        io.disconnect();
+        window.removeEventListener('scroll', revealVisible);
+      };
     }
 
     if (calm) return () => disconnectObserver?.();
@@ -61,7 +76,7 @@ export const App: React.FC = () => {
         const el = document.querySelector(href);
         if (el) {
           e.preventDefault();
-          lenis.scrollTo(el as HTMLElement, { offset: -64, duration: 1.1 });
+          lenis.scrollTo(el as HTMLElement, { offset: -12, duration: 1.0 });
         }
       }
     };
@@ -77,16 +92,18 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-[100svh] bg-[#080808] text-[#f2f2f0] font-sans">
-      <Navbar />
-      <main>
-        <Hero />
-        <IntroSection />
-        <ServicesSection />
-        <CapabilitiesSection />
-        <ProcessPricingSection />
-      </main>
-      <CtaFooter />
+    <div className="min-h-[100svh] bg-[#bdbdbd] font-sans text-[#14161c]">
+      <div className="mocta-sheet">
+        <main>
+          <Hero />
+          <IntroSection />
+          <FeaturesSection />
+          <ServicesSection />
+          <CapabilitiesSection />
+          <ProcessPricingSection />
+        </main>
+        <CtaFooter />
+      </div>
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 
 interface ServiceItem {
@@ -123,15 +122,15 @@ export const ServicesSection: React.FC = () => {
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="w-full py-20 md:py-28 bg-[#080808] text-[#f2f2f0]"
+      className="w-full py-[clamp(56px,7vw,96px)] bg-[#ffffff] text-[#14161c] border-t border-[#e6e7ea]"
     >
-      <div className="mocta-wrap">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-12 md:mb-14">
+      <div className="sheet-pad">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-10 md:mb-12">
           <div className="md:col-span-7">
             <h2
               id="services-heading"
               data-reveal
-              className="font-compressed text-[length:var(--step-head)] leading-[0.9] tracking-[-0.03em] text-[#f2f2f0]"
+              className="font-serif-editorial text-[clamp(34px,3.75vw,54px)] leading-[1.02] tracking-[-0.03em] text-[#14161c]"
             >
               What we build
             </h2>
@@ -139,16 +138,17 @@ export const ServicesSection: React.FC = () => {
           <div className="md:col-span-5">
             <p
               data-reveal
-              style={{ ['--rd' as string]: '80ms' }}
-              className="text-[length:var(--step-body)] text-[#a1a19e] leading-relaxed"
+              style={{ ['--rd' as string]: '70ms' }}
+              className="text-[17px] text-[#7b7f8a] leading-relaxed"
             >
-              Websites, branding, apps, and AI systems built for launch.
+              Websites, branding, apps, and AI systems shipped for launch.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-7 flex flex-col gap-2">
+          {/* 7 Interactive Services Index */}
+          <div className="lg:col-span-7 flex flex-col border-t border-[#e6e7ea]">
             {servicesData.map((service, idx) => {
               const isSelected = activeId === service.id;
               const isMobileOpen = mobileOpenId === service.id;
@@ -156,8 +156,8 @@ export const ServicesSection: React.FC = () => {
                 <div
                   key={service.id}
                   data-reveal
-                  style={{ ['--rd' as string]: `${idx * 45}ms` }}
-                  className="w-full"
+                  style={{ ['--rd' as string]: `${idx * 40}ms` }}
+                  className="w-full border-b border-[#e6e7ea]"
                 >
                   <button
                     type="button"
@@ -168,23 +168,31 @@ export const ServicesSection: React.FC = () => {
                       setMobileOpenId(isMobileOpen ? null : service.id);
                     }}
                     aria-expanded={isMobileOpen}
-                    className={`w-full text-left px-5 py-5 md:py-6 flex items-center justify-between gap-4 transition-[background-color,opacity,transform] duration-200 ${
+                    className={`w-full text-left px-4 py-5 flex items-center justify-between gap-4 transition-colors duration-200 ${
                       isSelected
-                        ? 'bg-[#141414] opacity-100'
-                        : 'bg-transparent opacity-60 hover:opacity-95'
+                        ? 'bg-[#f6f7f9] text-[#14161c]'
+                        : 'bg-[#ffffff] text-[#7b7f8a] hover:bg-[#fafbfc] hover:text-[#14161c]'
                     }`}
                   >
-                    <span className="font-compressed text-[length:var(--step-head)] leading-none tracking-[-0.02em] text-[#f2f2f0]">
-                      {service.title}
+                    <span className="font-serif-editorial text-[clamp(24px,2.5vw,34px)] leading-none tracking-[-0.025em] text-inherit flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`w-1.5 h-1.5 transition-colors duration-200 ${
+                          isSelected ? 'bg-[#2b8bf2]' : 'bg-transparent'
+                        }`}
+                      />
+                      <span>{service.title}</span>
                     </span>
 
                     <span className="flex items-center gap-3 shrink-0">
-                      <span className="text-[length:var(--step-small)] text-[#a1a19e]">
+                      <span className="text-[13.5px] text-[#7b7f8a]">
                         {service.subtitle}
                       </span>
                       <ArrowUpRight
                         className={`w-4 h-4 transition-transform duration-200 ${
-                          isSelected ? 'text-[#f2f2f0] translate-x-0.5 -translate-y-0.5' : 'text-[#a1a19e]'
+                          isSelected
+                            ? 'text-[#2b8bf2] translate-x-0.5 -translate-y-0.5'
+                            : 'text-[#7b7f8a]'
                         }`}
                         aria-hidden="true"
                       />
@@ -192,19 +200,19 @@ export const ServicesSection: React.FC = () => {
                   </button>
 
                   {isMobileOpen && (
-                    <div className="lg:hidden bg-[#141414] px-5 pb-6 flex flex-col gap-4">
+                    <div className="lg:hidden bg-[#f6f7f9] px-4 pb-5 pt-2 flex flex-col gap-3">
                       <img
                         src={service.posterSrc}
                         alt={`${service.title} preview frame`}
                         width={640}
                         height={400}
                         loading="lazy"
-                        className="w-full aspect-video object-cover bg-[#080808]"
+                        className="w-full aspect-video object-cover bg-[#e6e7ea]"
                       />
-                      <p className="text-[length:var(--step-body)] text-[#f2f2f0] leading-relaxed">
+                      <p className="text-[15.5px] text-[#14161c] leading-relaxed">
                         {service.description}
                       </p>
-                      <p className="text-[length:var(--step-small)] text-[#a1a19e]">
+                      <p className="text-[13.5px] text-[#7b7f8a]">
                         {service.deliverables.join(' · ')}
                       </p>
                     </div>
@@ -214,12 +222,13 @@ export const ServicesSection: React.FC = () => {
             })}
           </div>
 
+          {/* Sticky Preview Panel (Desktop) */}
           <div
             data-reveal
-            style={{ ['--rd' as string]: '120ms' }}
-            className="hidden lg:flex lg:col-span-5 flex-col bg-[#141414] p-6 sticky top-24"
+            style={{ ['--rd' as string]: '100ms' }}
+            className="hidden lg:flex lg:col-span-5 flex-col border border-[#e6e7ea] bg-[#ffffff] p-6 sticky top-6"
           >
-            <div className="w-full aspect-[4/3] bg-[#080808] overflow-hidden mb-6">
+            <div className="w-full aspect-[4/3] bg-[#f4f5f7] overflow-hidden mb-5">
               <video
                 ref={previewVideoRef}
                 autoPlay
@@ -236,34 +245,35 @@ export const ServicesSection: React.FC = () => {
               </video>
             </div>
 
-            <div className="flex items-baseline justify-between gap-4 mb-3">
-              <h3 className="font-compressed text-[length:var(--step-lead)] leading-none text-[#f2f2f0]">
+            <div className="flex items-baseline justify-between gap-4 mb-2.5">
+              <h3 className="font-serif-editorial text-[26px] leading-none text-[#14161c]">
                 {activeService.title}
               </h3>
-              <span className="text-[length:var(--step-small)] text-[#a1a19e]">
+              <span className="text-[13.5px] text-[#2b8bf2] font-medium">
                 {activeService.subtitle}
               </span>
             </div>
 
-            <p className="text-[length:var(--step-body)] text-[#f2f2f0] leading-relaxed mb-4">
+            <p className="text-[15.5px] text-[#14161c] leading-relaxed mb-3.5">
               {activeService.description}
             </p>
 
-            <p className="text-[length:var(--step-small)] text-[#a1a19e] mb-6">
+            <p className="text-[13.5px] text-[#7b7f8a] mb-5">
               {activeService.deliverables.join(' · ')}
             </p>
 
             <a
               href="#pricing"
-              className="self-start text-[length:var(--step-small)] font-semibold text-[#f2f2f0] underline underline-offset-4 decoration-[#a1a19e] hover:decoration-[#f2f2f0] transition-colors duration-200"
+              className="self-start text-[14px] font-medium text-[#2b8bf2] hover:text-[#1f78dc] underline underline-offset-4 transition-colors duration-150"
             >
               Scope {activeService.title}
             </a>
           </div>
         </div>
 
-        <div className="mt-10 md:mt-14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <p className="text-[length:var(--step-body)] text-[#a1a19e]">
+        {/* Action Row + Deliverables Matrix Drawer */}
+        <div className="mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <p className="text-[15.5px] text-[#7b7f8a]">
             Fixed pricing. Weekly sprints.
           </p>
 
@@ -271,7 +281,7 @@ export const ServicesSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAllDrawer(!showAllDrawer)}
-              className="bg-[#141414] hover:bg-[#1c1c1b] text-[#f2f2f0] text-[length:var(--step-small)] font-medium px-5 py-3 rounded-full inline-flex items-center gap-2 whitespace-nowrap transition-colors duration-150"
+              className="border border-[#e6e7ea] bg-[#ffffff] hover:bg-[#f6f7f9] text-[#14161c] text-[14.5px] font-medium px-5 py-3 inline-flex items-center gap-2 whitespace-nowrap transition-colors duration-150"
             >
               <span>{showAllDrawer ? 'Hide matrix' : 'All deliverables'}</span>
               <ChevronDown
@@ -284,7 +294,7 @@ export const ServicesSection: React.FC = () => {
 
             <a
               href="#pricing"
-              className="bg-[#f2f2f0] text-[#080808] font-semibold text-[length:var(--step-small)] px-5 py-3 rounded-full hover:bg-[#ffffff] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
+              className="bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] font-medium text-[14.5px] px-6 py-3 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-150"
             >
               <span>Scope build</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -292,48 +302,40 @@ export const ServicesSection: React.FC = () => {
           </div>
         </div>
 
-        <AnimatePresence>
-          {showAllDrawer && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.25 }}
-              className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6"
-            >
-              <div className="bg-[#141414] p-7">
-                <h3 className="font-compressed text-[length:var(--step-lead)] text-[#f2f2f0] mb-4">
-                  Fine-Arts &amp; Brand
-                </h3>
-                <ul className="space-y-2 text-[length:var(--step-small)] text-[#a1a19e]">
-                  <li>Original logotypes</li>
-                  <li>Typography &amp; color rules</li>
-                  <li>Custom illustration kits</li>
-                </ul>
-              </div>
-              <div className="bg-[#141414] p-7">
-                <h3 className="font-compressed text-[length:var(--step-lead)] text-[#f2f2f0] mb-4">
-                  Conversion UX &amp; Apps
-                </h3>
-                <ul className="space-y-2 text-[length:var(--step-small)] text-[#a1a19e]">
-                  <li>Behavioral funnel audits</li>
-                  <li>Startup landing pages</li>
-                  <li>React &amp; mobile builds</li>
-                </ul>
-              </div>
-              <div className="bg-[#141414] p-7">
-                <h3 className="font-compressed text-[length:var(--step-lead)] text-[#f2f2f0] mb-4">
-                  AI &amp; Product Lab
-                </h3>
-                <ul className="space-y-2 text-[length:var(--step-small)] text-[#a1a19e]">
-                  <li>Quote &amp; intake workflows</li>
-                  <li>Custom LLM integrations</li>
-                  <li>Internal software tools</li>
-                </ul>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {showAllDrawer && (
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 border border-[#e6e7ea] divide-y md:divide-y-0 md:divide-x divide-[#e6e7ea] bg-[#ffffff]">
+            <div className="p-6">
+              <h3 className="font-serif-editorial text-[22px] text-[#14161c] mb-3">
+                Fine-Arts &amp; Brand
+              </h3>
+              <ul className="space-y-1.5 text-[14.5px] text-[#7b7f8a]">
+                <li>Original logotypes</li>
+                <li>Typography &amp; color rules</li>
+                <li>Custom illustration kits</li>
+              </ul>
+            </div>
+            <div className="p-6">
+              <h3 className="font-serif-editorial text-[22px] text-[#14161c] mb-3">
+                Conversion UX &amp; Apps
+              </h3>
+              <ul className="space-y-1.5 text-[14.5px] text-[#7b7f8a]">
+                <li>Behavioral funnel audits</li>
+                <li>Startup landing pages</li>
+                <li>React &amp; mobile builds</li>
+              </ul>
+            </div>
+            <div className="p-6">
+              <h3 className="font-serif-editorial text-[22px] text-[#14161c] mb-3">
+                AI &amp; Product Lab
+              </h3>
+              <ul className="space-y-1.5 text-[14.5px] text-[#7b7f8a]">
+                <li>Quote &amp; intake workflows</li>
+                <li>Custom LLM integrations</li>
+                <li>Internal software tools</li>
+              </ul>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

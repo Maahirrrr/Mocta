@@ -1,124 +1,130 @@
-import React, { useEffect, useRef } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { SKY_ASSETS } from '../lib/assets';
+import { mountSkyTearCanvas } from '../lib/skyTearShader';
 
 export const Hero: React.FC = () => {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [hintHidden, setHintHidden] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncMotion = () => {
-      if (calm.matches) {
-        video.removeAttribute('autoplay');
-        video.pause();
-      } else {
-        video.play().catch(() => {});
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (calm.matches) return;
-          if (entry.isIntersecting) video.play().catch(() => {});
-          else video.pause();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(video);
-    syncMotion();
-    calm.addEventListener('change', syncMotion);
-
-    return () => {
-      observer.disconnect();
-      calm.removeEventListener('change', syncMotion);
-    };
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    return mountSkyTearCanvas(canvas, {
+      mode: 'hero',
+      skyUrl: SKY_ASSETS.skyFull,
+      underUrl: SKY_ASSETS.painting,
+      handUrl: SKY_ASSETS.hand,
+      onFirstMove: () => setHintHidden(true),
+      onReady: () => setCanvasReady(true),
+    });
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const navLinks = [
+    { label: 'Capabilities', href: '#features' },
+    { label: 'Services', href: '#services' },
+    { label: 'Process & UX', href: '#capabilities' },
+    { label: 'Scope & Pricing', href: '#pricing' },
+  ];
 
   return (
     <section
       id="home"
-      className="relative min-h-[calc(100svh-4rem)] w-full flex flex-col justify-end overflow-hidden bg-[#080808] text-[#f2f2f0]"
+      className="relative w-full h-[clamp(440px,46.6vw,calc(100svh-12px))] overflow-hidden bg-cover bg-center"
+      style={{ backgroundImage: `url("${SKY_ASSETS.skyPlaceholder}")` }}
     >
-      {/* Full-bleed background film */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none z-0">
-        <video
-          ref={videoRef}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          poster="./images/hero_bg.jpeg"
-          aria-hidden="true"
-          className="w-full h-full object-cover object-center filter contrast-[1.06] brightness-[0.95]"
-        >
-          <source
-            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260307_083826_e938b29f-a43a-41ec-a153-3d4730578ab8.mp4"
-            type="video/mp4"
-          />
-        </video>
-      </div>
-
-      {/* Neutral bottom scrim behind display typography */}
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 right-0 h-[52%] pointer-events-none z-10"
-        style={{ background: 'linear-gradient(to top, rgba(8, 8, 8, 0.94) 0%, rgba(8, 8, 8, 0.65) 55%, rgba(8, 8, 8, 0) 100%)' }} /* taste-skill-ignore: neutral scrim over film bottom edge per colour.md §7 */
+      <canvas
+        ref={canvasRef}
+        aria-label="Interactive torn paper sky revealing oil painting behind"
+        className={`block w-full h-full cursor-crosshair touch-none transition-opacity duration-300 ${
+          canvasReady ? 'opacity-100' : 'opacity-0'
+        }`}
       />
 
-      <div className="relative z-20 mocta-wrap pb-8 md:pb-12 pt-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-8">
-          <div className="lg:col-span-8">
-            <h1 className="font-compressed text-[length:var(--step-display)] leading-[0.88] tracking-[-0.03em] text-[#f2f2f0]">
-              <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
-                <span data-line style={{ ['--i' as string]: 0 }}>
-                  UX, branding &amp; AI
-                </span>
-              </span>
-              <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
-                <span data-line style={{ ['--i' as string]: 1 }}>
-                  built for startups
-                </span>
-              </span>
-            </h1>
-          </div>
-
-          <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end gap-5">
-            <p
-              data-load
-              style={{ ['--d' as string]: '240ms' }}
-              className="text-[length:var(--step-body)] text-[#f2f2f0] leading-relaxed max-w-[34ch] lg:text-right"
+      {/* Top floating Sky Tear Nav bar */}
+      <header className="absolute top-[16px] left-[14px] right-[14px] z-30 flex items-center justify-between gap-4 pointer-events-none">
+        {/* Left: white rectangular wordmark box + flush-right blue menu button */}
+        <div className="relative pointer-events-auto">
+          <div className="w-[min(344px,56vw)] max-[859px]:w-[min(220px,54vw)] h-[52px] max-[859px]:h-[46px] bg-[#ffffff] flex items-center justify-between pl-[18px] pr-[3px]">
+            <a
+              href="#home"
+              className="text-[22px] font-medium tracking-[-0.03em] leading-none text-[#14161c] hover:opacity-75 transition-opacity duration-200"
             >
-              Websites, branding, apps, and AI engineered for startups that convert.
-            </p>
+              Mocta
+            </a>
 
-            <div className="flex flex-wrap items-center gap-5">
-              <a
-                href="#pricing"
-                data-load
-                style={{ ['--d' as string]: '340ms' }}
-                className="bg-[#f2f2f0] text-[#080808] rounded-full px-6 py-3 text-[length:var(--step-small)] font-semibold inline-flex items-center gap-1.5 hover:bg-[#ffffff] active:scale-[0.97] transition-[transform,background-color] duration-150"
-              >
-                <span>Book a call</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href="#process"
-                data-load
-                style={{ ['--d' as string]: '420ms' }}
-                className="text-[length:var(--step-small)] font-medium text-[#f2f2f0] underline underline-offset-4 decoration-[#a1a19e] hover:decoration-[#f2f2f0] transition-colors duration-200 py-2"
-              >
-                How we work
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              className="sky-menu-btn w-[46px] h-[46px] max-[859px]:w-[40px] max-[859px]:h-[40px] bg-[#2b8bf2] hover:bg-[#1f78dc] transition-colors duration-200 flex flex-col items-center justify-center gap-[5px] shrink-0"
+            >
+              <span className="line-top block w-[18px] h-[1.5px] bg-[#ffffff]" />
+              <span className="line-bot block w-[18px] h-[1.5px] bg-[#ffffff]" />
+            </button>
           </div>
+
+          {menuOpen && (
+            <nav
+              aria-label="Primary sections"
+              className="absolute left-0 top-[calc(100%+6px)] w-[min(344px,82vw)] bg-[#ffffff] border border-[#e6e7ea] p-4 flex flex-col gap-1 z-40 shadow-[0_18px_40px_-14px_rgba(20,22,28,0.22)]"
+            >
+              {navLinks.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="px-3 py-2.5 text-[15px] font-medium text-[#14161c] hover:bg-[#f6f7f9] hover:text-[#2b8bf2] transition-colors duration-150 flex items-center justify-between"
+                >
+                  <span>{item.label}</span>
+                  <span className="text-[#7b7f8a] text-xs">-&gt;</span>
+                </a>
+              ))}
+              <a
+                href="mailto:hello@mocta.design"
+                className="mt-2 pt-3 border-t border-[#e6e7ea] px-3 py-1.5 text-[13px] text-[#7b7f8a] hover:text-[#14161c]"
+              >
+                hello@mocta.design
+              </a>
+            </nav>
+          )}
         </div>
+
+        {/* Right: Services link + Contact CTA */}
+        <div className="flex items-center gap-7 pointer-events-auto">
+          <a
+            href="#services"
+            className="max-[859px]:hidden text-[16px] font-medium text-[#ffffff] drop-shadow-[0_1px_6px_rgba(0,0,0,0.28)] hover:opacity-80 transition-opacity duration-200"
+          >
+            Services
+          </a>
+          <a
+            href="#pricing"
+            className="h-[52px] max-[859px]:h-[46px] px-[32px] max-[859px]:px-[20px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
+          >
+            Book a call
+          </a>
+        </div>
+      </header>
+
+      {/* Bottom centered hint */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute bottom-[18px] left-1/2 -translate-x-1/2 z-20 text-[11px] uppercase tracking-[0.14em] font-medium text-[#ffffff] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] transition-opacity duration-500 ${
+          hintHidden ? 'opacity-0' : 'opacity-90'
+        }`}
+      >
+        Move to tear the sky
       </div>
     </section>
   );

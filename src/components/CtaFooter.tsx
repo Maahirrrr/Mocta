@@ -1,11 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { SKY_ASSETS } from '../lib/assets';
+import { mountSkyTearCanvas } from '../lib/skyTearShader';
 
 export const CtaFooter: React.FC = () => {
   const footerRef = useRef<HTMLDivElement>(null);
+  const nightCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [nightReady, setNightReady] = useState(false);
   const [timeStr, setTimeStr] = useState<string>('--:--:--');
   const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    const canvas = nightCanvasRef.current;
+    if (!canvas) return;
+    return mountSkyTearCanvas(canvas, {
+      mode: 'night',
+      skyUrl: SKY_ASSETS.skyFull,
+      underUrl: SKY_ASSETS.nightSky,
+      onReady: () => setNightReady(true),
+    });
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -38,8 +52,8 @@ export const CtaFooter: React.FC = () => {
     offset: ['start end', 'end end'],
   });
 
-  const desktopHeight = useTransform(scrollYProgress, [0, 1], ['96px', '42vh']);
-  const mobileHeight = useTransform(scrollYProgress, [0, 1], ['64px', '22vh']);
+  const desktopHeight = useTransform(scrollYProgress, [0, 1], ['76px', '32vh']);
+  const mobileHeight = useTransform(scrollYProgress, [0, 1], ['52px', '16vh']);
   const logoHeight = isMobile ? mobileHeight : desktopHeight;
 
   const moctaPath =
@@ -47,106 +61,103 @@ export const CtaFooter: React.FC = () => {
 
   return (
     <footer
-      id="cta"
+      id="night-band"
       ref={footerRef}
-      className="relative w-full pt-20 pb-8 bg-[#080808] text-[#f2f2f0] overflow-hidden"
+      className="w-full pt-4 pb-8 bg-[#ffffff] text-[#14161c]"
     >
-      <div className="mocta-wrap">
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 pb-16 text-[length:var(--step-small)]">
-          <div className="col-span-1 md:col-span-2 flex flex-col gap-2.5">
-            <span className="text-[#f2f2f0] font-semibold mb-1">Studio</span>
-            <a href="#home" className="text-[#a1a19e] hover:text-[#f2f2f0] transition-colors">
+      {/* Sky-to-Night Tear Band (inset inside the white sheet) */}
+      <div
+        className="relative w-full h-[clamp(300px,31vw,460px)] overflow-hidden bg-cover bg-center mb-10"
+        style={{ backgroundImage: `url("${SKY_ASSETS.skyPlaceholder}")` }}
+      >
+        <canvas
+          ref={nightCanvasRef}
+          aria-label="Interactive daytime sky tearing away to reveal starry night sky"
+          className={`block w-full h-full cursor-crosshair touch-none transition-opacity duration-300 ${
+            nightReady ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* Overlay Typography & CTA */}
+        <div className="pointer-events-none absolute inset-0 sheet-pad py-[clamp(24px,3.2vw,44px)] flex flex-col justify-between z-10">
+          <h2 className="font-serif-editorial text-[clamp(36px,4.4vw,64px)] leading-[0.98] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+            <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+              <span data-line style={{ ['--i' as string]: 0 }}>
+                Turn Data Into
+              </span>
+            </span>
+            <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+              <span data-line style={{ ['--i' as string]: 1 }}>
+                Decisions
+              </span>
+            </span>
+          </h2>
+
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <p className="text-[16px] text-[#ffffff] leading-relaxed max-w-[38ch] drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
+              Every website, brand study, and AI flow in one place, so the next move is always obvious.
+            </p>
+
+            <a
+              href="mailto:hello@mocta.design?subject=Mocta%20Project%20Inquiry"
+              className="pointer-events-auto self-start sm:self-end h-[52px] px-[32px] bg-[#ffffff] hover:bg-[#2b8bf2] text-[#14161c] hover:text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
+            >
+              Book a call
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Studio Links + Resizing MOCTA Wordmark + Legal Row */}
+      <div className="sheet-pad">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#e6e7ea] text-[13.5px]">
+          <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
+            <span className="font-semibold text-[#14161c] mb-1">Mocta Studio</span>
+            <a href="#overview" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
               Overview
             </a>
-            <a href="#services" className="text-[#a1a19e] hover:text-[#f2f2f0] transition-colors">
+            <a href="#features" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
+              Capabilities
+            </a>
+            <a href="#services" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
               Services
             </a>
-            <a href="#capabilities" className="text-[#a1a19e] hover:text-[#f2f2f0] transition-colors">
-              Approach
-            </a>
-            <a href="#process" className="text-[#a1a19e] hover:text-[#f2f2f0] transition-colors">
-              Process
-            </a>
-            <a href="#pricing" className="text-[#a1a19e] hover:text-[#f2f2f0] transition-colors">
+            <a href="#pricing" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
               Pricing
             </a>
           </div>
 
-          <div className="col-span-1 md:col-span-2 flex flex-col gap-2.5">
-            <span className="text-[#f2f2f0] font-semibold mb-1">Channels</span>
+          <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
+            <span className="font-semibold text-[#14161c] mb-1">Channels</span>
             <a
               href="https://github.com/Maahirrrr/Mocta"
               target="_blank"
               rel="noreferrer"
-              className="text-[#a1a19e] hover:text-[#f2f2f0] inline-flex items-center gap-1 transition-colors"
+              className="text-[#7b7f8a] hover:text-[#14161c] transition-colors"
             >
-              <span>GitHub</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              GitHub
             </a>
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#a1a19e] hover:text-[#f2f2f0] inline-flex items-center gap-1 transition-colors"
-            >
-              <span>LinkedIn</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-            <a
-              href="https://x.com"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#a1a19e] hover:text-[#f2f2f0] inline-flex items-center gap-1 transition-colors"
-            >
-              <span>X</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="col-span-2 md:col-span-4 flex flex-col gap-2 text-[#a1a19e]">
-            <span className="text-[#f2f2f0] font-semibold mb-1">Mocta Studio</span>
-            <p className="leading-relaxed">
-              Branding, behavioral UX, and AI engineering for startups.
-            </p>
             <a
               href="mailto:hello@mocta.design"
-              className="text-[#f2f2f0] font-medium underline underline-offset-4 decoration-[#a1a19e] hover:decoration-[#f2f2f0] self-start mt-1"
+              className="text-[#7b7f8a] hover:text-[#14161c] transition-colors"
             >
               hello@mocta.design
             </a>
           </div>
 
-          <div className="col-span-2 md:col-span-4 flex flex-col md:items-end justify-between gap-4 text-[#a1a19e]">
+          <div className="col-span-2 md:col-span-6 flex flex-col md:items-end justify-between gap-2 text-[#7b7f8a]">
             <div className="md:text-right">
-              <span className="text-[#f2f2f0] font-semibold block mb-1">Studio Clock</span>
-              <span className="tabular text-[#f2f2f0] font-medium">{timeStr} IST</span>
+              <span className="font-semibold text-[#14161c] block mb-1">Studio Clock</span>
+              <span className="tabular text-[#14161c] font-medium">{timeStr} IST</span>
             </div>
-            <p className="text-[length:var(--step-small)] md:text-right leading-relaxed">
-              Pictures:{' '}
-              <a
-                href="https://www.rawpixel.com/image/3297348/free-photo-image-angle-architecture-australia"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#f2f2f0] underline underline-offset-4"
-              >
-                rawpixel (CC0)
-              </a>
-              {' '}and{' '}
-              <a
-                href="https://www.metmuseum.org/art/collection/search/389442"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#f2f2f0] underline underline-offset-4"
-              >
-                The Met (CC0)
-              </a>
-              .
+            <p className="md:text-right max-w-[38ch]">
+              Fine-arts branding, behavioral UX, and AI engineering built for startups.
             </p>
           </div>
         </div>
 
-        {/* Automatic Resizing / Stretching MOCTA Monumental Wordmark */}
-        <div className="w-full overflow-hidden select-none mb-6">
+        {/* Expanding Monumental MOCTA Wordmark */}
+        <div className="w-full overflow-hidden select-none pt-8 pb-5">
           <motion.div
             style={{ height: logoHeight }}
             className="w-full flex items-end justify-center overflow-hidden will-change-[height]"
@@ -164,21 +175,21 @@ export const CtaFooter: React.FC = () => {
                   fillRule="evenodd"
                   clipRule="evenodd"
                   d={moctaPath}
-                  fill="#e4e4e0"
+                  fill="#14161c"
                 />
               </svg>
 
               <div
                 aria-hidden="true"
-                className="absolute left-[37.4%] bottom-[44%] w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full bg-[#2563eb] pointer-events-none"
+                className="absolute left-[37.4%] bottom-[44%] w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full bg-[#2b8bf2] pointer-events-none"
               />
             </div>
           </motion.div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[length:var(--step-small)] text-[#a1a19e]">
-          <span>&copy; 2026 Mocta Studio. All rights reserved.</span>
-          <span>UX, Branding &amp; AI Product Lab</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13.5px] text-[#7b7f8a] pt-2">
+          <span>&copy; 2026 Mocta Studio</span>
+          <span>Privacy · Terms · Status</span>
         </div>
       </div>
     </footer>

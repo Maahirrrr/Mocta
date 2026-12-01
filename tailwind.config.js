@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: ["class"],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -8,16 +7,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        ground: "#080808",
-        surface: "#141414",
-        ink: "#f2f2f0",
-        mutedInk: "#a1a19e",
-        cobalt: "#2563eb",
+        backdrop: "#bdbdbd",
+        paper: "#ffffff",
+        skyBlue: "#2b8bf2",
+        skyBlueHover: "#1f78dc",
+        ink: "#14161c",
+        mutedInk: "#7b7f8a",
+        hairline: "#e6e7ea",
       },
       fontFamily: {
-        display: ["'Archivo'", "'Helvetica Neue'", "Arial", "sans-serif"],
-        sans: ["'Archivo'", "'Helvetica Neue'", "Arial", "sans-serif"],
-        body: ["'Archivo'", "'Helvetica Neue'", "Arial", "sans-serif"],
+        sans: ["'Inter Tight'", "'Helvetica Neue'", "Arial", "sans-serif"],
+        serif: ["'Newsreader'", "'Iowan Old Style'", "Georgia", "serif"],
+      },
+      transitionTimingFunction: {
+        sky: "cubic-bezier(.2, .8, .2, 1)",
       },
     },
   },
