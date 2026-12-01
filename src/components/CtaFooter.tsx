@@ -83,26 +83,26 @@ export const CtaFooter: React.FC = () => {
           <h2 className="font-serif-editorial text-[clamp(36px,4.4vw,64px)] leading-[0.98] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
             <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
               <span data-line style={{ ['--i' as string]: 0 }}>
-                Turn Data Into
+                Question Every
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
               <span data-line style={{ ['--i' as string]: 1 }}>
-                Decisions
+                Assumption
               </span>
             </span>
           </h2>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <p className="text-[16px] text-[#ffffff] leading-relaxed max-w-[38ch] drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
-              Every website, brand study, and AI flow in one place, so the next move is always obvious.
+            <p className="text-[16px] text-[#ffffff] leading-relaxed max-w-[40ch] drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
+              Every thesis, blindspot, and counter-argument tested in one place—then exported cleanly to any AI.
             </p>
 
             <a
-              href="mailto:hello@mocta.design?subject=Mocta%20Project%20Inquiry"
+              href="#engine"
               className="pointer-events-auto self-start sm:self-end h-[52px] px-[32px] bg-[#ffffff] hover:bg-[#2b8bf2] text-[#14161c] hover:text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
             >
-              Book a call
+              Test a Thesis
             </a>
           </div>
         </div>
@@ -112,18 +112,18 @@ export const CtaFooter: React.FC = () => {
       <div className="sheet-pad">
         <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#e6e7ea] text-[13.5px]">
           <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
-            <span className="font-semibold text-[#14161c] mb-1">Mocta Studio</span>
-            <a href="#overview" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Overview
+            <span className="font-semibold text-[#14161c] mb-1">Mocta</span>
+            <a href="#engine" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
+              Dialectical Engine
             </a>
             <a href="#features" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Capabilities
+              Method
             </a>
-            <a href="#services" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Services
+            <a href="#capabilities" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
+              Mocta vs Yes-Man AI
             </a>
             <a href="#pricing" className="text-[#7b7f8a] hover:text-[#14161c] transition-colors">
-              Pricing
+              Plans
             </a>
           </div>
 
@@ -151,7 +151,7 @@ export const CtaFooter: React.FC = () => {
               <span className="tabular text-[#14161c] font-medium">{timeStr} IST</span>
             </div>
             <p className="md:text-right max-w-[38ch]">
-              Fine-arts branding, behavioral UX, and AI engineering built for startups.
+              Anti-sycophancy AI grounded in dialectics, behavioral psychology, and portable reasoning handoffs.
             </p>
           </div>
         </div>

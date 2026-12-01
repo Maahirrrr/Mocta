@@ -4,8 +4,8 @@ import 'lenis/dist/lenis.css';
 
 import { Hero } from './components/Hero';
 import { IntroSection } from './components/IntroSection';
+import { DialecticalEngine } from './components/DialecticalEngine';
 import { FeaturesSection } from './components/FeaturesSection';
-import { ServicesSection } from './components/ServicesSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { ProcessPricingSection } from './components/ProcessPricingSection';
 import { CtaFooter } from './components/CtaFooter';
@@ -97,8 +97,8 @@ export const App: React.FC = () => {
         <main>
           <Hero />
           <IntroSection />
+          <DialecticalEngine />
           <FeaturesSection />
-          <ServicesSection />
           <CapabilitiesSection />
           <ProcessPricingSection />
         </main>

@@ -124,7 +124,7 @@ export const IntroSection: React.FC = () => {
             </div>
             <span className="h-[14px] w-[1px] bg-[#e6e7ea]" aria-hidden="true" />
             <span className="text-[17px] max-[640px]:text-[15px] text-[#7b7f8a] leading-none">
-              Trusted by ambitious startups
+              Trusted by founders &amp; clear thinkers
             </span>
           </div>
           <div
@@ -141,12 +141,12 @@ export const IntroSection: React.FC = () => {
         >
           <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
             <span data-line style={{ ['--i' as string]: 0 }}>
-              UX, branding &amp; AI
+              AI that refuses
             </span>
           </span>
           <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
             <span data-line style={{ ['--i' as string]: 1 }}>
-              built for startups
+              to agree with you
             </span>
           </span>
         </h1>

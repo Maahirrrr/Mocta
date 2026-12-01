@@ -30,10 +30,10 @@ export const Hero: React.FC = () => {
   }, []);
 
   const navLinks = [
-    { label: 'Capabilities', href: '#features' },
-    { label: 'Services', href: '#services' },
-    { label: 'Process & UX', href: '#capabilities' },
-    { label: 'Scope & Pricing', href: '#pricing' },
+    { label: 'Try Engine', href: '#engine' },
+    { label: 'Method', href: '#features' },
+    { label: 'Mocta vs Yes-Man AI', href: '#capabilities' },
+    { label: 'Plans & Access', href: '#pricing' },
   ];
 
   return (
@@ -100,19 +100,19 @@ export const Hero: React.FC = () => {
           )}
         </div>
 
-        {/* Right: Services link + Contact CTA */}
+        {/* Right: Method link + Try Mocta CTA */}
         <div className="flex items-center gap-7 pointer-events-auto">
           <a
-            href="#services"
+            href="#features"
             className="max-[859px]:hidden text-[16px] font-medium text-[#ffffff] drop-shadow-[0_1px_6px_rgba(0,0,0,0.28)] hover:opacity-80 transition-opacity duration-200"
           >
-            Services
+            Method
           </a>
           <a
-            href="#pricing"
+            href="#engine"
             className="h-[52px] max-[859px]:h-[46px] px-[32px] max-[859px]:px-[20px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
           >
-            Book a call
+            Test a Thesis
           </a>
         </div>
       </header>

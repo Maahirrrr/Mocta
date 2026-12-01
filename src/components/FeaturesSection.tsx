@@ -39,69 +39,69 @@ interface TabSpec {
 
 const tabsData: TabSpec[] = [
   {
-    id: 'branding',
-    tabLabel: 'Branding',
-    heading: 'Fine-arts craft that stands apart',
+    id: 'dialectics',
+    tabLabel: 'Dialectics',
+    heading: 'Expose hidden premises before you act',
     paragraph:
-      'Original logotypes, manual draftsmanship, and visual systems built to give early startups unmistakable authority.',
+      'Mainstream AI validates flawed plans politely. Mocta applies Socratic friction to pull apart every unspoken assumption first.',
     features: [
-      { label: 'Drawn Logos', desc: 'Original hand-studied marks.', Icon: PenTool },
-      { label: 'Type Systems', desc: 'Readable high-contrast hierarchy.', Icon: Type },
-      { label: 'Art Direction', desc: 'Distinctive mood and palette.', Icon: Palette },
-      { label: 'Brand Kit', desc: 'Ready-to-ship identity specs.', Icon: BookOpen },
+      { label: 'Premise Mining', desc: 'Find what must stay true.', Icon: PenTool },
+      { label: 'Counter-Cases', desc: 'Hear your sharpest critic.', Icon: Compass },
+      { label: 'Zero Flattery', desc: 'Direct anti-sycophancy mode.', Icon: Target },
+      { label: 'Falsification', desc: 'Concrete tests to run fast.', Icon: CheckCircle2 },
     ],
-    chartTag: 'Recall',
+    chartTag: 'Clarity',
     bars: [14, 56, 74, 100, 74, 56, 56],
     highlightDay: 2, // Wed
     guidePct: 60,
   },
   {
-    id: 'ux-web',
-    tabLabel: 'UX & Web',
-    heading: 'Pages shaped for fast decisions',
+    id: 'psychology',
+    tabLabel: 'Psychology',
+    heading: 'Catch fear disguised as cold logic',
     paragraph:
-      'High-converting websites grounded in behavioral psychology so visitors grasp the offer and act without friction.',
+      'Decisions get clouded by status chasing, sunk cost, and comfort-seeking. Behavioral diagnostics name the bias before it costs you months.',
     features: [
-      { label: 'Landing Pages', desc: 'Clear conversion funnels.', Icon: Target },
-      { label: 'Behavioral UX', desc: 'Zero competing actions.', Icon: Compass },
-      { label: 'Fast Builds', desc: 'Lightweight clean code.', Icon: Gauge },
-      { label: 'Copy Hierarchy', desc: 'Direct founder positioning.', Icon: Zap },
+      { label: 'Bias Spotting', desc: 'Catch sunk-cost traps early.', Icon: Gauge },
+      { label: 'Ego Stripping', desc: 'Separate identity from truth.', Icon: Zap },
+      { label: 'Avoidance Audits', desc: 'Stop hiding behind busywork.', Icon: Workflow },
+      { label: 'Calm Framing', desc: 'Structured decision distance.', Icon: BookOpen },
     ],
-    chartTag: 'Conversion',
+    chartTag: 'Rigor',
     bars: [40, 48, 62, 70, 96, 30, 22],
     highlightDay: 4, // Fri
     guidePct: 38,
   },
   {
-    id: 'apps',
-    tabLabel: 'Apps',
-    heading: 'Clean interfaces engineered end to end',
+    id: 'epistemology',
+    tabLabel: 'Epistemology',
+    heading: 'Test how you know what you know',
     paragraph:
-      'Production dashboards, customer portals, and mobile apps designed for low cognitive load from day one.',
+      'Distinguish empirical evidence from wishful stories and value leaps so high-stakes bets rest on reality.',
     features: [
-      { label: 'Product Flows', desc: 'Streamlined multi-step UX.', Icon: Workflow },
-      { label: 'UI Systems', desc: 'Reusable component tokens.', Icon: Layers },
-      { label: 'Web & Mobile', desc: 'Responsive cross-screen polish.', Icon: Layout },
-      { label: 'Live Telemetry', desc: 'Real usage insights.', Icon: BarChart3 },
+      { label: 'Is-Ought Checks', desc: 'Spot hidden value leaps.', Icon: Layout },
+      { label: 'Base Rates', desc: 'Compare intuitions to odds.', Icon: BarChart3 },
+      { label: 'Term Clarity', desc: 'Pin fuzzy claims down.', Icon: Type },
+      { label: 'Blindspot Map', desc: 'Track recurring weak spots.', Icon: Layers },
     ],
-    chartTag: 'Activation',
+    chartTag: 'Proof',
     bars: [30, 44, 58, 88, 72, 90, 64],
     highlightDay: 3, // Thu
     guidePct: 50,
   },
   {
-    id: 'ai-lab',
-    tabLabel: 'AI Lab',
-    heading: 'Turn recurring bottlenecks into software',
+    id: 'handoff',
+    tabLabel: 'AI Handoff',
+    heading: 'Export clean context to any AI',
     paragraph:
-      'Automated intake flows, custom quote builders, and practical AI tooling born directly inside real client sprints.',
+      'Click End Convo to compile every thesis, blindspot, and defense into a structured portable prompt ready for ChatGPT, Claude, or Gemini.',
     features: [
-      { label: 'Quote Agents', desc: 'Instant automated scoping.', Icon: Bot },
-      { label: 'API Pipelines', desc: 'Connected inbox & workflows.', Icon: Cpu },
-      { label: 'AI UX Audits', desc: 'Rapid teardown tooling.', Icon: Sparkles },
-      { label: 'Weekly Ship', desc: 'Verified live production.', Icon: CheckCircle2 },
+      { label: 'End Convo Export', desc: 'One-click prompt synthesis.', Icon: Sparkles },
+      { label: 'Anti-Reset Rules', desc: 'Keeps next AI non-sycophantic.', Icon: Bot },
+      { label: '3 Output Modes', desc: 'Execution, strategy, critic.', Icon: Cpu },
+      { label: 'Portable Spec', desc: 'Zero vendor lock-in.', Icon: Palette },
     ],
-    chartTag: 'Hours saved',
+    chartTag: 'Signal',
     bars: [52, 92, 66, 60, 78, 36, 44],
     highlightDay: 1, // Tue
     guidePct: 30,
@@ -133,7 +133,7 @@ export const FeaturesSection: React.FC = () => {
     const t = window.setTimeout(() => {
       setDisplayIdx(activeIdx);
       setSwapping(false);
-    }, 180);
+    }, 110);
     return () => window.clearTimeout(t);
   }, [activeIdx, displayIdx]);
 

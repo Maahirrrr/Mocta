@@ -10,28 +10,28 @@ interface Addon {
 
 const addons: Addon[] = [
   {
-    id: 'illustration',
-    label: 'Fine-Arts Brand Kit',
-    price: 900,
-    summary: 'Custom logo, type, and drawn assets',
+    id: 'memory',
+    label: 'Pattern & Blindspot Memory',
+    price: 12,
+    summary: 'Tracks recurring cognitive traps across months',
   },
   {
-    id: 'psychology',
-    label: 'Behavioral UX Audit',
-    price: 800,
-    summary: 'Conversion teardown across flows',
+    id: 'pitch',
+    label: 'Pitch & Memo Stress-Test',
+    price: 19,
+    summary: 'Upload decks or memos to surface investor objections',
   },
   {
-    id: 'ai-agent',
-    label: 'AI Quote & Intake Flow',
-    price: 1400,
-    summary: 'Automated scoping and email sync',
+    id: 'handoff-pro',
+    label: 'Custom Studio Prompt Schemas',
+    price: 25,
+    summary: 'Tailored End-Convo prompt templates for Cursor & Claude',
   },
 ];
 
 export const ProcessPricingSection: React.FC = () => {
-  const [engagement, setEngagement] = useState<'landing' | 'website' | 'app'>('landing');
-  const [selectedAddons, setSelectedAddons] = useState<string[]>(['psychology']);
+  const [tier, setTier] = useState<'solo' | 'founder' | 'lab'>('founder');
+  const [selectedAddons, setSelectedAddons] = useState<string[]>(['memory']);
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
@@ -39,25 +39,25 @@ export const ProcessPricingSection: React.FC = () => {
     );
   };
 
-  const basePrices: Record<'landing' | 'website' | 'app', { price: number; name: string }> = {
-    landing: { price: 2400, name: 'Landing Page Sprint (5 days)' },
-    website: { price: 4800, name: 'Brand & Website (2 weeks)' },
-    app: { price: 8500, name: 'App & AI Build (4 weeks)' },
+  const basePrices: Record<'solo' | 'founder' | 'lab', { price: number; name: string; cadence: string }> = {
+    solo: { price: 15, name: 'Solo Thinker', cadence: '/ mo' },
+    founder: { price: 29, name: 'Founder Pro', cadence: '/ mo' },
+    lab: { price: 490, name: 'Custom Studio Audit', cadence: ' sprint' },
   };
 
   const addonTotal = addons
     .filter((a) => selectedAddons.includes(a.id))
     .reduce((sum, a) => sum + a.price, 0);
-  const total = basePrices[engagement].price + addonTotal;
+  const total = basePrices[tier].price + addonTotal;
 
   const chosenNames = addons
     .filter((a) => selectedAddons.includes(a.id))
     .map((a) => a.label)
     .join(', ');
 
-  const mailSubject = encodeURIComponent(`Mocta Scope: ${basePrices[engagement].name}`);
+  const mailSubject = encodeURIComponent(`Mocta Plan: ${basePrices[tier].name}`);
   const mailBody = encodeURIComponent(
-    `Package: ${basePrices[engagement].name}\nAdd-ons: ${chosenNames || 'Core'}\nEstimate: $${total.toLocaleString()}\n\nProject summary:`
+    `Plan: ${basePrices[tier].name}\nModules: ${chosenNames || 'Core'}\nEstimate: $${total.toLocaleString()}${basePrices[tier].cadence}\n\nWhat I want to test with Mocta:`
   );
 
   return (
@@ -71,12 +71,12 @@ export const ProcessPricingSection: React.FC = () => {
           <div data-reveal className="lg:col-span-5 flex flex-col gap-5">
             <h2
               id="pricing-heading"
-              className="font-serif-editorial text-[clamp(38px,4.2vw,58px)] leading-[0.98] tracking-[-0.03em] text-[#14161c] max-w-[10ch]"
+              className="font-serif-editorial text-[clamp(38px,4.2vw,58px)] leading-[0.98] tracking-[-0.03em] text-[#14161c] max-w-[13ch]"
             >
-              Scope your build
+              Plans for deep thinking
             </h2>
             <p className="text-[17px] text-[#7b7f8a] leading-relaxed max-w-[30ch]">
-              Clear upfront packages for startups and small businesses ready to ship fast.
+              Run local tests free above, or configure hosted blindspot tracking and founder pitch stress-testing.
             </p>
           </div>
 
@@ -89,17 +89,17 @@ export const ProcessPricingSection: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {(
                 [
-                  { id: 'landing', title: 'Landing Page', price: '$2,400' },
-                  { id: 'website', title: 'Brand & Website', price: '$4,800' },
-                  { id: 'app', title: 'App & AI Build', price: '$8,500' },
+                  { id: 'solo', title: 'Solo Thinker', price: '$15/mo' },
+                  { id: 'founder', title: 'Founder Pro', price: '$29/mo' },
+                  { id: 'lab', title: 'Custom Lab', price: '$490' },
                 ] as const
-              ).map((tier) => {
-                const isSelected = engagement === tier.id;
+              ).map((item) => {
+                const isSelected = tier === item.id;
                 return (
                   <button
-                    key={tier.id}
+                    key={item.id}
                     type="button"
-                    onClick={() => setEngagement(tier.id)}
+                    onClick={() => setTier(item.id)}
                     className={`p-4 text-left border transition-colors duration-150 ${
                       isSelected
                         ? 'bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]'
@@ -107,10 +107,10 @@ export const ProcessPricingSection: React.FC = () => {
                     }`}
                   >
                     <span className="block text-[13.5px] font-medium">
-                      {tier.title}
+                      {item.title}
                     </span>
-                    <span className="font-serif-editorial text-[34px] leading-none tabular block mt-2">
-                      {tier.price}
+                    <span className="font-serif-editorial text-[32px] leading-none tabular block mt-2">
+                      {item.price}
                     </span>
                   </button>
                 );
@@ -147,7 +147,7 @@ export const ProcessPricingSection: React.FC = () => {
 
                     <div className="flex items-center gap-3 shrink-0">
                       <span className="font-medium tabular text-[14px]">
-                        +${addon.price.toLocaleString()}
+                        +${addon.price}
                       </span>
                       <span
                         className={`w-5 h-5 flex items-center justify-center ${
@@ -167,10 +167,11 @@ export const ProcessPricingSection: React.FC = () => {
             <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#e6e7ea]">
               <div>
                 <span className="text-[13.5px] text-[#7b7f8a] block">
-                  Estimated total
+                  Selected setup
                 </span>
                 <span className="font-serif-editorial text-[40px] leading-none tabular text-[#14161c]">
                   ${total.toLocaleString()}
+                  <span>{basePrices[tier].cadence}</span>
                 </span>
               </div>
 
@@ -178,7 +179,7 @@ export const ProcessPricingSection: React.FC = () => {
                 href={`mailto:hello@mocta.design?subject=${mailSubject}&body=${mailBody}`}
                 className="bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-7 py-3.5 text-[15px] font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150"
               >
-                <span>Book a call</span>
+                <span>Request Early Access</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
