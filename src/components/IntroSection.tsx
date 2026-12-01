@@ -2,13 +2,13 @@ import React from 'react';
 import { Link } from '../lib/router';
 
 const pillars = [
-  'First-Principles Engine',
+  'First-Principles',
   'Steelman Engine',
-  'Behavioral Psychology',
-  'Dialectics Engine',
-  'Portable Handoff',
-  'Anti-Reset Memory',
-  'EU & India AI Compliant',
+  'Behavioral Audit',
+  'Stoic · Vedanta · Charvaka',
+  'Live Blindspot Sheet',
+  'End Convo Prompt Brief',
+  'Open Source on GitHub',
 ];
 
 export const IntroSection: React.FC = () => {
@@ -19,7 +19,6 @@ export const IntroSection: React.FC = () => {
       className="w-full pt-[clamp(48px,6vw,84px)] text-[#f7f6f2]"
     >
       <div className="sheet-pad flex flex-col items-center">
-        {/* Heroic 2-line Serif Display Headline */}
         <h1
           id="intro-headline"
           className="font-serif-editorial text-[clamp(24px,4.5vw,66px)] leading-[0.98] tracking-[-0.04em] text-[#f7f6f2] text-center mb-6 max-w-full"
@@ -37,14 +36,22 @@ export const IntroSection: React.FC = () => {
         </h1>
 
         <p className="text-[17px] max-[640px]:text-[15.5px] text-[#a3a29a] text-center max-w-[46ch] mb-[clamp(36px,4.8vw,64px)]">
-          AI × Philosophy × Critical Thinking × Prompt Engineering. Built to find out whether your thesis actually holds.{' '}
+          Built in India · Open source on{' '}
+          <a
+            href="https://github.com/Maahirrrr/Mocta"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#f7f6f2] underline underline-offset-4 hover:text-[#2b8bf2] transition-colors"
+          >
+            GitHub
+          </a>
+          {' · '}
           <Link to="/compliance" className="text-[#2b8bf2] hover:underline">
-            AI Compliance -&gt;
+            AI Transparency
           </Link>
         </p>
       </div>
 
-      {/* Full-bleed marquee showcasing transparent engines & principles */}
       <div className="sky-marquee-wrap w-full border-y border-[#2d2d2a] overflow-hidden bg-[#171716]">
         <div className="sky-marquee-track flex w-max">
           {[0, 1, 2].map((copy) => (

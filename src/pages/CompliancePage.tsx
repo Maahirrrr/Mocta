@@ -105,8 +105,8 @@ export const CompliancePage: React.FC = () => {
               </strong>
               <p className="md:col-span-8 text-[#a3a29a]">
                 <em>Understandable by Design:</em> Every critique uses three explainable tags (<strong className="text-[#f7f6f2]">Logical flaw</strong>, <strong className="text-[#f7f6f2]">Evidence gap</strong>, <strong className="text-[#f7f6f2]">Cognitive bias — non-clinical observation</strong>) or confirms when a thesis survives examination. <em>Accountability &amp; Grievance Contact:</em>{' '}
-                <a href="mailto:hello@mocta.design" className="text-[#2b8bf2] underline">
-                  hello@mocta.design
+                <a href="mailto:hello@mocta.in" className="text-[#2b8bf2] underline">
+                  hello@mocta.in
                 </a>
                 .
               </p>
@@ -121,7 +121,7 @@ export const CompliancePage: React.FC = () => {
               Current Technical Disclosure (Honesty Guarantee)
             </h2>
             <p className="text-[14.5px] text-[#a3a29a] leading-relaxed">
-              This public GitHub Pages release executes deterministic TypeScript heuristic analysis inside your browser unless you supply your own OpenAI API key. No proprietary fine-tuned weights are falsely claimed live on this static page yet—backend inference for the fine-tuned model is scheduled for Version 3.
+              Live AI turns on this static GitHub Pages release require your voluntary OpenAI API key (stored strictly in browser <code className="text-[#f7f6f2]">sessionStorage</code> for the current tab) or a self-configured <code className="text-[#f7f6f2]">CHAT_PROXY_URL</code>. No proprietary fine-tuned weights are falsely claimed live yet; backend model inference is scheduled for Version 3.
             </p>
           </div>
           <Link

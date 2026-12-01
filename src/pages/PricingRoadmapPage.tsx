@@ -8,7 +8,7 @@ const ROADMAP = [
     stage: 'MVP (Live Browser Preview)',
     status: 'Available today',
     detail:
-      'Interactive dialectical workbench with four engines, strict 3-way classification, survival verification, optional BYO API key, and local browser preview.',
+      'Interactive dialectical workbench with real LLM reasoning via BYO session API key or CHAT_PROXY_URL, strict 3-way classification, survival verification, and sample preview.',
   },
   {
     stage: 'Version 2 · Blindspot Sheet & Portable Briefs',

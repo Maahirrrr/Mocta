@@ -3,6 +3,7 @@ import { Link } from '../lib/router';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { SKY_ASSETS } from '../lib/assets';
 import { mountSkyTearCanvas } from '../lib/skyTearShader';
+import { WaitlistForm } from './WaitlistForm';
 
 export const CtaFooter: React.FC = () => {
   const footerRef = useRef<HTMLDivElement>(null);
@@ -66,7 +67,7 @@ export const CtaFooter: React.FC = () => {
       ref={footerRef}
       className="w-full pt-4 pb-8 text-[#f7f6f2]"
     >
-      {/* Sky-to-Night Tear Band */}
+      {/* Sky-to-Night Tear Band (Untouched shader) */}
       <div
         className="relative w-full h-[clamp(300px,31vw,460px)] overflow-hidden bg-cover bg-center mb-10"
         style={{ backgroundImage: `url("${SKY_ASSETS.skyPlaceholder}")` }}
@@ -108,8 +109,22 @@ export const CtaFooter: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation Directory + Governance + Resizing White MOCTA Wordmark */}
+      {/* Footer Waitlist + Links + Monumental White MOCTA Wordmark */}
       <div className="sheet-pad">
+        <div className="mb-10 p-5 md:p-6 border border-[#2d2d2a] bg-[#20201e] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="shrink-0 max-w-[30ch]">
+            <span className="text-[15.5px] font-medium text-[#f7f6f2] block mb-1">
+              Follow MOCTA’s launch
+            </span>
+            <span className="text-[13.5px] text-[#a3a29a]">
+              Get notified when hosted Pro models and Blindspot Memory open.
+            </span>
+          </div>
+          <div className="flex-1 max-w-[780px]">
+            <WaitlistForm idPrefix="footer-waitlist" />
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#2d2d2a] text-[13.5px]">
           <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
             <span className="font-semibold text-[#f7f6f2] mb-1">Product</span>
@@ -117,7 +132,7 @@ export const CtaFooter: React.FC = () => {
               Overview
             </Link>
             <Link to="/engines" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
-              5 Reasoning Engines
+              Reasoning Engines
             </Link>
             <Link to="/engine" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
               Live Arena
@@ -144,7 +159,7 @@ export const CtaFooter: React.FC = () => {
               rel="noreferrer"
               className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
             >
-              GitHub Source
+              GitHub Repository
             </a>
           </div>
 
@@ -152,20 +167,19 @@ export const CtaFooter: React.FC = () => {
             <div className="md:text-right">
               <span className="font-semibold text-[#f7f6f2] block mb-1">Contact &amp; Clock</span>
               <a
-                href="mailto:hello@mocta.design"
+                href="mailto:hello@mocta.in"
                 className="text-[#f7f6f2] underline underline-offset-4 mr-3"
               >
-                hello@mocta.design
+                hello@mocta.in
               </a>
               <span className="tabular text-[#a3a29a]">{timeStr} IST</span>
             </div>
             <p className="md:text-right max-w-[44ch]">
-              MOCTA is an AI-assisted dialectical software preview. Outputs require independent human judgment and never constitute legal, financial, or medical advice.
+              Not a replacement for professional advice.
             </p>
           </div>
         </div>
 
-        {/* Expanding Monumental White MOCTA Wordmark */}
         <div className="w-full overflow-hidden select-none pt-8 pb-5">
           <motion.div
             style={{ height: logoHeight }}
@@ -197,7 +211,7 @@ export const CtaFooter: React.FC = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13.5px] text-[#a3a29a] pt-2">
-          <span>&copy; 2026 MOCTA · The Dialectical Thinking Engine</span>
+          <span>&copy; 2026 Mocta (mocta.in) · Built in India</span>
           <span>
             <Link to="/compliance" className="hover:text-[#f7f6f2]">AI Transparency</Link>
             {' · '}

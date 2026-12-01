@@ -1,35 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from '../lib/router';
 import { ArrowUpRight } from 'lucide-react';
-
-interface ArchContrast {
-  primaryGoal: string;
-  classification: string;
-  whenThesisStrong: string;
-  outputTransfer: string;
-  note: string;
-}
-
-const compareModes: Record<'mocta' | 'yesman', ArchContrast> = {
-  mocta: {
-    primaryGoal: 'Test Truth',
-    classification: '3 Types',
-    whenThesisStrong: 'Confirms Pass',
-    outputTransfer: 'Portable Brief',
-    note: 'Separates Logical Flaws, Evidence Gaps, and Observed Cognitive Patterns—and genuinely confirms when a defense survives.',
-  },
-  yesman: {
-    primaryGoal: 'Agree Fast',
-    classification: 'Unstructured',
-    whenThesisStrong: 'Blanket Praise',
-    outputTransfer: 'Locked Thread',
-    note: 'Treats every prompt like an order to please, hides unexamined risk, and leaves context trapped inside one vendor history.',
-  },
-};
+import { classificationLabel } from '../lib/dialectics';
+import { useEngineSession } from '../lib/engineContext';
 
 export const CapabilitiesSection: React.FC = () => {
-  const [mode, setMode] = useState<'mocta' | 'yesman'>('mocta');
-  const active = compareModes[mode];
+  const { turns, snapshot } = useEngineSession();
+
+  const liveTurns = turns.filter((t) => !t.isSample && t.role === 'user').length;
+  const totalDisplayedTurns = turns.filter((t) => t.role === 'user').length;
+  const hasRealSession = liveTurns > 0;
 
   return (
     <section
@@ -102,68 +82,47 @@ export const CapabilitiesSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Qualitative Design Contrast */}
+          {/* Right: Live Session Metrics Computed Directly from Active Chat */}
           <div data-reveal style={{ ['--rd' as string]: '90ms' }} className="lg:col-span-6">
             <div data-ui className="border border-[#2d2d2a] bg-[#20201e] p-6 md:p-8 flex flex-col gap-6">
               <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#2d2d2a]">
                 <span className="text-[15px] font-medium text-[#f7f6f2]">
-                  Design Contrast
+                  Active Session Telemetry
                 </span>
-                <div className="flex items-center bg-[#171716] p-1 border border-[#2d2d2a]">
-                  <button
-                    type="button"
-                    onClick={() => setMode('mocta')}
-                    className={`px-3.5 py-1.5 text-[13.5px] font-medium transition-colors duration-150 ${
-                      mode === 'mocta'
-                        ? 'bg-[#2b8bf2] text-[#ffffff]'
-                        : 'text-[#a3a29a] hover:text-[#f7f6f2]'
-                    }`}
-                  >
-                    MOCTA
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMode('yesman')}
-                    className={`px-3.5 py-1.5 text-[13.5px] font-medium transition-colors duration-150 ${
-                      mode === 'yesman'
-                        ? 'bg-[#2b8bf2] text-[#ffffff]'
-                        : 'text-[#a3a29a] hover:text-[#f7f6f2]'
-                    }`}
-                  >
-                    Agreeable AI
-                  </button>
-                </div>
+                <span className="text-[12.5px] font-medium text-[#2b8bf2]">
+                  {hasRealSession ? 'Live Session' : 'Sample Seed Data'}
+                </span>
               </div>
 
               <div className="grid grid-cols-2 gap-x-6 gap-y-6 py-1">
                 <div>
-                  <p className="text-[13.5px] text-[#a3a29a] mb-1">Optimization Goal</p>
-                  <p className="font-serif-editorial text-[clamp(26px,2.8vw,36px)] leading-none text-[#f7f6f2]">
-                    {active.primaryGoal}
+                  <p className="text-[13.5px] text-[#a3a29a] mb-1">User Turns</p>
+                  <p className="font-serif-editorial text-[clamp(28px,3vw,40px)] leading-none text-[#f7f6f2] tabular">
+                    {totalDisplayedTurns}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[13.5px] text-[#a3a29a] mb-1">Critique Discipline</p>
-                  <p className="font-serif-editorial text-[clamp(26px,2.8vw,36px)] leading-none text-[#f7f6f2]">
-                    {active.classification}
+                  <p className="text-[13.5px] text-[#a3a29a] mb-1">Assumptions Flagged</p>
+                  <p className="font-serif-editorial text-[clamp(28px,3vw,40px)] leading-none text-[#f7f6f2] tabular">
+                    {snapshot.loadBearingAssumptions.length}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[13.5px] text-[#a3a29a] mb-1">Strong Thesis Outcome</p>
-                  <p className="font-serif-editorial text-[clamp(26px,2.8vw,36px)] leading-none text-[#f7f6f2]">
-                    {active.whenThesisStrong}
+                  <p className="text-[13.5px] text-[#a3a29a] mb-1">48h Validation Test</p>
+                  <p className="font-serif-editorial text-[clamp(24px,2.4vw,32px)] leading-none text-[#f7f6f2]">
+                    {snapshot.falsificationTest48h ? 'Generated' : 'Pending'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[13.5px] text-[#a3a29a] mb-1">Handoff Format</p>
-                  <p className="font-serif-editorial text-[clamp(26px,2.8vw,36px)] leading-none text-[#f7f6f2]">
-                    {active.outputTransfer}
+                  <p className="text-[13.5px] text-[#a3a29a] mb-1">Current Verdict</p>
+                  <p className="font-serif-editorial text-[clamp(24px,2.4vw,32px)] leading-none text-[#f7f6f2]">
+                    {classificationLabel(snapshot.classification)}
                   </p>
                 </div>
               </div>
 
               <p className="text-[14.5px] text-[#a3a29a] leading-relaxed border-t border-[#2d2d2a] pt-4">
-                {active.note}
+                Computed directly from the active conversation in the workspace above—never static mock percentages.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3">

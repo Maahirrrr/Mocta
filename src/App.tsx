@@ -3,6 +3,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 import { RouterProvider, useLocation } from './lib/router';
+import { EngineSessionProvider } from './lib/engineContext';
 import { HomePage } from './pages/HomePage';
 import { EnginesPage } from './pages/EnginesPage';
 import { ArenaPage } from './pages/ArenaPage';
@@ -127,15 +128,17 @@ export const App: React.FC = () => {
 
   return (
     <RouterProvider>
-      <RouteEffects />
-      <div className="min-h-[100svh] bg-[#0c0c0b] font-sans text-[#f7f6f2]">
-        <div className="mocta-sheet">
-          <main>
-            <ActiveView />
-          </main>
-          <CtaFooter />
+      <EngineSessionProvider>
+        <RouteEffects />
+        <div className="min-h-[100svh] bg-[#0c0c0b] font-sans text-[#f7f6f2]">
+          <div className="mocta-sheet">
+            <main>
+              <ActiveView />
+            </main>
+            <CtaFooter />
+          </div>
         </div>
-      </div>
+      </EngineSessionProvider>
     </RouterProvider>
   );
 };

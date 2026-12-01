@@ -14,8 +14,8 @@ export const TermsPage: React.FC = () => {
         </h1>
         <p className="text-[14px] text-[#a3a29a] mb-10">
           Updated: December 1, 2026 · Contact:{' '}
-          <a href="mailto:hello@mocta.design" className="text-[#2b8bf2] underline">
-            hello@mocta.design
+          <a href="mailto:hello@mocta.in" className="text-[#2b8bf2] underline">
+            hello@mocta.in
           </a>
         </p>
 

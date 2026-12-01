@@ -170,16 +170,6 @@
     transform 200ms var(--ease-sky);
 }
 
-/* Frosted matte dark glass chart card */
-.glass-chart-frame {
-  background: rgba(23, 23, 22, 0.56);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(247, 246, 242, 0.16);
-  border-radius: 10px;
-  transform-style: preserve-3d;
-  transition: transform 320ms var(--ease-sky);
-}
 
 /* Lenis smooth scroll baseline */
 html.lenis,

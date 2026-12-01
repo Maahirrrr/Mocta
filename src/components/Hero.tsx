@@ -98,8 +98,8 @@ export const Hero: React.FC = () => {
                 <Link to="/terms" onClick={() => setMenuOpen(false)} className="hover:text-[#f7f6f2]">
                   Terms
                 </Link>
-                <a href="mailto:hello@mocta.design" className="hover:text-[#f7f6f2]">
-                  hello@mocta.design
+                <a href="mailto:hello@mocta.in" className="hover:text-[#f7f6f2]">
+                  hello@mocta.in
                 </a>
               </div>
             </nav>

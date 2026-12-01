@@ -14,8 +14,8 @@ export const PrivacyPage: React.FC = () => {
         </h1>
         <p className="text-[14px] text-[#a3a29a] mb-10">
           Effective Date: December 1, 2026 · Contact / Grievance Officer:{' '}
-          <a href="mailto:hello@mocta.design" className="text-[#2b8bf2] underline">
-            hello@mocta.design
+          <a href="mailto:hello@mocta.in" className="text-[#2b8bf2] underline">
+            hello@mocta.in
           </a>
         </p>
 
@@ -43,7 +43,7 @@ export const PrivacyPage: React.FC = () => {
               3. Optional BYO API Key Mode
             </h2>
             <p>
-              If you voluntarily paste an OpenAI API key in the Workspace settings, the key stays exclusively inside temporary React page state for that browser tab and requests go directly from your browser to OpenAI’s API under your own provider account terms.
+              If you voluntarily paste an OpenAI API key in the Workspace settings, the key stays exclusively inside that tab’s <code className="text-[#f7f6f2]">sessionStorage</code> (wiped when you clear it or close the tab) and requests go directly from your browser to OpenAI’s API under your own provider account terms.
             </p>
           </section>
 

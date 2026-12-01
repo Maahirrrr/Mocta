@@ -15,41 +15,46 @@ import {
 } from 'lucide-react';
 import { LetterbloomEndConvoButton } from './LetterbloomEndConvoButton';
 import {
-  buildInitialSnapshot,
+  buildEmptySnapshot,
+  buildSampleSeed,
+  CHAT_PROXY_URL,
   ChatTurn,
   classificationLabel,
   clearMemoryPatterns,
-  CritiqueSnapshot,
-  evaluateLocalReply,
   generateHandoffPrompt,
   getMemoryConsent,
+  getStoredSessionApiKey,
   LensId,
   loadMemoryPatterns,
   MemoryPattern,
   PromptStyle,
-  runRemoteCritique,
+  requestLiveCritique,
   setMemoryConsent,
+  setStoredSessionApiKey,
 } from '../lib/dialectics';
+import { useEngineSession } from '../lib/engineContext';
 
 const LENSES: { id: LensId; label: string; hint: string }[] = [
-  { id: 'first-principles', label: 'First-Principles', hint: 'Test premises' },
-  { id: 'steelman', label: 'Steelman', hint: 'Strongest rival case' },
+  { id: 'first-principles', label: 'First-Principles', hint: 'Test axioms' },
+  { id: 'steelman', label: 'Steelman', hint: 'Sharpest rival case' },
   { id: 'behavioral', label: 'Behavioral', hint: 'Observed patterns' },
-  { id: 'dialectics', label: 'Dialectics', hint: 'Definitions & contradictions' },
+  { id: 'stoic', label: 'Stoic', hint: 'Control & downside' },
+  { id: 'vedanta', label: 'Vedanta / Gita', hint: 'Action vs ego' },
+  { id: 'charvaka', label: 'Charvaka', hint: 'Direct proof only' },
 ];
 
-const STARTER_PROMPTS = [
+const STARTER_CLAIMS = [
   {
-    tag: 'Founder growth belief',
-    text: 'I believe my startup can grow purely organically through great UI without paid marketing.',
+    tag: 'Organic SaaS growth',
+    text: 'I believe my startup can grow organically through clean design without paid acquisition.',
   },
   {
-    tag: 'Valuation claim',
-    text: 'This public stock dropped 40% over two quarters, so it is obviously undervalued right now.',
+    tag: 'Quit job to build',
+    text: 'Should I quit my engineering salary before landing paying customers so I can move faster?',
   },
   {
-    tag: 'Survival example (with evidence)',
-    text: 'We already signed 6 paid clinic pilots at ₹18,000/month via cold visits, and our falsification rule is to stop building and interview churned prospects if under 3 renew at day 60.',
+    tag: 'Proven pilot defense',
+    text: 'We already signed 6 paid clinic pilots at ₹18,000/month via in-person demos, and our stop rule is to pause development if fewer than 3 renew by day 60.',
   },
 ];
 
@@ -61,38 +66,16 @@ const nowLabel = () =>
   });
 
 export const DialecticalEngine: React.FC = () => {
+  const { turns, setTurns, snapshot, setSnapshot } = useEngineSession();
   const [lens, setLens] = useState<LensId>('first-principles');
   const [input, setInput] = useState('');
-  const [turns, setTurns] = useState<ChatTurn[]>([
-    {
-      id: 'seed-user',
-      role: 'user',
-      text: 'I believe my startup can grow organically through clean design without paid marketing.',
-      timestamp: nowLabel(),
-    },
-    {
-      id: 'seed-mocta',
-      role: 'mocta',
-      lens: 'first-principles',
-      classification: 'evidence-gap',
-      text: `[First-Principles Engine · Evidence gap]\nBreaking "can grow organically through clean design" down to its load-bearing premise:\nIf it stalls, it likely stalls on: "Distribution happens organically without paid spend, outbound sales, or channel partnerships."\n\nAnswer cleanly with observable evidence: Which concrete buyers lost money or critical hours over this problem in the last 7 days?`,
-      timestamp: nowLabel(),
-    },
-  ]);
-
-  const [snapshot, setSnapshot] = useState<CritiqueSnapshot>(() =>
-    buildInitialSnapshot(
-      'I believe my startup can grow organically through clean design without paid marketing.'
-    )
-  );
-
   const [loading, setLoading] = useState(false);
   const [convoEnded, setConvoEnded] = useState(false);
   const [promptStyle, setPromptStyle] = useState<PromptStyle>('execution');
   const [copied, setCopied] = useState(false);
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
-  const [apiKey, setApiKey] = useState('');
-  const [apiError, setApiError] = useState('');
+  const [apiKey, setApiKey] = useState<string>(() => getStoredSessionApiKey());
+  const [apiNotice, setApiNotice] = useState('');
   const [memoryOn, setMemoryOn] = useState<boolean>(() => getMemoryConsent());
   const [storedPatterns, setStoredPatterns] = useState<MemoryPattern[]>(() =>
     loadMemoryPatterns()
@@ -100,16 +83,16 @@ export const DialecticalEngine: React.FC = () => {
 
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
-  const compiledPrompt = useMemo(
-    () =>
-      generateHandoffPrompt(
-        turns,
-        snapshot,
-        promptStyle,
-        apiKey.trim() ? 'byo-api' : 'local-heuristic'
-      ),
-    [turns, snapshot, promptStyle, apiKey]
-  );
+  const isLiveConfigured = Boolean(apiKey.trim() || CHAT_PROXY_URL.trim());
+
+  const compiledPrompt = useMemo(() => {
+    const mode = apiKey.trim()
+      ? 'live-byo-key'
+      : CHAT_PROXY_URL.trim()
+      ? 'live-proxy'
+      : 'sample-preview';
+    return generateHandoffPrompt(turns, snapshot, promptStyle, mode);
+  }, [turns, snapshot, promptStyle, apiKey]);
 
   const promptWordCount = useMemo(
     () => compiledPrompt.trim().split(/\s+/).filter(Boolean).length,
@@ -122,6 +105,12 @@ export const DialecticalEngine: React.FC = () => {
         chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
       }
     }, 30);
+  };
+
+  const handleApiKeyChange = (val: string) => {
+    setApiKey(val);
+    setStoredSessionApiKey(val);
+    if (val.trim()) setApiNotice('');
   };
 
   const toggleConsent = () => {
@@ -140,7 +129,15 @@ export const DialecticalEngine: React.FC = () => {
     const text = (overrideText ?? input).trim();
     if (!text || loading) return;
 
-    setApiError('');
+    setApiNotice('');
+
+    if (!isLiveConfigured) {
+      if (overrideText) setInput(overrideText);
+      setApiKeyOpen(true);
+      setApiNotice('Add your API key to try live');
+      return;
+    }
+
     setConvoEnded(false);
 
     const userTurn: ChatTurn = {
@@ -150,99 +147,65 @@ export const DialecticalEngine: React.FC = () => {
       timestamp: nowLabel(),
     };
 
-    const nextTurns = [...turns, userTurn];
+    const existingRealTurns = turns.filter((t) => !t.isSample);
+    const nextTurns = [...existingRealTurns, userTurn];
     setTurns(nextTurns);
     if (!overrideText) setInput('');
     scrollChatBottom();
 
-    if (apiKey.trim()) {
-      setLoading(true);
-      try {
-        const res = await runRemoteCritique(apiKey, nextTurns.slice(0, -1), text, lens);
-        setTurns([
-          ...nextTurns,
-          {
-            id: `m-${Date.now()}`,
-            role: 'mocta',
-            lens,
-            classification: res.classification,
-            text: res.reply,
-            timestamp: nowLabel(),
-          },
-        ]);
-        setSnapshot(res.snapshot);
-      } catch (err) {
-        setApiError(
-          err instanceof Error
-            ? `${err.message} — switched to local browser engine.`
-            : 'Provider call failed — switched to local browser engine.'
-        );
-        const fallback = evaluateLocalReply(nextTurns.slice(0, -1), text, lens);
-        setTurns([
-          ...nextTurns,
-          {
-            id: `m-${Date.now()}`,
-            role: 'mocta',
-            lens,
-            classification: fallback.classification,
-            text: fallback.reply,
-            timestamp: nowLabel(),
-          },
-        ]);
-        setSnapshot(fallback.snapshot);
-        if (fallback.updatedPatterns) setStoredPatterns(fallback.updatedPatterns);
-      } finally {
-        setLoading(false);
-        scrollChatBottom();
-      }
-    } else {
-      const localRes = evaluateLocalReply(nextTurns.slice(0, -1), text, lens);
+    setLoading(true);
+    try {
+      const res = await requestLiveCritique({
+        apiKey,
+        turns: existingRealTurns,
+        latestInput: text,
+        lens,
+      });
       setTurns([
         ...nextTurns,
         {
           id: `m-${Date.now()}`,
           role: 'mocta',
           lens,
-          classification: localRes.classification,
-          text: localRes.reply,
+          classification: res.classification,
+          text: res.reply,
           timestamp: nowLabel(),
         },
       ]);
-      setSnapshot(localRes.snapshot);
-      if (localRes.updatedPatterns) setStoredPatterns(localRes.updatedPatterns);
+      setSnapshot(res.snapshot);
+      if (memoryOn) setStoredPatterns(loadMemoryPatterns());
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message === 'NO_KEY_OR_PROXY'
+          ? 'Add your API key to try live'
+          : err instanceof Error
+          ? err.message
+          : 'Request failed. Verify your API key and retry.';
+      setApiNotice(msg);
+      if (msg === 'Add your API key to try live') setApiKeyOpen(true);
+    } finally {
+      setLoading(false);
       scrollChatBottom();
     }
   };
 
-  const startFreshThesis = (starter?: string) => {
+  const startFreshThesis = () => {
+    if (loading) return;
     setTurns([]);
+    setSnapshot(buildEmptySnapshot());
     setConvoEnded(false);
     setCopied(false);
-    setApiError('');
-    if (starter) {
-      const seedUser: ChatTurn = {
-        id: `u-${Date.now()}`,
-        role: 'user',
-        text: starter,
-        timestamp: nowLabel(),
-      };
-      const localRes = evaluateLocalReply([], starter, lens);
-      setTurns([
-        seedUser,
-        {
-          id: `m-${Date.now() + 1}`,
-          role: 'mocta',
-          lens,
-          classification: localRes.classification,
-          text: localRes.reply,
-          timestamp: nowLabel(),
-        },
-      ]);
-      setSnapshot(localRes.snapshot);
-      if (localRes.updatedPatterns) setStoredPatterns(localRes.updatedPatterns);
-    } else {
-      setInput('');
-    }
+    setApiNotice('');
+    setInput('');
+  };
+
+  const loadSamplePreview = () => {
+    if (loading) return;
+    const sample = buildSampleSeed();
+    setTurns(sample.turns);
+    setSnapshot(sample.snapshot);
+    setConvoEnded(false);
+    setApiNotice('');
   };
 
   const handleEndConvo = () => {
@@ -320,19 +283,23 @@ export const DialecticalEngine: React.FC = () => {
             <button
               type="button"
               onClick={() => setApiKeyOpen((v) => !v)}
-              className="border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] px-3 py-1.5 text-[14px] font-medium text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
+              className={`border px-3 py-1.5 text-[14px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                apiKey.trim()
+                  ? 'border-[#2b8bf2] bg-[#20201e] text-[#f7f6f2]'
+                  : 'border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#f7f6f2]'
+              }`}
             >
               <KeyRound className="w-3.5 h-3.5 text-[#2b8bf2]" aria-hidden="true" />
-              <span>{apiKey.trim() ? 'BYO LLM Active' : 'BYO API Key (Optional)'}</span>
+              <span>{apiKey.trim() ? 'BYO Key Active (Session)' : 'Add BYO API Key'}</span>
             </button>
           </div>
         </div>
 
-        {/* Upfront EU AI Act Art. 50 & India IT Rules / MeitY Transparency Banner */}
+        {/* EU AI Act & India IT Rules Transparency Banner */}
         <div
           role="note"
           aria-label="AI System Transparency Notice"
-          className="mb-8 border border-[#2d2d2a] bg-[#20201e] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[14.5px]"
+          className="mb-6 border border-[#2d2d2a] bg-[#20201e] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-[14.5px]"
         >
           <div className="flex items-start gap-3">
             <Info className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
@@ -340,7 +307,7 @@ export const DialecticalEngine: React.FC = () => {
               <strong className="font-medium text-[#f7f6f2]">
                 AI Transparency Notice (EU AI Act Art. 50 · India IT Rules / MeitY):
               </strong>{' '}
-              Automated dialectical critique—not a human strategist or clinician. Runs local browser rules unless you enter an optional key. Verify key decisions independently.
+              Automated dialectical reasoning—not human counsel or clinical diagnosis. Live turns require your BYO key (kept solely in tab <code className="text-[#f7f6f2]">sessionStorage</code>) or a configured proxy URL.
             </div>
           </div>
           <Link
@@ -352,25 +319,34 @@ export const DialecticalEngine: React.FC = () => {
         </div>
 
         {apiKeyOpen && (
-          <div data-ui className="mb-6 border border-[#2d2d2a] bg-[#20201e] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-[13.5px] text-[#a3a29a]">
-              Static preview note: Entering an API key calls OpenAI directly from volatile browser memory (`React state`) — no keys are embedded or logged. Production fine-tuned backend integration is on our roadmap.
+          <div data-ui className="mb-6 border border-[#2b8bf2]/60 bg-[#20201e] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-[13.5px] text-[#a3a29a] max-w-[60ch]">
+              Stored solely in this browser tab’s <code className="text-[#f7f6f2]">sessionStorage</code> and sent only to <code className="text-[#f7f6f2]">api.openai.com</code>. Never logged or persisted to any MOCTA server.
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <input
                 type="password"
                 value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder="sk-... (optional)"
-                aria-label="Optional OpenAI API key"
+                onChange={(e) => handleApiKeyChange(e.target.value)}
+                placeholder="sk-... (OpenAI API key)"
+                aria-label="OpenAI API key (session only)"
                 className="border border-[#2d2d2a] bg-[#111110] px-3 py-1.5 text-[13.5px] text-[#f7f6f2] w-[220px] focus:outline-none focus:border-[#2b8bf2]"
               />
+              {apiKey.trim() && (
+                <button
+                  type="button"
+                  onClick={() => handleApiKeyChange('')}
+                  className="border border-[#2d2d2a] px-2.5 py-1.5 text-[12.5px] text-[#a3a29a] hover:text-[#f7f6f2]"
+                >
+                  Clear
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setApiKeyOpen(false)}
                 className="bg-[#2b8bf2] text-[#ffffff] px-3.5 py-1.5 text-[13px] font-medium"
               >
-                Done
+                Save
               </button>
             </div>
           </div>
@@ -378,7 +354,7 @@ export const DialecticalEngine: React.FC = () => {
 
         {/* Two-Column Instrument */}
         <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#2d2d2a] bg-[#171716]">
-          {/* Left 7 Cols: Chatbox + 4 Reasoning Engines */}
+          {/* Left 7 Cols: Chatbox + Core & Philosophy Lenses */}
           <div data-ui className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#2d2d2a]">
             <div className="p-4 border-b border-[#2d2d2a] bg-[#20201e] flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -388,8 +364,10 @@ export const DialecticalEngine: React.FC = () => {
                     <button
                       key={item.id}
                       type="button"
+                      disabled={loading}
                       onClick={() => setLens(item.id)}
-                      className={`px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
+                      title={item.hint}
+                      className={`px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 disabled:opacity-50 ${
                         active
                           ? 'bg-[#2b8bf2] text-[#ffffff]'
                           : 'bg-[#171716] border border-[#2d2d2a] text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -404,8 +382,9 @@ export const DialecticalEngine: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => startFreshThesis()}
-                  className="border border-[#2d2d2a] bg-[#171716] hover:bg-[#242422] text-[#a3a29a] hover:text-[#f7f6f2] px-3 py-1.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors"
+                  disabled={loading}
+                  onClick={startFreshThesis}
+                  className="border border-[#2d2d2a] bg-[#171716] hover:bg-[#242422] disabled:opacity-40 text-[#a3a29a] hover:text-[#f7f6f2] px-3 py-1.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Clear</span>
@@ -413,7 +392,7 @@ export const DialecticalEngine: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleEndConvo}
-                  disabled={turns.length === 0}
+                  disabled={turns.length === 0 || loading}
                   className="bg-[#1C1C1B] border border-[#2d2d2a] hover:bg-[#D9603A] hover:border-[#D9603A] disabled:opacity-40 text-[#F4EFE6] px-4 py-1.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors duration-200"
                 >
                   <FileText className="w-3.5 h-3.5 text-[#FFD0B8]" aria-hidden="true" />
@@ -422,19 +401,29 @@ export const DialecticalEngine: React.FC = () => {
               </div>
             </div>
 
-            {/* Starter Thesis Chips */}
+            {/* Starter Claim Chips */}
             <div className="px-4 py-2.5 border-b border-[#2d2d2a] flex items-center gap-2 overflow-x-auto bg-[#171716]">
-              <span className="text-[12.5px] text-[#a3a29a] shrink-0">Test:</span>
-              {STARTER_PROMPTS.map((sample) => (
+              <span className="text-[12.5px] text-[#a3a29a] shrink-0">Try:</span>
+              {STARTER_CLAIMS.map((sample) => (
                 <button
                   key={sample.tag}
                   type="button"
-                  onClick={() => startFreshThesis(sample.text)}
-                  className="shrink-0 text-[12.5px] px-2.5 py-1 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] hover:text-[#2b8bf2] text-[#f7f6f2] transition-colors"
+                  disabled={loading}
+                  onClick={() => submitThesisOrReply(sample.text)}
+                  className="shrink-0 text-[12.5px] px-2.5 py-1 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] hover:text-[#2b8bf2] disabled:opacity-45 text-[#f7f6f2] transition-colors"
                 >
                   {sample.tag}
                 </button>
               ))}
+              {turns.length === 0 && (
+                <button
+                  type="button"
+                  onClick={loadSamplePreview}
+                  className="shrink-0 text-[12.5px] px-2.5 py-1 text-[#a3a29a] hover:text-[#f7f6f2] underline"
+                >
+                  Load sample
+                </button>
+              )}
             </div>
 
             {/* Thread */}
@@ -448,7 +437,9 @@ export const DialecticalEngine: React.FC = () => {
                     What do you believe that you want challenged?
                   </p>
                   <p className="text-[14.5px] text-[#a3a29a] max-w-[40ch] mx-auto">
-                    State a startup bet, market claim, or personal decision. Defend it with real evidence—if it holds, MOCTA will tell you cleanly.
+                    {isLiveConfigured
+                      ? 'Submit a claim below to begin live Socratic interrogation.'
+                      : 'Add your OpenAI API key above to run live LLM critique under any lens.'}
                   </p>
                 </div>
               ) : (
@@ -461,10 +452,14 @@ export const DialecticalEngine: React.FC = () => {
                     >
                       <span className="text-[12px] text-[#a3a29a] mb-1">
                         {isUser
-                          ? `You · ${turn.timestamp}`
-                          : `MOCTA AI (${turn.lens || 'dialectics'}${
-                              turn.classification ? ` · ${classificationLabel(turn.classification)}` : ''
-                            }) · ${turn.timestamp}`}
+                          ? `You · ${turn.isSample ? 'Sample' : turn.timestamp}`
+                          : `MOCTA AI (${turn.lens || 'first-principles'}${
+                              turn.isSample
+                                ? ' · Sample Preview'
+                                : turn.classification
+                                ? ` · ${classificationLabel(turn.classification)}`
+                                : ''
+                            })`}
                       </span>
                       <div
                         className={`max-w-[92%] px-4 py-3 text-[14.5px] leading-[1.55] whitespace-pre-line ${
@@ -483,13 +478,26 @@ export const DialecticalEngine: React.FC = () => {
               )}
 
               {loading && (
-                <div className="text-[13px] text-[#a3a29a]">
-                  Examining premises and evidence...
+                <div role="status" className="text-[13.5px] text-[#2b8bf2] font-medium">
+                  Interrogating claim via live model...
                 </div>
               )}
-              {apiError && (
-                <div className="text-[12.5px] text-[#FFD0B8] bg-[#20201e] border border-[#2d2d2a] px-3 py-2">
-                  {apiError}
+
+              {apiNotice && (
+                <div
+                  role="alert"
+                  className="text-[13.5px] text-[#FFD0B8] bg-[#20201e] border border-[#D9603A]/60 px-3.5 py-2.5 flex items-center justify-between gap-3"
+                >
+                  <span>{apiNotice}</span>
+                  {!apiKey.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setApiKeyOpen(true)}
+                      className="text-[12.5px] font-medium text-[#2b8bf2] underline shrink-0"
+                    >
+                      Open key input
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -505,26 +513,33 @@ export const DialecticalEngine: React.FC = () => {
               <input
                 type="text"
                 value={input}
+                disabled={loading}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
-                  turns.length === 0
+                  turns.filter((t) => !t.isSample).length === 0
                     ? 'I believe my startup can grow without paid marketing...'
-                    : 'Defend your thesis with concrete evidence or state your risk boundary...'
+                    : 'Defend your thesis with concrete evidence...'
                 }
                 aria-label="Enter thesis or response"
-                className="flex-1 bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[14.5px] text-[#f7f6f2] placeholder:text-[#7b7f8a] focus:outline-none focus:border-[#2b8bf2]"
+                className="flex-1 bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[14.5px] text-[#f7f6f2] placeholder:text-[#7b7f8a] disabled:opacity-50 focus:outline-none focus:border-[#2b8bf2]"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
-                className={`px-5 py-2.5 text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors ${
+                className={`px-5 py-2.5 text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 ${
                   input.trim() && !loading
                     ? 'bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff]'
                     : 'bg-[#2d2d2a] text-[#a3a29a]'
                 }`}
               >
-                <span>{turns.length === 0 ? 'Challenge Thesis' : 'Reply'}</span>
-                {turns.length === 0 ? (
+                <span>
+                  {loading
+                    ? 'Thinking...'
+                    : turns.filter((t) => !t.isSample).length === 0
+                    ? 'Challenge Thesis'
+                    : 'Reply'}
+                </span>
+                {turns.filter((t) => !t.isSample).length === 0 ? (
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
                 ) : (
                   <CornerDownLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -553,71 +568,63 @@ export const DialecticalEngine: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Opt-in memory pattern notice if active */}
                   {memoryOn && storedPatterns.length > 0 && (
                     <div className="mb-4 p-3 bg-[#171716] border border-[#2b8bf2]/50 text-[12.5px]">
                       <div className="flex items-center gap-1.5 text-[#2b8bf2] font-medium mb-1">
                         <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Anti-Reset Memory Active (Local Only · Non-Clinical)</span>
+                        <span>Anti-Reset Memory (Local Opt-In)</span>
                       </div>
                       <p className="text-[#a3a29a]">
-                        Recurring theme: {storedPatterns[0].theme} ({storedPatterns[0].occurrences}× observed).
+                        Recurring theme: {storedPatterns[0].theme} ({storedPatterns[0].occurrences}×).
                       </p>
                     </div>
                   )}
 
                   <div className="mb-4">
                     <span className="text-[12.5px] text-[#a3a29a] block mb-1">
-                      Classification Meaning &amp; Observed Pattern
+                      Cognitive Trap / Observed Pattern
                     </span>
                     <p className="text-[13.5px] font-medium text-[#f7f6f2] leading-snug mb-1">
-                      {snapshot.classificationMeaning}
+                      {snapshot.cognitiveTrap}
                     </p>
                     <p className="text-[13px] text-[#a3a29a] leading-snug">
-                      {snapshot.observedPattern}
+                      {snapshot.classificationMeaning}
                     </p>
                   </div>
 
                   <div className="mb-4">
                     <span className="text-[12.5px] text-[#a3a29a] block mb-1.5">
-                      Exposed Assumptions
+                      Load-Bearing Assumptions ({snapshot.loadBearingAssumptions.length})
                     </span>
-                    <ul className="space-y-1.5">
-                      {snapshot.assumptions.map((item, i) => (
-                        <li
-                          key={i}
-                          className="text-[13px] text-[#f7f6f2] leading-snug bg-[#171716] border border-[#2d2d2a] p-2.5"
-                        >
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mb-4">
-                    <span className="text-[12.5px] text-[#a3a29a] block mb-1">
-                      Evidence Still Missing
-                    </span>
-                    <ul className="space-y-1 text-[13px] text-[#a3a29a]">
-                      {snapshot.missingEvidence.map((ev, i) => (
-                        <li key={i}>• {ev}</li>
-                      ))}
-                    </ul>
+                    {snapshot.loadBearingAssumptions.length > 0 ? (
+                      <ul className="space-y-1.5">
+                        {snapshot.loadBearingAssumptions.map((item, i) => (
+                          <li
+                            key={i}
+                            className="text-[13px] text-[#f7f6f2] leading-snug bg-[#171716] border border-[#2d2d2a] p-2.5"
+                          >
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-[13px] text-[#a3a29a]">None flagged yet.</p>
+                    )}
                   </div>
 
                   <div>
                     <span className="text-[12.5px] text-[#a3a29a] block mb-1">
-                      Counterargument Pending Defense
+                      48-Hour Falsification Experiment
                     </span>
                     <p className="text-[13px] text-[#f7f6f2] leading-relaxed">
-                      {snapshot.unansweredCounters[0]}
+                      {snapshot.falsificationTest48h || 'Will populate from live evaluation.'}
                     </p>
                   </div>
                 </div>
 
-                {/* Signature Letterbloom botanical End Convo button */}
+                {/* Untouched Letterbloom Ember canvas CTA */}
                 <LetterbloomEndConvoButton
-                  disabled={turns.length === 0}
+                  disabled={turns.length === 0 || loading}
                   onClick={handleEndConvo}
                   label="End Convo"
                   sublabel="Generate full portable AI brief"
@@ -632,7 +639,7 @@ export const DialecticalEngine: React.FC = () => {
                         Portable Intelligence Handoff
                       </span>
                       <span className="text-[12.5px] text-[#a3a29a] tabular">
-                        {promptWordCount} words · includes AI provenance tag (Art. 50)
+                        {promptWordCount} words · includes AI provenance tag
                       </span>
                     </div>
                     <button
@@ -709,7 +716,7 @@ export const DialecticalEngine: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => startFreshThesis()}
+                    onClick={startFreshThesis}
                     className="border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] py-3 px-4 text-[14px] font-medium transition-colors"
                   >
                     New
