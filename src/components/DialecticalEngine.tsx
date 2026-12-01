@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, CornerDownLeft, FileText, KeyRound, RotateCcw, Send } from 'lucide-react';
+import { Check, Copy, CornerDownLeft, FileText, KeyRound, RotateCcw, Send } from 'lucide-react';
+import { LetterbloomEndConvoButton } from './LetterbloomEndConvoButton';
 import {
   buildInitialSnapshot,
   ChatTurn,
@@ -266,9 +267,9 @@ export const DialecticalEngine: React.FC = () => {
         )}
 
         {/* Interactive Two-Column Instrument */}
-        <div data-ui className="grid grid-cols-1 lg:grid-cols-12 border border-[#e6e7ea] bg-[#ffffff]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#e6e7ea] bg-[#ffffff]">
           {/* Left 7 Cols: Dialectical Chatbox + Controls */}
-          <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#e6e7ea]">
+          <div data-ui className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#e6e7ea]">
             {/* Top Bar: Lens Switcher & Prominent End Convo Action */}
             <div className="p-4 border-b border-[#e6e7ea] bg-[#fafbfc] flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -305,9 +306,9 @@ export const DialecticalEngine: React.FC = () => {
                   type="button"
                   onClick={handleEndConvo}
                   disabled={turns.length === 0}
-                  className="bg-[#14161c] hover:bg-[#2b8bf2] disabled:opacity-40 text-[#ffffff] px-4 py-1.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors duration-200"
+                  className="bg-[#1C1C1B] hover:bg-[#D9603A] disabled:opacity-40 text-[#F4EFE6] px-4 py-1.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors duration-200"
                 >
-                  <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                  <FileText className="w-3.5 h-3.5 text-[#FFD0B8]" aria-hidden="true" />
                   <span>End Convo</span>
                 </button>
               </div>
@@ -421,7 +422,7 @@ export const DialecticalEngine: React.FC = () => {
           </div>
 
           {/* Right 5 Cols: Live Blindspot Sheet OR Generated Detailed AI Handoff Prompt */}
-          <div className="lg:col-span-5 flex flex-col bg-[#fafbfc]">
+          <div data-ui className="lg:col-span-5 flex flex-col bg-[#fafbfc]">
             {!convoEnded ? (
               <div className="p-6 flex flex-col justify-between h-full gap-6">
                 <div>
@@ -469,16 +470,13 @@ export const DialecticalEngine: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Clear CTA to trigger End Convo -> Prompt Export */}
-                <button
-                  type="button"
-                  onClick={handleEndConvo}
+                {/* Signature Letterbloom botanical canvas End Convo CTA */}
+                <LetterbloomEndConvoButton
                   disabled={turns.length === 0}
-                  className="w-full bg-[#14161c] hover:bg-[#2b8bf2] disabled:opacity-40 text-[#ffffff] py-3.5 px-5 text-[14.5px] font-medium flex items-center justify-between transition-colors duration-200"
-                >
-                  <span>End Convo &amp; Generate AI Prompt</span>
-                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                </button>
+                  onClick={handleEndConvo}
+                  label="End Convo"
+                  sublabel="Generate full portable AI prompt"
+                />
               </div>
             ) : (
               <div className="p-6 flex flex-col justify-between h-full gap-4 bg-[#ffffff]">
