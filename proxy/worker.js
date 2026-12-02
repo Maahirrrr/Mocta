@@ -5,9 +5,9 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const MAX_MESSAGE_CHARS = 2000;
-const MAX_SYSTEM_CHARS = 6000;
+const MAX_SYSTEM_CHARS = 8000;
 const MAX_MESSAGES = 24;
-const MAX_TOKENS = 700;
+const MAX_TOKENS = 1200;
 
 // Isolate-local fallback rate tracker when RATE_LIMIT_KV is not yet bound.
 const memoryCounts = new Map();

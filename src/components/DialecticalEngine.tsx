@@ -30,6 +30,7 @@ import {
   setMemoryConsent,
   setStoredSessionApiKey,
 } from '../lib/dialectics';
+import { PHILOSOPHER_LIST, PHILOSOPHERS, PhilosopherId } from '../lib/philosophers';
 import { useEngineSession } from '../lib/engineContext';
 
 const LENSES: { id: LensId; label: string; hint: string }[] = [
@@ -65,6 +66,8 @@ const nowLabel = () =>
 
 export const DialecticalEngine: React.FC = () => {
   const { turns, setTurns, snapshot, setSnapshot } = useEngineSession();
+  const [mode, setMode] = useState<'single' | 'council'>('council');
+  const [agent, setAgent] = useState<PhilosopherId>('socrates');
   const [lens, setLens] = useState<LensId>('first-principles');
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -167,18 +170,20 @@ export const DialecticalEngine: React.FC = () => {
         turns: existingRealTurns,
         latestInput: text,
         lens,
+        agent,
+        mode,
       });
-      setTurns([
-        ...nextTurns,
-        {
-          id: `m-${Date.now()}`,
-          role: 'mocta',
-          lens,
-          classification: res.classification,
-          text: res.reply,
-          timestamp: nowLabel(),
-        },
-      ]);
+      const baseTs = Date.now();
+      const newBotTurns: ChatTurn[] = res.replies.map((item, idx) => ({
+        id: `m-${baseTs}-${idx}`,
+        role: 'mocta',
+        agent: item.agent,
+        lens,
+        classification: res.classification,
+        text: item.text,
+        timestamp: nowLabel(),
+      }));
+      setTurns([...nextTurns, ...newBotTurns]);
       setSnapshot(res.snapshot);
       if (memoryOn) setStoredPatterns(loadMemoryPatterns());
     } catch (err) {
@@ -217,7 +222,7 @@ export const DialecticalEngine: React.FC = () => {
 
   const loadSamplePreview = () => {
     if (loading) return;
-    const sample = buildSampleSeed();
+    const sample = buildSampleSeed(mode, agent);
     setTurns(sample.turns);
     setSnapshot(sample.snapshot);
     setConvoEnded(false);
@@ -346,26 +351,42 @@ export const DialecticalEngine: React.FC = () => {
 
         {/* Two-Column Instrument */}
         <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#2d2d2a] bg-[#171716]">
-          {/* Left 7 Cols: Minimal Lens Underline Strip + Thread + Composer */}
+          {/* Left 7 Cols: Multi-Agent Philosopher Bar + Quiet Profile Strip + Thread + Composer */}
           <div data-ui className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#2d2d2a]">
             <div className="px-4 border-b border-[#2d2d2a] flex items-center justify-between gap-3 bg-[#1b1b19]">
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-0.5 sm:overflow-x-auto">
-                {LENSES.map((item) => {
-                  const active = lens === item.id;
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => setMode('council')}
+                  title="Convene all 5 philosophers together on one idea"
+                  className={`shrink-0 min-h-[44px] py-2.5 text-[14px] font-medium border-b-2 transition-colors duration-150 disabled:opacity-50 ${
+                    mode === 'council'
+                      ? 'border-[#2b8bf2] text-[#f7f6f2]'
+                      : 'border-transparent text-[#a3a29a] hover:text-[#f7f6f2]'
+                  }`}
+                >
+                  Council (All 5)
+                </button>
+                {PHILOSOPHER_LIST.map((p) => {
+                  const active = mode === 'single' && agent === p.id;
                   return (
                     <button
-                      key={item.id}
+                      key={p.id}
                       type="button"
                       disabled={loading}
-                      onClick={() => setLens(item.id)}
-                      title={item.hint}
+                      onClick={() => {
+                        setMode('single');
+                        setAgent(p.id);
+                      }}
+                      title={`${p.name} · ${p.methodTag}`}
                       className={`shrink-0 min-h-[44px] py-2.5 text-[14px] font-medium border-b-2 transition-colors duration-150 disabled:opacity-50 ${
                         active
                           ? 'border-[#2b8bf2] text-[#f7f6f2]'
                           : 'border-transparent text-[#a3a29a] hover:text-[#f7f6f2]'
                       }`}
                     >
-                      {item.label}
+                      {p.name.split(' ').slice(-1)[0]}
                     </button>
                   );
                 })}
@@ -382,6 +403,31 @@ export const DialecticalEngine: React.FC = () => {
               </button>
             </div>
 
+            {/* Quiet Behavioral Profile + Analytical Lens Strip */}
+            <div className="px-4 py-2 border-b border-[#2d2d2a] bg-[#171716] flex flex-wrap items-center justify-between gap-2 text-[14px]">
+              <span className="text-[#a3a29a] truncate max-w-full sm:max-w-[68%]">
+                {mode === 'council'
+                  ? 'Council · All 5 philosophers challenge your idea together'
+                  : `${PHILOSOPHERS[agent].name} (${PHILOSOPHERS[agent].methodTag}) — ${PHILOSOPHERS[agent].summary}`}
+              </span>
+              <label className="inline-flex items-center gap-2 shrink-0 text-[#a3a29a]">
+                <span className="sr-only">Analytical lens</span>
+                <select
+                  aria-label="Analytical lens"
+                  value={lens}
+                  disabled={loading}
+                  onChange={(e) => setLens(e.target.value as LensId)}
+                  className="bg-[#20201e] border border-[#2d2d2a] text-[#f7f6f2] text-[14px] px-2.5 py-1 min-h-[36px] focus:outline-none focus:border-[#2b8bf2]"
+                >
+                  {LENSES.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      Lens: {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
             {/* Thread */}
             <div
               ref={chatScrollRef}
@@ -391,14 +437,20 @@ export const DialecticalEngine: React.FC = () => {
               {turns.length === 0 ? (
                 <div className="my-auto text-center px-3 py-6 flex flex-col items-center">
                   <p className="font-serif-editorial text-[clamp(24px,3vw,28px)] text-[#f7f6f2] mb-2">
-                    What belief do you want challenged?
+                    {mode === 'council'
+                      ? 'Pitch your idea to the 5-philosopher council'
+                      : `Debate ${PHILOSOPHERS[agent].name} 1-on-1`}
                   </p>
-                  <p className="text-[15px] text-[#a3a29a] max-w-[38ch] mb-5">
+                  <p className="text-[15px] text-[#a3a29a] max-w-[40ch] mb-5">
                     {CHAT_PROXY_URL && !apiKey.trim()
-                      ? 'Submit a claim below to begin live Socratic interrogation.'
+                      ? mode === 'council'
+                        ? 'All 5 philosophers analyze your startup or strategy from their historical methods.'
+                        : PHILOSOPHERS[agent].behaviors
                       : isLiveConfigured
-                      ? 'Submit a claim below to begin live interrogation.'
-                      : 'Add your BYO API key above to run live critique under any lens.'}
+                      ? mode === 'council'
+                        ? 'All 5 philosophers will challenge your assumptions together.'
+                        : PHILOSOPHERS[agent].behaviors
+                      : 'Add your OpenAI or Anthropic BYO key above to chat live or convene the council.'}
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     {STARTER_CLAIMS.map((sample) => (
@@ -417,13 +469,14 @@ export const DialecticalEngine: React.FC = () => {
                       onClick={loadSamplePreview}
                       className="min-h-[44px] text-[14px] px-3 py-2 text-[#a3a29a] hover:text-[#f7f6f2] underline"
                     >
-                      Load sample
+                      Load {mode === 'council' ? 'council sample' : 'sample'}
                     </button>
                   </div>
                 </div>
               ) : (
                 turns.map((turn) => {
                   const isUser = turn.role === 'user';
+                  const philosopher = turn.agent ? PHILOSOPHERS[turn.agent] : null;
                   const lensTitle =
                     LENSES.find((l) => l.id === (turn.lens || 'first-principles'))?.label ||
                     turn.lens ||
@@ -434,7 +487,11 @@ export const DialecticalEngine: React.FC = () => {
                       className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                     >
                       <span className="text-[14px] text-[#a3a29a] mb-1">
-                        {isUser ? 'You' : `MOCTA · ${lensTitle}`}
+                        {isUser
+                          ? 'You'
+                          : philosopher
+                          ? `${philosopher.name} · ${philosopher.methodTag}`
+                          : `MOCTA · ${lensTitle}`}
                       </span>
                       <div
                         className={`max-w-[92%] px-4 py-3 text-[15px] leading-[1.55] whitespace-pre-line break-words ${

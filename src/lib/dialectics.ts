@@ -1,3 +1,5 @@
+import { PHILOSOPHER_LIST, PHILOSOPHERS, PhilosopherId } from './philosophers';
+
 export const CHAT_PROXY_URL = (import.meta.env.VITE_CHAT_PROXY_URL || '').trim();
 
 export type LensId =
@@ -18,6 +20,7 @@ export interface ChatTurn {
   id: string;
   role: 'user' | 'mocta';
   text: string;
+  agent?: PhilosopherId;
   lens?: LensId;
   classification?: FindingClassification;
   timestamp: string;
@@ -181,12 +184,98 @@ export function buildEmptySnapshot(): CritiqueSnapshot {
   };
 }
 
-export function buildSampleSeed(): { turns: ChatTurn[]; snapshot: CritiqueSnapshot } {
+export function buildSampleSeed(
+  mode: 'single' | 'council' = 'single',
+  agent: PhilosopherId = 'socrates'
+): { turns: ChatTurn[]; snapshot: CritiqueSnapshot } {
   const time = new Date().toLocaleTimeString('en-US', {
     hour12: false,
     hour: '2-digit',
     minute: '2-digit',
   });
+
+  if (mode === 'council') {
+    return {
+      turns: [
+        {
+          id: 'sample-council-user-1',
+          role: 'user',
+          isSample: true,
+          text: 'I believe our startup can grow organically through clean design without paid acquisition.',
+          timestamp: time,
+        },
+        {
+          id: 'sample-council-socrates',
+          role: 'mocta',
+          isSample: true,
+          agent: 'socrates',
+          lens: 'first-principles',
+          classification: 'evidence-gap',
+          text: `You assume clean design creates discovery, yet design only works after arrival. How can strangers find what they have not yet seen?\n\nQuestion: Which exact mechanism brings buyer #1 to your page tomorrow without spending a rupee?`,
+          timestamp: time,
+        },
+        {
+          id: 'sample-council-plato',
+          role: 'mocta',
+          isSample: true,
+          agent: 'plato',
+          lens: 'first-principles',
+          classification: 'evidence-gap',
+          text: `You may be admiring aesthetic polish—a shadow inside the Cave—rather than the timeless Form of an urgent problem buyers seek out by necessity.`,
+          timestamp: time,
+        },
+        {
+          id: 'sample-council-aristotle',
+          role: 'mocta',
+          isSample: true,
+          agent: 'aristotle',
+          lens: 'first-principles',
+          classification: 'evidence-gap',
+          text: `Empirically, unprompted organic spread requires either built-in multi-player invite loops or high word-of-mouth frequency. Show three observed referrals from unprompted users.`,
+          timestamp: time,
+        },
+        {
+          id: 'sample-council-descartes',
+          role: 'mocta',
+          isSample: true,
+          agent: 'descartes',
+          lens: 'first-principles',
+          classification: 'evidence-gap',
+          text: `Doubt everything else first: strip away optimism about taste until only measurable conversion from cold outreach or search volume remains solid.`,
+          timestamp: time,
+        },
+        {
+          id: 'sample-council-nietzsche',
+          role: 'mocta',
+          isSample: true,
+          agent: 'nietzsche',
+          lens: 'first-principles',
+          classification: 'evidence-gap',
+          text: `"Organic through design" is comforting herd gospel for founders afraid of direct rejection in sales calls. Confront buyers face-to-face instead.`,
+          timestamp: time,
+        },
+      ],
+      snapshot: {
+        verdictStatus: 'examining',
+        classification: 'evidence-gap',
+        classificationMeaning: classificationMeaning('evidence-gap'),
+        cognitiveTrap: 'Design-as-Distribution Assumption',
+        loadBearingAssumptions: [
+          'Target buyers are actively searching for a replacement today.',
+          'Product quality alone triggers unprompted referrals.',
+        ],
+        missingEvidence: [
+          'Primary interviews or paid commitments outside personal contacts.',
+        ],
+        unansweredCounters: [
+          'How will the first 20 strangers discover this product if organic growth stays zero?',
+        ],
+        falsificationTest48h:
+          'Put the core offer in front of 5 real buyers directly and measure booked pilots.',
+      },
+    };
+  }
+
   return {
     turns: [
       {
@@ -200,6 +289,7 @@ export function buildSampleSeed(): { turns: ChatTurn[]; snapshot: CritiqueSnapsh
         id: 'sample-mocta-1',
         role: 'mocta',
         isSample: true,
+        agent,
         lens: 'first-principles',
         classification: 'evidence-gap',
         text: `Design reduces friction after arrival; it rarely manufactures discovery by itself.\n\nLoad-bearing premise: "Prospects already search actively for this solution and share it spontaneously."\n\nCounter-case: Stronger UX competitors still stall when buyer switching urgency stays low.\n\nQuestion: Which 5 real buyers told you they are switching from their current spreadsheet this week?`,
@@ -242,7 +332,8 @@ const LENS_INSTRUCTIONS: Record<LensId, string> = {
     'LENS — CHARVAKA EMPIRICAL SKEPTIC: Demand direct sensory/empirical proof (pratyaksha). Reject unproven stories, abstract promises, or consensus dogma.',
 };
 
-function buildSystemPrompt(lens: LensId, turnCount: number): string {
+function buildSystemPrompt(lens: LensId, turnCount: number, agent: PhilosopherId): string {
+  const profile = PHILOSOPHERS[agent];
   const varietyHint =
     turnCount % 3 === 0
       ? 'Start cleanly with the sharpest hidden assumption before giving the counter-case.'
@@ -250,18 +341,19 @@ function buildSystemPrompt(lens: LensId, turnCount: number): string {
       ? 'Lead with the counter-case directly, then contrast what the user missed.'
       : 'Open with a brief reality check on evidence quality, then isolate the single fragile premise.';
 
-  return `You are MOCTA, a Socratic dialectical interrogator that refuses to flatter or agree easily.
-${LENS_INSTRUCTIONS[lens]}
+  return `You are MOCTA channeling ${profile.name} (${profile.era} — ${profile.methodTag}).
+${profile.systemPersona}
 
-Strict Behavioral Rules:
+Analytical Focus — ${LENS_INSTRUCTIONS[lens]}
+
+Strict Rules:
 1. NEVER flatter, validate, or agree casually.
-2. Extract the load-bearing assumptions inside the user's claim.
-3. Deliver ONE sharp counter-case.
-4. End with ONE concrete, answerable question.
-5. Structure variety instruction for this turn: ${varietyHint}
-6. Keep "reply" strictly concise — under 150 words.
-7. Classify rigorously: "logical-flaw" (conclusion does not follow), "evidence-gap" (unsupported claim), "cognitive-bias" (possible systematic distortion—explicitly non-clinical), or "survived".
-8. DO NOT manufacture fake disagreement: if the user defends their thesis with concrete empirical proof and an explicit downside/falsification boundary, set classification to "survived" and start "reply" with: "Your thesis survived this examination. Here is the remaining uncertainty."
+2. Stay 100% in character as ${profile.name} while interrogating practical reality (business, strategy, life, or beliefs).
+3. Extract load-bearing assumptions inside the user's claim and end with ONE concrete, answerable question.
+4. Structure variety instruction for this turn: ${varietyHint}
+5. Keep "reply" concise — under 150 words. Match the user's language (English, Hindi, or Hinglish) naturally if they address you in it.
+6. Classify rigorously: "logical-flaw", "evidence-gap", "cognitive-bias" (observed reasoning distortion — NEVER a clinical diagnosis), or "survived".
+7. If the user defends their thesis with concrete empirical proof and an explicit downside/falsification stop rule, set classification to "survived" and begin "reply" with: "Your thesis survived this examination."
 
 Return ONLY valid JSON with these exact keys (no markdown fences):
 {
@@ -272,6 +364,41 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
   "missing_evidence": ["string", "..."],
   "unanswered_counters": ["string"],
   "falsification_test_48h": "string (one concrete 48-hour validation experiment)"
+}`;
+}
+
+function buildCouncilSystemPrompt(lens: LensId): string {
+  const roster = PHILOSOPHER_LIST.map(
+    (p) => `- ${p.id.toUpperCase()} (${p.methodTag}): ${p.behaviors}`
+  ).join('\n');
+
+  return `You are MOCTA convening a 5-Philosopher Dialectical Council around a business idea, strategy, or belief.
+Active analytical overlay: ${LENS_INSTRUCTIONS[lens]}
+
+Each philosopher MUST critique from their authentic historical method and personality (NO flattery, NO agreeing just to be polite):
+${roster}
+
+Strict Rules:
+1. Give EVERY philosopher in the council ("socrates", "plato", "aristotle", "descartes", "nietzsche") one distinct, sharp voice (40–65 words each + one focused question or challenge).
+2. Avoid repetitive boilerplate — Socrates uses Elenchus/irony, Plato separates enduring Form vs Cave hype, Aristotle checks Non-Contradiction/Telos/unit economics, Descartes strips away unproven hype via Methodical Doubt, Nietzsche attacks herd mentality & copycat conformity.
+3. Match the user's language naturally (English, Hindi, or Hinglish) if they write in it.
+4. Synthesize the shared Blindspot Sheet cleanly across all 5 critiques.
+
+Return ONLY valid JSON (no markdown fences):
+{
+  "council": [
+    { "agent": "socrates", "reply": "string (40-65 words)" },
+    { "agent": "plato", "reply": "string (40-65 words)" },
+    { "agent": "aristotle", "reply": "string (40-65 words)" },
+    { "agent": "descartes", "reply": "string (40-65 words)" },
+    { "agent": "nietzsche", "reply": "string (40-65 words)" }
+  ],
+  "classification": "logical-flaw" | "evidence-gap" | "cognitive-bias" | "survived",
+  "cognitive_trap": "string",
+  "load_bearing_assumptions": ["string", "..."],
+  "missing_evidence": ["string", "..."],
+  "unanswered_counters": ["string"],
+  "falsification_test_48h": "string"
 }`;
 }
 
@@ -345,27 +472,126 @@ function safeParseModelJson(rawText: string): {
   };
 }
 
+function normalizeCouncilEntryAgent(raw: unknown): PhilosopherId {
+  const s = String(raw || '').toLowerCase().trim();
+  if (s.includes('plato')) return 'plato';
+  if (s.includes('aristotle')) return 'aristotle';
+  if (s.includes('descartes')) return 'descartes';
+  if (s.includes('nietzsche')) return 'nietzsche';
+  return 'socrates';
+}
+
+function safeParseCouncilJson(rawText: string): {
+  replies: { agent: PhilosopherId; text: string }[];
+  classification: FindingClassification;
+  cognitive_trap: string;
+  load_bearing_assumptions: string[];
+  missing_evidence: string[];
+  unanswered_counters: string[];
+  falsification_test_48h: string;
+} {
+  const cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const tryParse = (str: string) => {
+    const obj = JSON.parse(str);
+    const cls: FindingClassification =
+      obj.classification === 'logical-flaw' ||
+      obj.classification === 'evidence-gap' ||
+      obj.classification === 'cognitive-bias' ||
+      obj.classification === 'survived'
+        ? obj.classification
+        : 'evidence-gap';
+
+    const replies: { agent: PhilosopherId; text: string }[] = Array.isArray(obj.council)
+      ? obj.council
+          .map((item: { agent?: unknown; reply?: unknown }) => ({
+            agent: normalizeCouncilEntryAgent(item?.agent),
+            text: String(item?.reply || '').trim(),
+          }))
+          .filter((r: { text: string }) => Boolean(r.text))
+      : [];
+
+    if (replies.length === 0 && obj.reply) {
+      replies.push({ agent: 'socrates', text: String(obj.reply).trim() });
+    }
+
+    return {
+      replies,
+      classification: cls,
+      cognitive_trap: String(obj.cognitive_trap || 'Council blindspot check'),
+      load_bearing_assumptions: Array.isArray(obj.load_bearing_assumptions)
+        ? obj.load_bearing_assumptions.map(String).filter(Boolean).slice(0, 4)
+        : [],
+      missing_evidence: Array.isArray(obj.missing_evidence)
+        ? obj.missing_evidence.map(String).filter(Boolean).slice(0, 3)
+        : [],
+      unanswered_counters: Array.isArray(obj.unanswered_counters)
+        ? obj.unanswered_counters.map(String).filter(Boolean).slice(0, 2)
+        : [],
+      falsification_test_48h: String(obj.falsification_test_48h || ''),
+    };
+  };
+
+  try {
+    return tryParse(cleaned);
+  } catch {
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    if (match) {
+      try {
+        return tryParse(match[0]);
+      } catch {
+        // fallback below
+      }
+    }
+  }
+
+  return {
+    replies: [
+      {
+        agent: 'socrates',
+        text: rawText.trim().slice(0, 900) || 'State your core premise with observable proof.',
+      },
+    ],
+    classification: 'evidence-gap',
+    cognitive_trap: 'Council response parsed from plain text fallback',
+    load_bearing_assumptions: ['Inspect the premise highlighted by the council.'],
+    missing_evidence: ['Provide primary customer proof or financial validation.'],
+    unanswered_counters: ['Address the sharpest objection raised above.'],
+    falsification_test_48h: 'Test the core promise with 5 real customers in the next 48 hours.',
+  };
+}
+
 export async function requestLiveCritique(params: {
   apiKey: string;
   turns: ChatTurn[];
   latestInput: string;
   lens: LensId;
+  agent?: PhilosopherId;
+  mode?: 'single' | 'council';
 }): Promise<{
   reply: string;
+  replies: { agent: PhilosopherId; text: string }[];
   classification: FindingClassification;
   snapshot: CritiqueSnapshot;
 }> {
-  const { apiKey, turns, latestInput, lens } = params;
+  const { apiKey, turns, latestInput, lens, agent = 'socrates', mode = 'single' } = params;
   const activeKey = apiKey.trim();
   const history = turns
     .filter((t) => !t.isSample)
     .map((t) => ({
       role: t.role === 'user' ? ('user' as const) : ('assistant' as const),
-      content: t.text,
+      content:
+        t.role === 'mocta' && t.agent ? `[${PHILOSOPHERS[t.agent].name}]: ${t.text}` : t.text,
     }));
 
   const userTurnsCount = turns.filter((t) => t.role === 'user' && !t.isSample).length;
-  const systemMsg = buildSystemPrompt(lens, userTurnsCount);
+  const systemMsg =
+    mode === 'council'
+      ? buildCouncilSystemPrompt(lens)
+      : buildSystemPrompt(lens, userTurnsCount, agent);
 
   let rawContent = '';
 
@@ -382,7 +608,7 @@ export async function requestLiveCritique(params: {
         },
         body: JSON.stringify({
           model: 'claude-3-5-haiku-latest',
-          max_tokens: 700,
+          max_tokens: 1200,
           temperature: 0.45,
           system: systemMsg,
           messages: [...history, { role: 'user', content: latestInput }],
@@ -412,7 +638,7 @@ export async function requestLiveCritique(params: {
         },
         body: JSON.stringify({
           model: 'gpt-4o-mini',
-          max_tokens: 700,
+          max_tokens: 1200,
           temperature: 0.45,
           messages: [
             { role: 'system', content: systemMsg },
@@ -440,6 +666,8 @@ export async function requestLiveCritique(params: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         lens,
+        mode,
+        agent,
         system: systemMsg,
         messages: [...history, { role: 'user', content: latestInput }],
       }),
@@ -465,11 +693,35 @@ export async function requestLiveCritique(params: {
     throw new Error('NO_KEY_OR_PROXY');
   }
 
+  if (mode === 'council') {
+    const parsedCouncil = safeParseCouncilJson(rawContent);
+    const summaryText = parsedCouncil.replies
+      .map((r) => `${PHILOSOPHERS[r.agent].name}: ${r.text}`)
+      .join('\n\n');
+    recordMemoryObservation(parsedCouncil.cognitive_trap, summaryText.slice(0, 140));
+    return {
+      reply: summaryText,
+      replies: parsedCouncil.replies,
+      classification: parsedCouncil.classification,
+      snapshot: {
+        verdictStatus: parsedCouncil.classification === 'survived' ? 'survived' : 'examining',
+        classification: parsedCouncil.classification,
+        classificationMeaning: classificationMeaning(parsedCouncil.classification),
+        cognitiveTrap: parsedCouncil.cognitive_trap,
+        loadBearingAssumptions: parsedCouncil.load_bearing_assumptions,
+        missingEvidence: parsedCouncil.missing_evidence,
+        unansweredCounters: parsedCouncil.unanswered_counters,
+        falsificationTest48h: parsedCouncil.falsification_test_48h,
+      },
+    };
+  }
+
   const parsed = safeParseModelJson(rawContent);
   recordMemoryObservation(parsed.cognitive_trap, parsed.reply.slice(0, 140));
 
   return {
     reply: parsed.reply,
+    replies: [{ agent, text: parsed.reply }],
     classification: parsed.classification,
     snapshot: {
       verdictStatus: parsed.classification === 'survived' ? 'survived' : 'examining',
@@ -501,10 +753,13 @@ export function generateHandoffPrompt(
       : '- (Initial thesis only — follow-up rounds pending.)';
 
   const transcript = turns
-    .map(
-      (t) =>
-        `[${t.role === 'user' ? 'USER' : `MOCTA (${(t.lens || 'first-principles').toUpperCase()})`}] ${t.text}`
-    )
+    .map((t) => {
+      if (t.role === 'user') return `[USER] ${t.text}`;
+      const speaker = t.agent
+        ? PHILOSOPHERS[t.agent].name.toUpperCase()
+        : `MOCTA (${(t.lens || 'first-principles').toUpperCase()})`;
+      return `[${speaker}] ${t.text}`;
+    })
     .join('\n\n');
 
   const directiveByStyle: Record<PromptStyle, string> = {
