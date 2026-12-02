@@ -123,13 +123,13 @@ export const Hero: React.FC = () => {
           >
             AI Compliance
           </Link>
-          <a
-            href="#engine"
+          <Link
+            to="/engine"
             className="h-[52px] max-[859px]:h-[48px] px-[24px] max-[639px]:px-[14px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
           >
             <span className="hidden sm:inline">Stress-test thinking</span>
             <span className="sm:hidden">Test Thesis</span>
-          </a>
+          </Link>
         </div>
       </header>
 

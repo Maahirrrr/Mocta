@@ -126,13 +126,13 @@ export const CapabilitiesSection: React.FC = () => {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="#engine"
+                <Link
+                  to="/engine"
                   className="flex-1 min-h-[48px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors duration-150"
                 >
                   <span>Open Arena</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                </a>
+                </Link>
                 <Link
                   to="/engines"
                   className="min-h-[48px] border border-[#2d2d2a] bg-[#171716] hover:bg-[#282825] text-[#f7f6f2] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-center transition-colors"

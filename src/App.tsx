@@ -83,6 +83,32 @@ const ActiveView: React.FC = () => {
   }
 };
 
+const AppChrome: React.FC = () => {
+  const { pathname } = useLocation();
+  const isFullArena = pathname === '/engine';
+
+  if (isFullArena) {
+    return (
+      <div className="min-h-[100dvh] bg-[#111110] font-sans text-[#f7f6f2]">
+        <main id="main-content" tabIndex={-1}>
+          <ActiveView />
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen min-h-[100svh] bg-[#0c0c0b] font-sans text-[#f7f6f2]">
+      <div className="mocta-sheet">
+        <main id="main-content" tabIndex={-1}>
+          <ActiveView />
+        </main>
+        <CtaFooter />
+      </div>
+    </div>
+  );
+};
+
 export const App: React.FC = () => {
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
@@ -113,14 +139,7 @@ export const App: React.FC = () => {
         >
           Skip to content
         </a>
-        <div className="min-h-screen min-h-[100svh] bg-[#0c0c0b] font-sans text-[#f7f6f2]">
-          <div className="mocta-sheet">
-            <main id="main-content" tabIndex={-1}>
-              <ActiveView />
-            </main>
-            <CtaFooter />
-          </div>
-        </div>
+        <AppChrome />
       </EngineSessionProvider>
     </RouterProvider>
   );

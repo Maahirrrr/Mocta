@@ -171,7 +171,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             onNewChat();
             onCloseMobile();
           }}
-          className="flex-1 min-h-[44px] px-3 py-2 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors"
+          className="flex-1 min-h-[42px] px-3 py-2 rounded-lg bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>New Chat</span>
