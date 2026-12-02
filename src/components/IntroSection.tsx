@@ -16,14 +16,14 @@ export const IntroSection: React.FC = () => {
     <section
       id="overview"
       aria-labelledby="intro-headline"
-      className="w-full pt-[clamp(48px,6vw,84px)] text-[#f7f6f2]"
+      className="w-full pt-6 sm:pt-8 text-[#f7f6f2]"
     >
       <div className="sheet-pad flex flex-col items-center">
         <h1
           id="intro-headline"
-          className="font-serif-editorial text-[clamp(24px,4.5vw,66px)] leading-[0.98] tracking-[-0.04em] text-[#f7f6f2] text-center mb-6 max-w-full"
+          className="font-serif-editorial text-[clamp(24px,4.5vw,66px)] leading-[1.06] tracking-[-0.04em] text-[#f7f6f2] text-center mb-6 max-w-full"
         >
-          <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+          <span className="block overflow-hidden pb-[0.14em] mb-4">
             <span data-line style={{ ['--i' as string]: 0 }}>
               Your ideas don’t need a supporter.
             </span>

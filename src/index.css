@@ -96,15 +96,15 @@
 
 /* Hero stage sizing across desktop, portrait mobile, and short landscape mobile */
 .mocta-hero-stage {
-  height: clamp(440px, 46.6vw, calc(100vh - 12px));
-  height: clamp(440px, 46.6vw, calc(100svh - 12px));
+  height: clamp(420px, calc(100vh - 155px), 680px);
+  height: clamp(420px, calc(100svh - 155px), 680px);
 }
 
 @media (max-width: 639px) {
   .mocta-hero-stage {
-    min-height: 520px;
-    height: clamp(520px, 68vh, calc(100vh - 10px));
-    height: clamp(520px, 68svh, calc(100svh - 10px));
+    min-height: 440px;
+    height: clamp(440px, calc(100vh - 125px), 620px);
+    height: clamp(440px, calc(100svh - 125px), 620px);
   }
 }
 

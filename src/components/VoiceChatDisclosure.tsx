@@ -44,7 +44,7 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
 
   return (
     <div
-      className={`border border-[#2d2d2a] bg-[#1a1a18] text-[#f7f6f2] ${
+      className={`rounded-lg border border-[#2d2d2a] bg-[#1a1a18] text-[#f7f6f2] ${
         compact ? 'px-3 py-2' : 'px-3.5 py-2.5'
       }`}
     >
@@ -126,7 +126,7 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
       </button>
 
       {expanded && (
-        <div className="mt-2.5 pt-2.5 border-t border-[#2d2d2a] grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#2d2d2a]">
+        <div className="rounded-xl mt-2.5 pt-2.5 border-t border-[#2d2d2a] grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#2d2d2a]">
           {participants.map((item, idx) => {
             const hint =
               item.statusLine ||
@@ -135,9 +135,9 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
             return (
               <div
                 key={item.profile.id}
-                className={`flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] ${
+                className={`rounded-lg flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] ${
                   item.active
-                    ? 'bg-[#20201e] text-[#f7f6f2]'
+                    ? 'bg-[#1a1a18] text-[#f7f6f2]'
                     : 'bg-[#171716] text-[#a3a29a] opacity-75'
                 }`}
               >
