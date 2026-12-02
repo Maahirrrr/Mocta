@@ -63,11 +63,11 @@ export const Hero: React.FC = () => {
               className="inline-flex items-center gap-2 sm:gap-2.5 text-[22px] max-[639px]:text-[19px] font-medium tracking-[-0.03em] leading-none text-[#f7f6f2] hover:opacity-80 transition-opacity duration-200 min-h-[44px]"
             >
               <img
-                src={`${import.meta.env.BASE_URL}mocta-mark-light.svg`}
+                src={`${import.meta.env.BASE_URL}brand/mocta-logo-cream-128.png`}
                 alt=""
-                width={26}
-                height={26}
-                className="w-[26px] h-[26px] max-[639px]:w-[22px] max-[639px]:h-[22px] shrink-0"
+                width={28}
+                height={28}
+                className="w-[28px] h-[28px] max-[639px]:w-[24px] max-[639px]:h-[24px] shrink-0 object-cover"
               />
               <span>Mocta</span>
             </Link>
