@@ -15,10 +15,11 @@ export const CtaFooter: React.FC = () => {
   useEffect(() => {
     const canvas = nightCanvasRef.current;
     if (!canvas) return;
+    const isSmallScreen = window.matchMedia('(max-width: 767px)').matches;
     return mountSkyTearCanvas(canvas, {
       mode: 'night',
-      skyUrl: SKY_ASSETS.skyFull,
-      underUrl: SKY_ASSETS.nightSky,
+      skyUrl: isSmallScreen ? SKY_ASSETS.skyMobile : SKY_ASSETS.skyFull,
+      underUrl: isSmallScreen ? SKY_ASSETS.nightSkyMobile : SKY_ASSETS.nightSky,
       onReady: () => setNightReady(true),
     });
   }, []);
@@ -54,8 +55,8 @@ export const CtaFooter: React.FC = () => {
     offset: ['start end', 'end end'],
   });
 
-  const desktopHeight = useTransform(scrollYProgress, [0, 1], ['76px', '32vh']);
-  const mobileHeight = useTransform(scrollYProgress, [0, 1], ['52px', '16vh']);
+  const desktopHeight = useTransform(scrollYProgress, [0, 1], ['76px', '32svh']);
+  const mobileHeight = useTransform(scrollYProgress, [0, 1], ['52px', '16svh']);
   const logoHeight = isMobile ? mobileHeight : desktopHeight;
 
   const moctaPath =
@@ -65,23 +66,23 @@ export const CtaFooter: React.FC = () => {
     <footer
       id="night-band"
       ref={footerRef}
-      className="w-full pt-4 pb-8 text-[#f7f6f2]"
+      className="w-full pt-4 pb-[max(32px,env(safe-area-inset-bottom))] text-[#f7f6f2]"
     >
       {/* Sky-to-Night Tear Band (Untouched shader) */}
       <div
-        className="relative w-full h-[clamp(300px,31vw,460px)] overflow-hidden bg-cover bg-center mb-10"
+        className="relative w-full min-h-[300px] h-[clamp(300px,31vw,460px)] overflow-hidden bg-cover bg-center mb-10"
         style={{ backgroundImage: `url("${SKY_ASSETS.skyPlaceholder}")` }}
       >
         <canvas
           ref={nightCanvasRef}
           aria-label="Interactive daytime sky tearing away to reveal starry night sky"
-          className={`block w-full h-full cursor-crosshair touch-none transition-opacity duration-300 ${
+          className={`block w-full h-full cursor-crosshair touch-pan-y transition-opacity duration-300 ${
             nightReady ? 'opacity-100' : 'opacity-0'
           }`}
         />
 
-        <div className="pointer-events-none absolute inset-0 sheet-pad py-[clamp(24px,3.2vw,44px)] flex flex-col justify-between z-10">
-          <h2 className="font-serif-editorial text-[clamp(36px,4.4vw,64px)] leading-[0.98] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_2px_18px_rgba(0,0,0,0.72)]">
+        <div className="pointer-events-none absolute inset-0 sheet-pad py-[clamp(22px,3.2vw,44px)] flex flex-col justify-between gap-4 z-10">
+          <h2 className="font-serif-editorial text-[clamp(28px,4.4vw,64px)] leading-[0.98] tracking-[-0.03em] text-[#ffffff] drop-shadow-[0_2px_18px_rgba(0,0,0,0.72)]">
             <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
               <span data-line style={{ ['--i' as string]: 0 }}>
                 QUESTION EVERY
@@ -113,10 +114,10 @@ export const CtaFooter: React.FC = () => {
       <div className="sheet-pad">
         <div className="mb-10 p-5 md:p-6 border border-[#2d2d2a] bg-[#20201e] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="shrink-0 max-w-[30ch]">
-            <span className="text-[15.5px] font-medium text-[#f7f6f2] block mb-1">
+            <span className="text-[16px] font-medium text-[#f7f6f2] block mb-1">
               Follow MOCTA’s launch
             </span>
-            <span className="text-[13.5px] text-[#a3a29a]">
+            <span className="text-[14px] text-[#a3a29a]">
               Get notified when hosted Pro models and Blindspot Memory open.
             </span>
           </div>
@@ -125,50 +126,50 @@ export const CtaFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#2d2d2a] text-[13.5px]">
-          <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#2d2d2a] text-[14px]">
+          <div className="col-span-1 md:col-span-3 flex flex-col gap-0.5">
             <span className="font-semibold text-[#f7f6f2] mb-1">Product</span>
-            <Link to="/" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            <Link to="/" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
               Overview
             </Link>
-            <Link to="/engines" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            <Link to="/engines" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
               Reasoning Engines
             </Link>
-            <Link to="/engine" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            <Link to="/engine" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
               Live Arena
             </Link>
-            <Link to="/pricing" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            <Link to="/pricing" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
               Pricing &amp; Roadmap
             </Link>
           </div>
 
-          <div className="col-span-1 md:col-span-3 flex flex-col gap-2">
+          <div className="col-span-1 md:col-span-3 flex flex-col gap-0.5">
             <span className="font-semibold text-[#f7f6f2] mb-1">Governance &amp; Legal</span>
-            <Link to="/compliance" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            <Link to="/compliance" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
               EU AI Act &amp; India Governance
             </Link>
-            <Link to="/privacy" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            <Link to="/privacy" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
               Privacy Policy (DPDPA / GDPR)
             </Link>
-            <Link to="/terms" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors">
+            <Link to="/terms" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
               Terms of Use
             </Link>
             <a
               href="https://github.com/Maahirrrr/Mocta"
               target="_blank"
               rel="noreferrer"
-              className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
+              className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center"
             >
               GitHub Repository
             </a>
           </div>
 
-          <div className="col-span-2 md:col-span-6 flex flex-col md:items-end justify-between gap-2 text-[#a3a29a]">
+          <div className="col-span-2 md:col-span-6 flex flex-col md:items-end justify-between gap-3 text-[#a3a29a]">
             <div className="md:text-right">
               <span className="font-semibold text-[#f7f6f2] block mb-1">Contact &amp; Clock</span>
               <a
                 href="mailto:hello@mocta.in"
-                className="text-[#f7f6f2] underline underline-offset-4 mr-3"
+                className="text-[#f7f6f2] underline underline-offset-4 mr-3 min-h-[44px] inline-flex items-center"
               >
                 hello@mocta.in
               </a>
@@ -210,14 +211,12 @@ export const CtaFooter: React.FC = () => {
           </motion.div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13.5px] text-[#a3a29a] pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px] text-[#a3a29a] pt-2">
           <span>&copy; 2026 Mocta (mocta.in) · Built in India</span>
-          <span>
-            <Link to="/compliance" className="hover:text-[#f7f6f2]">AI Transparency</Link>
-            {' · '}
-            <Link to="/privacy" className="hover:text-[#f7f6f2]">Privacy</Link>
-            {' · '}
-            <Link to="/terms" className="hover:text-[#f7f6f2]">Terms</Link>
+          <span className="flex flex-wrap items-center gap-3">
+            <Link to="/compliance" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">AI Transparency</Link>
+            <Link to="/privacy" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">Privacy</Link>
+            <Link to="/terms" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">Terms</Link>
           </span>
         </div>
       </div>

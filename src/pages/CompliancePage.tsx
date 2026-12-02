@@ -8,10 +8,10 @@ export const CompliancePage: React.FC = () => {
       <SubPageNav />
       <div className="sheet-pad py-[clamp(48px,6vw,88px)] text-[#f7f6f2]">
         <div className="max-w-[820px] mb-12">
-          <p className="text-[13.5px] text-[#2b8bf2] font-medium mb-3">
+          <p className="text-[14px] text-[#2b8bf2] font-medium mb-3">
             REGULATORY TRANSPARENCY · MODEL CARD &amp; GOVERNANCE
           </p>
-          <h1 className="font-serif-editorial text-[clamp(36px,4.4vw,58px)] leading-[0.98] tracking-[-0.03em] mb-5">
+          <h1 className="font-serif-editorial text-[clamp(30px,4.4vw,58px)] leading-[0.98] tracking-[-0.03em] mb-5">
             EU AI Act &amp; India AI Governance Compliance
           </h1>
           <p className="text-[17px] text-[#a3a29a] leading-relaxed">

@@ -41,12 +41,12 @@ export const IntroSection: React.FC = () => {
             href="https://github.com/Maahirrrr/Mocta"
             target="_blank"
             rel="noreferrer"
-            className="text-[#f7f6f2] underline underline-offset-4 hover:text-[#2b8bf2] transition-colors"
+            className="text-[#f7f6f2] underline underline-offset-4 hover:text-[#2b8bf2] transition-colors inline-flex items-center min-h-[44px]"
           >
             GitHub
           </a>
           {' · '}
-          <Link to="/compliance" className="text-[#2b8bf2] hover:underline">
+          <Link to="/compliance" className="text-[#2b8bf2] hover:underline inline-flex items-center min-h-[44px]">
             AI Transparency
           </Link>
         </p>
@@ -59,7 +59,7 @@ export const IntroSection: React.FC = () => {
               {pillars.map((title) => (
                 <div
                   key={`${copy}-${title}`}
-                  className="w-[248px] max-[859px]:w-[196px] h-[64px] border-r border-[#2d2d2a] flex items-center justify-center px-4 text-[14.5px] font-medium text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#20201e] transition-colors duration-200 shrink-0 select-none text-center"
+                  className="w-[244px] max-[859px]:w-[186px] max-[639px]:w-[164px] h-[64px] max-[639px]:h-[56px] border-r border-[#2d2d2a] flex items-center justify-center px-3 sm:px-4 text-[14.5px] max-[639px]:text-[14px] font-medium text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#20201e] transition-colors duration-200 shrink-0 select-none text-center"
                 >
                   {title}
                 </div>

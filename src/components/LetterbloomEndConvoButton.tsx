@@ -53,7 +53,7 @@ export const LetterbloomEndConvoButton: React.FC<LetterbloomEndConvoButtonProps>
       </button>
 
       {/* Subtle corner action tag so purpose stays crystal clear */}
-      <div className="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[11.5px] font-medium tracking-[0.02em] text-[#A8A08A] group-hover:text-[#F4EFE6] transition-colors">
+      <div className="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[14px] font-medium tracking-[0.01em] text-[#a3a29a] group-hover:text-[#f7f6f2] transition-colors">
         <span>{sublabel}</span>
         <span className="inline-flex items-center gap-1 text-[#FFD0B8]">
           <span>Generate</span>

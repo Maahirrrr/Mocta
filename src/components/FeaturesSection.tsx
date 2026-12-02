@@ -159,6 +159,7 @@ export const FeaturesSection: React.FC = () => {
   };
 
   const handleVisualMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
     const wrap = visualWrapRef.current;
     if (!wrap || !imgRef.current) return;
     const rect = wrap.getBoundingClientRect();
@@ -193,6 +194,8 @@ export const FeaturesSection: React.FC = () => {
             <img
               ref={imgRef}
               src={SKY_ASSETS.statues}
+              srcSet={`${SKY_ASSETS.statuesMobile} 800w, ${SKY_ASSETS.statues} 1400w`}
+              sizes="(max-width: 859px) 100vw, 44vw"
               width={1400}
               height={1120}
               alt="Classical stone sculptures against daylight sky and a torn paper edge"
@@ -214,13 +217,14 @@ export const FeaturesSection: React.FC = () => {
               data-reveal
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
-              className="relative w-full max-w-[640px] h-[52px] bg-[#2b8bf2] p-[6px] grid grid-cols-5 mb-[clamp(28px,3.6vw,48px)]"
+              data-lenis-prevent
+              className="relative w-full max-w-[640px] sm:h-[52px] bg-[#2b8bf2] p-[6px] flex sm:grid sm:grid-cols-5 gap-1.5 sm:gap-0 overflow-x-auto snap-x snap-mandatory mb-[clamp(28px,3.6vw,48px)]"
               role="tablist"
               aria-label="MOCTA reasoning frameworks"
             >
               <div
                 aria-hidden="true"
-                className="absolute top-[6px] bottom-[6px] left-[6px] bg-[#171716] transition-transform duration-[550ms]"
+                className="hidden sm:block absolute top-[6px] bottom-[6px] left-[6px] bg-[#171716] transition-transform duration-[550ms]"
                 style={{
                   width: 'calc((100% - 12px) / 5)',
                   transform: `translateX(${activeIdx * 100}%)`,
@@ -237,11 +241,13 @@ export const FeaturesSection: React.FC = () => {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => handleSelectTab(idx)}
-                    className={`relative z-10 h-full text-[13px] max-[520px]:text-[11px] font-medium transition-colors duration-100 flex items-center justify-center px-1 text-center ${
-                      isSelected ? 'text-[#f7f6f2]' : 'text-[#ffffff] hover:text-[#ffffff]/85'
+                    className={`relative z-10 min-h-[44px] sm:h-full shrink-0 snap-start px-3.5 sm:px-1 text-[14px] font-medium transition-colors duration-100 flex items-center justify-center text-center ${
+                      isSelected
+                        ? 'text-[#f7f6f2] max-sm:bg-[#171716]'
+                        : 'text-[#ffffff] hover:text-[#ffffff]/85'
                     }`}
                   >
-                    <span className="truncate">{tab.tabLabel}</span>
+                    <span className="whitespace-nowrap sm:truncate">{tab.tabLabel}</span>
                     {isSelected && autoEnabled && (
                       <span
                         aria-hidden="true"

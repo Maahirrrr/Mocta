@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from '../lib/router';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { WaitlistForm } from './WaitlistForm';
@@ -6,6 +6,20 @@ import { WaitlistForm } from './WaitlistForm';
 export const ProcessPricingSection: React.FC = () => {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    const onOpenWaitlist = () => {
+      setWaitlistOpen(true);
+      window.setTimeout(() => {
+        const el =
+          document.getElementById('pricing-waitlist-anchor') ||
+          document.getElementById('pricing');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    };
+    window.addEventListener('mocta:open-waitlist', onOpenWaitlist);
+    return () => window.removeEventListener('mocta:open-waitlist', onOpenWaitlist);
+  }, []);
 
   const handleStartFreeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (pathname === '/' || pathname === '/engine') {
@@ -44,32 +58,32 @@ export const ProcessPricingSection: React.FC = () => {
           </div>
 
           {/* Two-card layout: Free + Pro (Coming soon) */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Free Card */}
             <div className="border border-[#2d2d2a] bg-[#20201e] p-6 md:p-7 flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-baseline justify-between gap-2 mb-3">
                   <h3 className="text-[17px] font-medium text-[#f7f6f2]">Free</h3>
-                  <span className="text-[12.5px] text-[#2b8bf2] font-medium">Available now</span>
+                  <span className="text-[14px] text-[#2b8bf2] font-medium">Available now</span>
                 </div>
                 <p className="font-serif-editorial text-[42px] leading-none tabular text-[#f7f6f2] mb-5">
                   ₹0
                 </p>
-                <ul className="space-y-2.5 text-[14.5px] text-[#a3a29a]">
+                <ul className="space-y-2.5 text-[15px] text-[#a3a29a]">
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>Local browser stress-tests</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>BYO API key (session only)</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>First-Principles, Steelman &amp; Behavioral lenses</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>End Convo portable prompt export</span>
                   </li>
                 </ul>
@@ -78,7 +92,7 @@ export const ProcessPricingSection: React.FC = () => {
               <a
                 href="#/engine"
                 onClick={handleStartFreeClick}
-                className="w-full border border-[#2d2d2a] bg-[#171716] hover:border-[#2b8bf2] text-[#f7f6f2] py-3.5 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
+                className="w-full min-h-[48px] border border-[#2d2d2a] bg-[#171716] hover:border-[#2b8bf2] text-[#f7f6f2] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
               >
                 <span>Start free</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -90,26 +104,26 @@ export const ProcessPricingSection: React.FC = () => {
               <div>
                 <div className="flex items-baseline justify-between gap-2 mb-3">
                   <h3 className="text-[17px] font-medium text-[#f7f6f2]">Pro</h3>
-                  <span className="text-[12.5px] text-[#FFD0B8] font-medium">Coming soon</span>
+                  <span className="text-[14px] text-[#FFD0B8] font-medium">Coming soon</span>
                 </div>
                 <p className="font-serif-editorial text-[34px] leading-tight tabular text-[#f7f6f2] mb-5">
                   ₹499/mo <span className="text-[16px] text-[#a3a29a] font-sans">(planned)</span>
                 </p>
-                <ul className="space-y-2.5 text-[14.5px] text-[#a3a29a]">
+                <ul className="space-y-2.5 text-[15px] text-[#a3a29a]">
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>Pattern &amp; Blindspot Memory across sessions</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>Pitch deck &amp; strategy memo stress-testing</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>Custom prompt schemas for Cursor &amp; Claude</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[#2b8bf2] shrink-0 mt-1" aria-hidden="true" />
                     <span>Hosted inference with zero setup</span>
                   </li>
                 </ul>
@@ -119,7 +133,7 @@ export const ProcessPricingSection: React.FC = () => {
                 type="button"
                 onClick={() => setWaitlistOpen((prev) => !prev)}
                 aria-expanded={waitlistOpen}
-                className="w-full bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-3.5 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
+                className="w-full min-h-[48px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
               >
                 <span>Join the waitlist</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -128,9 +142,10 @@ export const ProcessPricingSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Inline Pro Waitlist Capture (Phase 3) */}
+        {/* Inline Pro Waitlist Capture */}
         {waitlistOpen && (
           <div
+            id="pricing-waitlist-anchor"
             data-ui
             className="border border-[#2b8bf2]/60 bg-[#20201e] p-6 md:p-8 flex flex-col gap-4"
           >
@@ -138,7 +153,7 @@ export const ProcessPricingSection: React.FC = () => {
               <h3 className="text-[16px] font-medium text-[#f7f6f2] mb-1">
                 Join the Pro waitlist (₹499/mo planned)
               </h3>
-              <p className="text-[14px] text-[#a3a29a]">
+              <p className="text-[14.5px] text-[#a3a29a]">
                 Share your email and optionally tell us what thesis, pitch, or decision you want MOCTA Pro built to examine.
               </p>
             </div>

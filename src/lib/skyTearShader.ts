@@ -395,8 +395,15 @@ export function mountSkyTearCanvas(canvas: HTMLCanvasElement, config: SkyTearCon
   let underInfo = { w: 2400, h: 1350 };
   const ownedTextures: WebGLTexture[] = [];
 
+  const MAX_DPR = (() => {
+    const isMobileOrTouch = window.matchMedia('(max-width: 859px), (pointer: coarse)').matches;
+    const cores = typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 8;
+    if (cores <= 4 && (isMobileOrTouch || cores <= 2)) return 1.0;
+    return isMobileOrTouch ? 1.25 : 1.5;
+  })();
+
   const syncSize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
@@ -524,9 +531,16 @@ export function mountSkyTearCanvas(canvas: HTMLCanvasElement, config: SkyTearCon
   };
   calmQuery.addEventListener('change', onMotionChange);
 
+  const onVisibilityChange = () => {
+    if (!document.hidden && visible && ready && !rafId) {
+      rafId = requestAnimationFrame(render);
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
   const render = (now: number) => {
     rafId = 0;
-    if (destroyed || !visible || !ready) return;
+    if (destroyed || !visible || document.hidden || !ready) return;
 
     syncSize();
     gl.useProgram(program);
@@ -631,6 +645,7 @@ export function mountSkyTearCanvas(canvas: HTMLCanvasElement, config: SkyTearCon
     io.disconnect();
     ro.disconnect();
     calmQuery.removeEventListener('change', onMotionChange);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     canvas.removeEventListener('mousemove', onMouseMove);
     canvas.removeEventListener('mouseleave', onMouseLeave);
     canvas.removeEventListener('click', onClick);

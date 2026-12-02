@@ -1,0 +1,16 @@
+name = "mocta-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Supported providers: "openai" or "anthropic"
+LLM_PROVIDER = "openai"
+LLM_MODEL = "gpt-4o-mini"
+DAILY_LIMIT = "15"
+
+# Recommended for persistent per-IP daily limits across edge isolates:
+# 1. Run: wrangler kv namespace create RATE_LIMIT_KV
+# 2. Uncomment below and replace <YOUR_KV_NAMESPACE_ID>
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "<YOUR_KV_NAMESPACE_ID>"

@@ -87,7 +87,10 @@ const ActiveView: React.FC = () => {
 
 export const App: React.FC = () => {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouchDevice =
+      window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    if (calm || isTouchDevice) return;
 
     const lenis = new Lenis({
       lerp: 0.08,
@@ -130,9 +133,15 @@ export const App: React.FC = () => {
     <RouterProvider>
       <EngineSessionProvider>
         <RouteEffects />
-        <div className="min-h-[100svh] bg-[#0c0c0b] font-sans text-[#f7f6f2]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#2b8bf2] focus:text-[#ffffff] focus:px-4 focus:py-2.5 focus:text-[14px] focus:font-medium"
+        >
+          Skip to content
+        </a>
+        <div className="min-h-screen min-h-[100svh] bg-[#0c0c0b] font-sans text-[#f7f6f2]">
           <div className="mocta-sheet">
-            <main>
+            <main id="main-content" tabIndex={-1}>
               <ActiveView />
             </main>
             <CtaFooter />

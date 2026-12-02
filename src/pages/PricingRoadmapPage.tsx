@@ -41,10 +41,10 @@ export const PricingRoadmapPage: React.FC = () => {
     <>
       <SubPageNav />
       <div className="sheet-pad pt-12 pb-4 text-[#f7f6f2]">
-        <p className="text-[13.5px] text-[#2b8bf2] font-medium mb-2">
+        <p className="text-[14px] text-[#2b8bf2] font-medium mb-2">
           BUSINESS MODEL &amp; BUILD STAGES
         </p>
-        <h1 className="font-serif-editorial text-[clamp(36px,4.2vw,58px)] leading-[1.0] tracking-[-0.03em] text-[#f7f6f2] max-w-[16ch] mb-4">
+        <h1 className="font-serif-editorial text-[clamp(30px,4.2vw,58px)] leading-[1.0] tracking-[-0.03em] text-[#f7f6f2] max-w-[16ch] mb-4">
           Honest pricing hypotheses and build roadmap
         </h1>
         <p className="text-[16.5px] text-[#a3a29a] max-w-[56ch]">
@@ -55,7 +55,7 @@ export const PricingRoadmapPage: React.FC = () => {
       <ProcessPricingSection />
 
       <section className="sheet-pad py-[clamp(48px,6vw,84px)] border-t border-[#2d2d2a] text-[#f7f6f2]">
-        <h2 className="font-serif-editorial text-[clamp(30px,3.2vw,44px)] mb-6">
+        <h2 className="font-serif-editorial text-[clamp(28px,3.2vw,44px)] mb-6">
           Transparent 5-stage development roadmap
         </h2>
 
@@ -69,11 +69,11 @@ export const PricingRoadmapPage: React.FC = () => {
                 <span className="text-[16px] font-medium text-[#f7f6f2] block">
                   {item.stage}
                 </span>
-                <span className="text-[13px] text-[#2b8bf2] font-medium">
+                <span className="text-[14px] text-[#2b8bf2] font-medium">
                   {item.status}
                 </span>
               </div>
-              <p className="md:col-span-8 text-[14.5px] text-[#a3a29a] leading-relaxed">
+              <p className="md:col-span-8 text-[15px] text-[#a3a29a] leading-relaxed">
                 {item.detail}
               </p>
             </div>
@@ -81,12 +81,12 @@ export const PricingRoadmapPage: React.FC = () => {
         </div>
 
         <div className="mt-10 p-6 border border-[#2d2d2a] bg-[#20201e] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-[14.5px] text-[#a3a29a] max-w-[56ch]">
+          <p className="text-[15px] text-[#a3a29a] max-w-[56ch]">
             Security note: In production releases, provider API keys and fine-tuned model inference will be routed exclusively via a secure backend service—never exposed in frontend JavaScript bundles.
           </p>
           <Link
             to="/compliance"
-            className="shrink-0 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-5 py-2.5 text-[14px] font-medium transition-colors"
+            className="shrink-0 min-h-[44px] inline-flex items-center bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-5 py-2.5 text-[14.5px] font-medium transition-colors"
           >
             Inspect AI Governance -&gt;
           </Link>

@@ -1,4 +1,4 @@
-export const CHAT_PROXY_URL = '';
+export const CHAT_PROXY_URL = (import.meta.env.VITE_CHAT_PROXY_URL || '').trim();
 
 export type LensId =
   | 'first-principles'
@@ -370,34 +370,70 @@ export async function requestLiveCritique(params: {
   let rawContent = '';
 
   if (activeKey) {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${activeKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        temperature: 0.45,
-        messages: [
-          { role: 'system', content: systemMsg },
-          ...history,
-          { role: 'user', content: latestInput },
-        ],
-      }),
-    });
+    const isAnthropic = activeKey.startsWith('sk-ant-');
+    if (isAnthropic) {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': activeKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        body: JSON.stringify({
+          model: 'claude-3-5-haiku-latest',
+          max_tokens: 700,
+          temperature: 0.45,
+          system: systemMsg,
+          messages: [...history, { role: 'user', content: latestInput }],
+        }),
+      });
 
-    if (!res.ok) {
-      const errBody = await res.text().catch(() => '');
-      throw new Error(
-        res.status === 401
-          ? 'Invalid API key rejected by provider (HTTP 401).'
-          : `Provider returned HTTP ${res.status}${errBody ? `: ${errBody.slice(0, 120)}` : ''}`
-      );
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(
+          res.status === 401
+            ? 'Invalid Anthropic API key rejected (HTTP 401).'
+            : `Anthropic returned HTTP ${res.status}${errBody ? `: ${errBody.slice(0, 120)}` : ''}`
+        );
+      }
+
+      const data = await res.json();
+      const textBlock = Array.isArray(data?.content)
+        ? data.content.find((b: { type?: string; text?: string }) => b?.type === 'text')?.text
+        : '';
+      rawContent = String(textBlock || '');
+    } else {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${activeKey}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          max_tokens: 700,
+          temperature: 0.45,
+          messages: [
+            { role: 'system', content: systemMsg },
+            ...history,
+            { role: 'user', content: latestInput },
+          ],
+        }),
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(
+          res.status === 401
+            ? 'Invalid API key rejected by provider (HTTP 401).'
+            : `Provider returned HTTP ${res.status}${errBody ? `: ${errBody.slice(0, 120)}` : ''}`
+        );
+      }
+
+      const data = await res.json();
+      rawContent = String(data?.choices?.[0]?.message?.content || '');
     }
-
-    const data = await res.json();
-    rawContent = String(data?.choices?.[0]?.message?.content || '');
   } else if (CHAT_PROXY_URL.trim()) {
     const res = await fetch(CHAT_PROXY_URL.trim(), {
       method: 'POST',
@@ -409,11 +445,18 @@ export async function requestLiveCritique(params: {
       }),
     });
 
+    if (res.status === 429) {
+      throw new Error('DAILY_LIMIT_REACHED');
+    }
+
     if (!res.ok) {
       throw new Error(`Chat proxy failed (HTTP ${res.status}).`);
     }
 
     const data = await res.json();
+    if (data?.error === 'DAILY_LIMIT_REACHED') {
+      throw new Error('DAILY_LIMIT_REACHED');
+    }
     rawContent =
       typeof data?.content === 'string'
         ? data.content
