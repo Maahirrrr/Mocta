@@ -202,19 +202,19 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             </p>
           </div>
           <div>
-            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">Assumptions Flagged</p>
+            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">Assumptions</p>
             <p className="font-serif-editorial text-[24px] leading-none text-[var(--text)] tabular">
               {snapshot.loadBearingAssumptions.length}
             </p>
           </div>
           <div>
-            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">48h Validation Test</p>
+            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">48h Test</p>
             <p className="font-serif-editorial text-[19px] leading-none text-[var(--text)]">
               {snapshot.falsificationTest48h ? 'Generated' : 'Pending'}
             </p>
           </div>
           <div>
-            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">Current Verdict</p>
+            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">Verdict</p>
             <p className="font-serif-editorial text-[19px] leading-none text-[var(--accent)]">
               {classificationLabel(snapshot.classification)}
             </p>
@@ -425,7 +425,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                 End Convo
               </span>
               <span className="text-[12px] text-[var(--text-muted)] mt-1 block">
-                Distill this debate into a portable AI prompt.
+                Portable debate brief.
               </span>
             </div>
             <button
@@ -435,7 +435,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
               aria-label="End Convo and export portable brief"
               className="w-full min-h-[40px] px-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-[#ffffff] text-[13.5px] font-medium inline-flex items-center justify-between transition-colors"
             >
-              <span>Export portable brief</span>
+              <span>Export brief</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>

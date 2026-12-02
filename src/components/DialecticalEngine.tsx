@@ -1365,7 +1365,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </form>
 
               <div className="max-w-[820px] mx-auto mt-1.5 flex items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
-                <span>AI dialectical critique (non-clinical) · Keys stay in session</span>
+                <span>Keys stay in session</span>
                 <Link
                   to="/compliance"
                   className="text-[var(--text-muted)] hover:text-[var(--accent)] underline underline-offset-4 transition-colors"

@@ -595,8 +595,8 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
         <button
           type="button"
           onClick={onOpenSettings}
-          title="API Keys & Settings"
-          aria-label="API Keys & Settings"
+          title="Settings"
+          aria-label="Settings"
           className="w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
         >
           <KeyRound className="w-4 h-4" />

@@ -136,12 +136,12 @@ export function loadThreads(): ConversationThread[] {
   return [
     {
       ...createThread({
-        title: 'Organic Design GTM Stress-Test',
+        title: 'New session',
         mode: 'council',
         agent: 'socrates',
-        useSampleSeed: true,
+        useSampleSeed: false,
       }),
-      id: 'thread-initial-sample',
+      id: 'thread-initial',
     },
   ];
 }
@@ -163,7 +163,7 @@ export function loadActiveThreadId(threads: ConversationThread[]): string {
   } catch {
     // ignore
   }
-  return threads[0]?.id || 'thread-initial-sample';
+  return threads[0]?.id || 'thread-initial';
 }
 
 export function saveActiveThreadId(id: string): void {
