@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
 import {
   FileText,
-  MessageSquarePlus,
   Pencil,
   Pin,
   PinOff,
+  Plus,
   SlidersHorizontal,
   Trash2,
   Upload,
@@ -76,8 +76,10 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
       <div
         key={t.id}
         data-thread-id={t.id}
-        className={`group relative flex items-center gap-1 rounded-xl mx-2 my-0.5 px-2.5 py-2 transition-colors ${
-          isActive ? 'bg-[#222220] text-[#f7f6f2]' : 'hover:bg-[#1b1b19] text-[#d5d4cc]'
+        className={`group flex items-center gap-1 border-b border-[#242422] px-3 py-2 transition-colors ${
+          isActive
+            ? 'bg-[#20201e] border-l-2 border-l-[#2b8bf2] text-[#f7f6f2]'
+            : 'hover:bg-[#1c1c1a] text-[#a3a29a] hover:text-[#f7f6f2]'
         }`}
       >
         {isEditing ? (
@@ -96,7 +98,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
                 setEditingId(null);
               }
             }}
-            className="flex-1 min-w-0 rounded-lg bg-[#111110] border border-[#2b8bf2] px-2 py-1 text-[13.5px] text-[#f7f6f2] focus:outline-none"
+            className="flex-1 min-w-0 bg-[#111110] border border-[#2b8bf2] px-2 py-1 text-[13.5px] text-[#f7f6f2] focus:outline-none"
           />
         ) : (
           <button
@@ -109,14 +111,13 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           >
             <span
               className={`block truncate text-[13.5px] leading-snug ${
-                isActive ? 'font-medium text-[#f7f6f2]' : 'text-[#d5d4cc]'
+                isActive ? 'font-medium text-[#f7f6f2]' : ''
               }`}
             >
               {t.title}
             </span>
-            <span className="text-[11.5px] text-[#a3a29a] tabular">
-              {realCount > 0 ? `${realCount} turn${realCount === 1 ? '' : 's'}` : 'Sample'} ·{' '}
-              {t.mode === 'council' ? 'Council' : '1-on-1'}
+            <span className="text-[12px] text-[#a3a29a] tabular">
+              {realCount > 0 ? `${realCount} turns` : 'Sample'}
             </span>
           </button>
         )}
@@ -134,8 +135,8 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onClick={() => onTogglePin(t.id)}
               title={t.pinned ? 'Unpin conversation' : 'Pin conversation'}
               aria-label={t.pinned ? `Unpin ${t.title}` : `Pin ${t.title}`}
-              className={`w-7 h-7 rounded-md inline-flex items-center justify-center transition-colors ${
-                t.pinned ? 'text-[#2b8bf2]' : 'text-[#b8b7ae] hover:text-[#f7f6f2]'
+              className={`w-7 h-7 inline-flex items-center justify-center transition-colors ${
+                t.pinned ? 'text-[#2b8bf2]' : 'text-[#a3a29a] hover:text-[#f7f6f2]'
               }`}
             >
               {t.pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
@@ -148,7 +149,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               }}
               title="Rename conversation"
               aria-label={`Rename ${t.title}`}
-              className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#b8b7ae] hover:text-[#f7f6f2] transition-colors"
+              className="w-7 h-7 inline-flex items-center justify-center text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
             >
               <Pencil className="w-3.5 h-3.5" />
             </button>
@@ -157,7 +158,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onClick={() => onDeleteThread(t.id)}
               title="Delete conversation"
               aria-label={`Delete ${t.title}`}
-              className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#b8b7ae] hover:text-[#FFD0B8] transition-colors"
+              className="w-7 h-7 inline-flex items-center justify-center text-[#a3a29a] hover:text-[#FFD0B8] transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -168,18 +169,18 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
   };
 
   const sidebarBody = (
-    <div className="flex flex-col h-full bg-[#141413] text-[#f7f6f2]">
-      {/* New Chat Button */}
-      <div className="p-3 border-b border-[#242421] flex items-center gap-2 shrink-0">
+    <div className="flex flex-col h-full bg-[#171716] text-[#f7f6f2]">
+      {/* New Chat Trigger (flat hairline architecture — primary fill reserved for Send) */}
+      <div className="p-3 border-b border-[#2d2d2a] flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={() => {
             onNewChat();
             onCloseMobile();
           }}
-          className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors"
+          className="flex-1 min-h-[40px] px-3 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors"
         >
-          <MessageSquarePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <Plus className="w-4 h-4 text-[#2b8bf2] shrink-0" aria-hidden="true" />
           <span>New Chat</span>
         </button>
         {mobileOpen && (
@@ -187,44 +188,44 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close workspace sidebar"
-            className="lg:hidden min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center border border-[#2d2d2a] bg-[#20201e] text-[#f7f6f2]"
+            className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center border border-[#2d2d2a] bg-[#20201e] text-[#f7f6f2]"
           >
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
-      {/* Scrollable History + Project Docs */}
-      <div className="flex-1 overflow-y-auto min-h-0 py-2" data-lenis-prevent>
+      {/* Scrollable Threads + Project Docs */}
+      <div className="flex-1 overflow-y-auto min-h-0" data-lenis-prevent>
         {pinnedThreads.length > 0 && (
-          <div className="mb-3">
-            <div className="px-3.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2b8bf2]">
+          <div>
+            <div className="px-3 py-2 text-[12px] font-medium text-[#2b8bf2] border-b border-[#242422]">
               Pinned ({pinnedThreads.length})
             </div>
             <div>{pinnedThreads.map(renderThreadRow)}</div>
           </div>
         )}
 
-        <div className="mb-3">
-          <div className="px-3.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#a3a29a]">
+        <div>
+          <div className="px-3 py-2 text-[12px] font-medium text-[#a3a29a] border-b border-[#242422]">
             History ({recentThreads.length})
           </div>
           {recentThreads.length > 0 ? (
             <div>{recentThreads.map(renderThreadRow)}</div>
           ) : (
-            <p className="px-3.5 py-2 text-[13px] text-[#a3a29a]">
-              No unpinned conversations yet.
+            <p className="px-3 py-2.5 text-[13px] text-[#a3a29a]">
+              No threads
             </p>
           )}
         </div>
 
-        {/* Project Documents Section */}
-        <div className="border-t border-[#242421] pt-3 mt-2">
-          <div className="px-3.5 pb-2 flex items-center justify-between gap-2">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#a3a29a]">
-              Project Docs ({projectDocs.length})
+        {/* Project Docs */}
+        <div className="border-t border-[#2d2d2a] mt-2">
+          <div className="px-3 py-2 flex items-center justify-between gap-2 border-b border-[#242422]">
+            <span className="text-[12px] font-medium text-[#a3a29a]">
+              Docs ({projectDocs.length})
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -241,7 +242,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 title="Upload .txt, .md, .csv or .json document"
                 aria-label="Upload project document"
-                className="px-2 py-1 rounded-lg text-[12px] font-medium border border-[#2d2d2a] bg-[#20201e] hover:text-[#f7f6f2] text-[#b8b7ae] inline-flex items-center gap-1"
+                className="px-2 py-1 text-[12px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
               >
                 <Upload className="w-3 h-3" />
                 <span>File</span>
@@ -249,7 +250,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               <button
                 type="button"
                 onClick={onOpenAddDocModal}
-                className="px-2 py-1 rounded-lg text-[12px] font-medium border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#f7f6f2]"
+                className="px-2 py-1 text-[12px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]"
               >
                 + Note
               </button>
@@ -257,12 +258,9 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           </div>
 
           {projectDocs.length > 0 ? (
-            <div className="px-2 space-y-1">
+            <div className="divide-y divide-[#242422]">
               {projectDocs.map((doc) => (
-                <div
-                  key={doc.id}
-                  className="px-2.5 py-2 rounded-xl bg-[#1a1a18] border border-[#262623] flex items-center justify-between gap-2"
-                >
+                <div key={doc.id} className="px-3 py-2 flex items-center justify-between gap-2">
                   <div className="min-w-0 flex items-center gap-2">
                     <FileText className="w-3.5 h-3.5 text-[#2b8bf2] shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
@@ -276,7 +274,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
                     type="button"
                     onClick={() => onDeleteDoc(doc.id)}
                     aria-label={`Remove document ${doc.name}`}
-                    className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#b8b7ae] hover:text-[#FFD0B8] shrink-0"
+                    className="w-7 h-7 inline-flex items-center justify-center text-[#a3a29a] hover:text-[#FFD0B8] shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -284,25 +282,25 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               ))}
             </div>
           ) : (
-            <p className="px-3.5 py-1.5 text-[12.5px] text-[#a3a29a] leading-snug">
-              Attach pitch memos or data notes so thinkers audit your actual claims.
+            <p className="px-3 py-2.5 text-[12.5px] text-[#a3a29a]">
+              No docs attached.
             </p>
           )}
         </div>
       </div>
 
-      {/* Bottom Workspace Controls */}
-      <div className="p-2.5 border-t border-[#242421] bg-[#141413] flex flex-col gap-1.5 shrink-0">
+      {/* Bottom Controls */}
+      <div className="border-t border-[#2d2d2a] divide-y divide-[#242422] bg-[#171716] shrink-0">
         <button
           type="button"
           onClick={() => {
             onOpenAddCharacter();
             onCloseMobile();
           }}
-          className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#262623] bg-[#1a1a18] hover:border-[#2b8bf2]/60 text-[#f7f6f2] text-[13.5px] font-medium flex items-center justify-between transition-colors"
+          className="w-full min-h-[42px] px-3 py-2 hover:bg-[#20201e] text-[#f7f6f2] text-[13.5px] flex items-center justify-between transition-colors"
         >
           <span className="inline-flex items-center gap-2">
-            <UserPlus className="w-4 h-4 text-[#2b8bf2]" aria-hidden="true" />
+            <UserPlus className="w-4 h-4 text-[#a3a29a]" aria-hidden="true" />
             <span>Custom Persona</span>
           </span>
           {customCharCount > 0 && (
@@ -316,10 +314,10 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             onOpenSettings();
             onCloseMobile();
           }}
-          className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#262623] bg-[#1a1a18] hover:border-[#2b8bf2]/60 text-[#f7f6f2] text-[13.5px] font-medium flex items-center gap-2 transition-colors"
+          className="w-full min-h-[42px] px-3 py-2 hover:bg-[#20201e] text-[#f7f6f2] text-[13.5px] flex items-center gap-2 transition-colors"
         >
-          <SlidersHorizontal className="w-4 h-4 text-[#2b8bf2]" aria-hidden="true" />
-          <span>Settings &amp; API Key</span>
+          <SlidersHorizontal className="w-4 h-4 text-[#a3a29a]" aria-hidden="true" />
+          <span>Settings &amp; Key</span>
         </button>
       </div>
     </div>
@@ -330,7 +328,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
       {!desktopCollapsed && (
         <aside
           aria-label="Conversation history and project documents"
-          className="hidden lg:block w-[264px] shrink-0 border-r border-[#242421] h-full"
+          className="hidden lg:block w-[256px] shrink-0 border-r border-[#2d2d2a] h-full"
         >
           {sidebarBody}
         </aside>
@@ -339,13 +337,13 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-black/75"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
           <aside
             aria-label="Mobile workspace sidebar"
-            className="relative z-10 w-[86vw] max-w-[320px] h-full border-r border-[#2d2d2a]"
+            className="relative z-10 w-[86vw] max-w-[300px] h-full border-r border-[#2d2d2a]"
           >
             {sidebarBody}
           </aside>

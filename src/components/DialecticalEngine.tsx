@@ -83,24 +83,21 @@ const LENSES: { id: LensId; label: string; hint: string }[] = [
   { id: 'steelman', label: 'Steelman', hint: 'Sharpest rival case' },
   { id: 'behavioral', label: 'Behavioral', hint: 'Observed patterns' },
   { id: 'stoic', label: 'Stoic', hint: 'Control & downside' },
-  { id: 'vedanta', label: 'Vedanta / Gita', hint: 'Action vs ego' },
-  { id: 'charvaka', label: 'Charvaka', hint: 'Direct proof only' },
+  { id: 'vedanta', label: 'Vedanta', hint: 'Action vs ego' },
+  { id: 'charvaka', label: 'Charvaka', hint: 'Direct proof' },
 ];
 
 const STARTER_CLAIMS = [
   {
     tag: 'Organic SaaS growth',
-    desc: 'Stress-test a zero-paid-ads GTM bet',
     text: 'I believe my startup can grow organically through clean design without paid acquisition.',
   },
   {
     tag: 'Quit job before revenue',
-    desc: 'Stoic & Charvaka downside audit',
     text: 'Should I quit my engineering salary before landing paying customers so I can move faster?',
   },
   {
     tag: 'Paid pilot defense',
-    desc: 'Audit retention & explicit stop rules',
     text: 'We already signed 6 paid clinic pilots at ₹18,000/month via in-person demos, and our stop rule is to pause development if fewer than 3 renew by day 60.',
   },
 ];
@@ -369,7 +366,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         ...prev,
       ]);
     } catch {
-      setApiNotice('Could not read uploaded file. Try a plain .txt, .md, or .json file.');
+      setApiNotice('Could not read file. Use .txt, .md, or .json.');
     }
   };
 
@@ -394,7 +391,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     if (!isLiveConfigured) {
       if (overrideText) setInput(overrideText);
       setSettingsOpen(true);
-      setApiNotice('Add a free OpenRouter / Groq / Gemini key or BYO key in Settings to run live.');
+      setApiNotice('Add a free OpenRouter / Groq / Gemini key in Settings.');
       return;
     }
 
@@ -458,15 +455,13 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     } catch (err) {
       if (err instanceof Error && err.message === 'DAILY_LIMIT_REACHED') {
         setLimitReached(true);
-        setApiNotice('Daily free limit reached. Add your own free OpenRouter/Groq key or join the waitlist.');
+        setApiNotice('Daily limit reached. Add your own free key or join waitlist.');
       } else if (err instanceof Error && err.message === 'NO_KEY_OR_PROXY') {
-        setApiNotice('Add an OpenRouter/Groq/Gemini/OpenAI API key to run live.');
+        setApiNotice('Add an API key to run live.');
         setSettingsOpen(true);
       } else {
         setApiNotice(
-          err instanceof Error
-            ? err.message
-            : 'Request failed. Verify your API key and retry.'
+          err instanceof Error ? err.message : 'Request failed. Check API key.'
         );
       }
     } finally {
@@ -536,7 +531,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       aria-label="Mocta Dialectical Workspace"
       className={
         fullPage
-          ? 'flex-1 min-h-0 flex flex-col bg-[#111110] text-[#f7f6f2]'
+          ? 'flex-1 min-h-0 flex flex-col bg-[#171716] text-[#f7f6f2]'
           : 'w-full py-10 text-[#f7f6f2] border-t border-[#2d2d2a]'
       }
     >
@@ -544,10 +539,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         className={
           fullPage
             ? 'flex-1 min-h-0 flex flex-col lg:flex-row w-full'
-            : 'sheet-pad border border-[#2d2d2a] bg-[#141413] flex flex-col lg:flex-row min-h-[640px] lg:h-[700px]'
+            : 'sheet-pad border border-[#2d2d2a] bg-[#171716] flex flex-col lg:flex-row min-h-[640px] lg:h-[700px]'
         }
       >
-        {/* Zone 1: Left History + Pinned + Project Docs Sidebar */}
+        {/* Zone 1: History + Docs Rail */}
         <EngineSidebar
           threads={threads}
           activeThreadId={activeThread?.id || activeThreadId}
@@ -570,11 +565,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           onOpenAddCharacter={() => setAddCharOpen(true)}
         />
 
-        {/* Zone 2: Calm Spacious Chat Canvas */}
-        <div className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#151513]">
-          {/* Slim Single-Row Workspace Controls */}
-          <div className="px-3 sm:px-5 h-auto min-h-[52px] py-2 border-b border-[#242421] bg-[#151513] flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
+        {/* Zone 2: Minimal Matte-Charcoal Conversation Workspace (0px sharp matching landing page) */}
+        <div className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716]">
+          {/* Single-row Slim Toolbar on desktop, clean 2-row wrap on narrow phones */}
+          <div className="px-3 sm:px-5 min-h-[48px] py-1.5 sm:py-0 sm:h-[48px] border-b border-[#2d2d2a] bg-[#171716] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -586,13 +581,13 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 }}
                 aria-label="Toggle workspace sidebar"
                 title="Toggle sidebar"
-                className="w-9 h-9 rounded-lg border border-transparent hover:border-[#2d2d2a] hover:bg-[#1f1f1d] text-[#d5d4cc] inline-flex items-center justify-center shrink-0 transition-colors"
+                className="w-8 h-8 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center justify-center shrink-0 transition-colors"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
 
               <label className="sr-only" htmlFor="workspace-model-picker">
-                Select AI model
+                Model
               </label>
               <select
                 id="workspace-model-picker"
@@ -600,29 +595,29 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 onChange={(e) =>
                   setSettings((prev) => ({ ...prev, modelId: e.target.value }))
                 }
-                className="h-9 w-[145px] xl:w-[195px] rounded-lg bg-[#1c1c1a] border border-[#2d2d2a] hover:border-[#3c3c38] px-2 text-[13px] font-medium text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+                className="h-8 min-w-0 w-[132px] sm:w-[170px] xl:w-[190px] bg-[#111110] border border-[#2d2d2a] px-2 text-[13px] font-medium text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
               >
                 {AVAILABLE_MODELS.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.label} · {m.isFreeTier ? 'Free' : 'Paid'}
+                    {m.label}
                   </option>
                 ))}
               </select>
 
               <div
-                className="inline-flex rounded-lg border border-[#262623] bg-[#111110] p-0.5 shrink-0"
+                className="inline-flex border border-[#2d2d2a] bg-[#111110] shrink-0"
                 role="group"
-                aria-label="Debate mode"
+                aria-label="Mode"
               >
                 <button
                   type="button"
                   onClick={() =>
                     updateActiveThread((t) => ({ ...t, mode: 'council' }))
                   }
-                  className={`h-7 px-2.5 rounded-md text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                  className={`h-8 px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                     mode === 'council'
-                      ? 'bg-[#2b8bf2] text-[#ffffff]'
-                      : 'text-[#b8b7ae] hover:text-[#f7f6f2]'
+                      ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
+                      : 'text-[#a3a29a] hover:text-[#f7f6f2]'
                   }`}
                 >
                   Council
@@ -632,10 +627,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   onClick={() =>
                     updateActiveThread((t) => ({ ...t, mode: 'single' }))
                   }
-                  className={`h-7 px-2.5 rounded-md text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                  className={`h-8 px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                     mode === 'single'
-                      ? 'bg-[#2b8bf2] text-[#ffffff]'
-                      : 'text-[#b8b7ae] hover:text-[#f7f6f2]'
+                      ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
+                      : 'text-[#a3a29a] hover:text-[#f7f6f2]'
                   }`}
                 >
                   1-on-1
@@ -643,38 +638,38 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setRosterOpen((v) => !v)}
                 aria-expanded={rosterOpen}
-                className={`h-9 pl-2 pr-2.5 rounded-lg border text-[13px] font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
+                className={`h-8 pl-2 pr-2.5 border text-[13px] font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
                   rosterOpen
-                    ? 'border-[#2b8bf2] bg-[#1f2630] text-[#f7f6f2]'
-                    : 'border-[#262623] bg-[#1c1c1a] hover:border-[#2b8bf2]/60 text-[#f7f6f2]'
+                    ? 'border-[#2b8bf2] bg-[#20201e] text-[#f7f6f2]'
+                    : 'border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]'
                 }`}
               >
                 <span className="flex items-center -space-x-1.5">
-                  {activeParticipants.slice(0, 4).map((p) => (
+                  {activeParticipants.slice(0, 3).map((p) => (
                     <PhilosopherAvatar
                       key={p.profile.id}
                       id={p.profile.id}
                       name={p.profile.name}
-                      size={20}
-                      className="ring-2 ring-[#1c1c1a]"
+                      size={18}
+                      className="ring-1 ring-[#171716]"
                     />
                   ))}
                 </span>
                 <span className="hidden xl:inline">
                   {mode === 'council'
-                    ? `Philosophers (${councilAgents.length})`
+                    ? `Agents (${councilAgents.length})`
                     : activeSingleProfile.name}
                 </span>
                 <span className="hidden sm:inline xl:hidden">
                   {mode === 'council' ? `${councilAgents.length}` : activeSingleProfile.name.split(' ')[0]}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#b8b7ae] transition-transform ${
+                  className={`w-3.5 h-3.5 text-[#a3a29a] transition-transform ${
                     rosterOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -683,11 +678,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                title="Settings, Temperature & API Key"
-                className={`h-9 px-2.5 rounded-lg border text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                title="Settings & API Key"
+                aria-label="Settings & API Key"
+                className={`h-8 px-2.5 border text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                   isLiveConfigured
                     ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                    : 'border-[#262623] bg-[#1c1c1a] hover:border-[#2b8bf2] text-[#f7f6f2]'
+                    : 'border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]'
                 }`}
               >
                 {detectedKeyProvider ? (
@@ -695,12 +691,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 ) : (
                   <KeyRound className="w-3.5 h-3.5 text-[#2b8bf2]" />
                 )}
-                <span className="hidden md:inline">
+                <span className="hidden sm:inline">
                   {detectedKeyProvider
-                    ? `${detectedKeyProvider.toUpperCase()} · T ${settings.temperature.toFixed(1)}`
+                    ? detectedKeyProvider.toUpperCase()
                     : CHAT_PROXY_URL
-                    ? 'Proxy Ready'
-                    : 'Add Free Key'}
+                    ? 'Live'
+                    : 'API Key'}
                 </span>
               </button>
 
@@ -714,24 +710,23 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   }
                 }}
                 aria-expanded={mobileInspectorOpen || desktopInspectorOpen}
-                title="Toggle Blindspot Sheet & Brief"
-                className="h-9 px-2.5 rounded-lg border border-[#262623] bg-[#1c1c1a] hover:border-[#2b8bf2]/60 text-[#f7f6f2] text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                title="Blindspot Sheet"
+                className="h-8 px-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
               >
-                <FileSearch className="w-3.5 h-3.5 text-[#2b8bf2]" />
-                <span className="hidden xl:inline">Sheet / Brief</span>
-                <span className="hidden sm:inline xl:hidden">Sheet</span>
+                <FileSearch className="w-3.5 h-3.5 text-[#a3a29a]" />
+                <span className="hidden sm:inline">Sheet</span>
               </button>
             </div>
           </div>
 
-          {/* Expandable Philosopher & Lens Selection Tray */}
+          {/* Collapsible Philosopher & Lens Tray */}
           {rosterOpen && (
-            <div className="px-4 py-3 border-b border-[#242421] bg-[#181816] space-y-2.5 shrink-0">
+            <div className="px-4 py-3 border-b border-[#2d2d2a] bg-[#1a1a18] space-y-2.5 shrink-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1">
                   {(
                     [
-                      { id: 'all', label: 'All Traditions' },
+                      { id: 'all', label: 'All' },
                       { id: 'western', label: 'Western' },
                       { id: 'indian', label: 'Indian (Vedanta · Buddha · Charvaka)' },
                       { id: 'custom', label: `Custom (${customChars.length})` },
@@ -741,10 +736,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setTraditionFilter(tab.id)}
-                      className={`px-2.5 py-1 rounded-lg text-[12.5px] font-medium border whitespace-nowrap transition-colors ${
+                      className={`px-2.5 py-1 text-[12.5px] font-medium border whitespace-nowrap transition-colors ${
                         traditionFilter === tab.id
-                          ? 'bg-[#222220] border-[#2b8bf2] text-[#f7f6f2]'
-                          : 'bg-[#141413] border-[#2d2d2a] text-[#b8b7ae] hover:text-[#f7f6f2]'
+                          ? 'bg-[#20201e] border-[#2b8bf2] text-[#f7f6f2]'
+                          : 'bg-[#171716] border-[#2d2d2a] text-[#a3a29a] hover:text-[#f7f6f2]'
                       }`}
                     >
                       {tab.label}
@@ -755,7 +750,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddCharOpen(true)}
-                  className="px-2.5 py-1 rounded-lg text-[12.5px] font-medium border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#f7f6f2] inline-flex items-center gap-1 whitespace-nowrap"
+                  className="px-2.5 py-1 text-[12.5px] font-medium border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <UserPlus className="w-3.5 h-3.5 text-[#2b8bf2]" />
                   <span>+ Character</span>
@@ -779,13 +774,13 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                             updateActiveThread((t) => ({ ...t, agent: p.id }));
                           }
                         }}
-                        className={`min-h-[34px] pl-1.5 pr-2.5 py-1 rounded-full text-[13px] font-medium border whitespace-nowrap inline-flex items-center gap-2 transition-colors ${
+                        className={`min-h-[34px] pl-1.5 pr-2.5 py-1 text-[13px] font-medium border whitespace-nowrap inline-flex items-center gap-2 transition-colors ${
                           isSelected
                             ? 'bg-[#f7f6f2] border-[#f7f6f2] text-[#111110]'
-                            : 'bg-[#141413] border-[#2d2d2a] text-[#d5d4cc] hover:border-[#2b8bf2]/60'
+                            : 'bg-[#171716] border-[#2d2d2a] text-[#d5d4cc] hover:border-[#f7f6f2]/40'
                         }`}
                       >
-                        <PhilosopherAvatar id={p.id} name={p.name} size={22} />
+                        <PhilosopherAvatar id={p.id} name={p.name} size={20} />
                         <span>{p.name}</span>
                         {mode === 'council' && isSelected ? (
                           <span className="text-[#2b8bf2] font-bold">✓</span>
@@ -801,7 +796,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           }
                           title={`Delete ${p.name}`}
                           aria-label={`Delete custom character ${p.name}`}
-                          className="ml-0.5 min-h-[34px] px-1.5 rounded-full border border-[#2d2d2a] bg-[#141413] text-[#b8b7ae] hover:text-[#FFD0B8]"
+                          className="min-h-[34px] px-1.5 border border-l-0 border-[#2d2d2a] bg-[#171716] text-[#a3a29a] hover:text-[#FFD0B8]"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -811,10 +806,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#242421]">
-                <span className="text-[12px] uppercase tracking-[0.06em] text-[#a3a29a] mr-1">
-                  Lens:
-                </span>
+              <div className="flex flex-wrap items-center gap-1 pt-2 border-t border-[#242422]">
+                <span className="text-[12px] text-[#a3a29a] mr-1.5">Lens</span>
                 {LENSES.map((item) => {
                   const active = lens === item.id;
                   return (
@@ -824,10 +817,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       onClick={() =>
                         updateActiveThread((t) => ({ ...t, lens: item.id }))
                       }
-                      className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[12.5px] border whitespace-nowrap transition-colors ${
+                      className={`min-h-[30px] px-2.5 py-1 text-[12.5px] border whitespace-nowrap transition-colors ${
                         active
-                          ? 'bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]'
-                          : 'bg-[#141413] border-[#2d2d2a] text-[#b8b7ae] hover:text-[#f7f6f2]'
+                          ? 'bg-[#20201e] border-[#2b8bf2] text-[#f7f6f2]'
+                          : 'bg-[#171716] border-[#2d2d2a] text-[#a3a29a] hover:text-[#f7f6f2]'
                       }`}
                     >
                       {item.label}
@@ -865,13 +858,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
           )}
 
-          {/* Spacious Readable Chat Stream + Floating Composer */}
+          {/* Conversation Canvas */}
           <div
             className={`${
               mobileInspectorOpen ? 'hidden lg:flex' : 'flex'
             } flex-col flex-1 min-h-0`}
           >
-            {/* Open Readable Message Feed */}
             <div
               ref={chatScrollRef}
               data-lenis-prevent
@@ -879,14 +871,14 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             >
               <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
-                  /* Calm Vertically Balanced Welcome State — never clips top on 768px screens */
-                  <div className="my-auto py-5 space-y-6">
-                    <div className="space-y-2.5 text-center max-w-[52ch] mx-auto">
-                      <h1 className="font-serif-editorial text-[clamp(28px,3.2vw,42px)] leading-[1.08] tracking-[-0.03em] text-[#f7f6f2]">
-                        Pitch a belief. Expect zero flattery.
+                  /* Austere Editorial Empty State matching Landing Sheet (zero bloated filler words) */
+                  <div className="my-auto py-5 space-y-5">
+                    <div className="space-y-1.5">
+                      <h1 className="font-serif-editorial text-[clamp(26px,2.8vw,34px)] leading-[1.08] tracking-[-0.03em] text-[#f7f6f2]">
+                        Test a thesis
                       </h1>
-                      <p className="text-[15px] text-[#b8b7ae] leading-relaxed">
-                        Every philosopher holds an independent stance and answers only with logic or observable proof.
+                      <p className="text-[14.5px] text-[#a3a29a]">
+                        Select philosophers above, attach notes, or pick a prompt below.
                       </p>
                     </div>
 
@@ -898,35 +890,31 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       defaultOpen={false}
                     />
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {/* One hairline-divided starter list (no repetitive icon cards) */}
+                    <div className="border border-[#2d2d2a] divide-y divide-[#2d2d2a] bg-[#1a1a18]">
                       {STARTER_CLAIMS.map((c) => (
                         <button
                           key={c.tag}
                           type="button"
                           onClick={() => submitThesisOrReply(c.text)}
-                          className="p-3.5 rounded-xl bg-[#1a1a18] hover:bg-[#222220] border border-[#282825] hover:border-[#2b8bf2]/70 text-left flex flex-col justify-between gap-1.5 transition-colors"
+                          className="w-full px-3.5 py-2.5 hover:bg-[#20201e] text-left flex items-center justify-between gap-3 transition-colors"
                         >
-                          <span className="text-[13.5px] font-medium text-[#f7f6f2]">
-                            {c.tag}
-                          </span>
-                          <span className="text-[12.5px] text-[#b8b7ae] leading-snug">
-                            {c.desc}
-                          </span>
+                          <span className="text-[14px] text-[#f7f6f2]">{c.tag}</span>
+                          <span className="text-[12.5px] text-[#a3a29a] shrink-0">Use →</span>
                         </button>
                       ))}
                     </div>
                   </div>
                 ) : (
                   <div className="py-5 space-y-5">
-                    {/* Compact Thread Meta + VoiceChatDisclosure */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#b8b7ae]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#a3a29a]">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-[#f7f6f2] font-medium truncate">
                           {activeThread?.title || 'Dialectic'}
                         </span>
                         {projectDocs.length > 0 && (
                           <span className="text-[#2b8bf2] shrink-0">
-                            · {projectDocs.length} doc{projectDocs.length > 1 ? 's' : ''} active
+                            · {projectDocs.length} docs
                           </span>
                         )}
                       </div>
@@ -936,7 +924,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         className="hover:text-[#f7f6f2] inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                        <span>Reset Sample</span>
+                        <span>Sample</span>
                       </button>
                     </div>
 
@@ -957,10 +945,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         return (
                           <div key={turn.id} className="flex justify-end">
                             <div className="max-w-[85%] sm:max-w-[78%] flex flex-col items-end gap-1">
-                              <div className="px-4 py-3 rounded-2xl rounded-br-sm bg-[#2b8bf2] text-[#ffffff] text-[15px] leading-[1.6] whitespace-pre-line break-words">
+                              <div className="px-4 py-3 bg-[#20201e] border border-[#2d2d2a] border-r-2 border-r-[#2b8bf2] text-[#f7f6f2] text-[15px] leading-[1.6] whitespace-pre-line break-words">
                                 {turn.text}
                               </div>
-                              <span className="text-[11.5px] text-[#a3a29a] px-1 tabular">
+                              <span className="text-[11.5px] text-[#a3a29a] tabular">
                                 You · {turn.timestamp}
                               </span>
                             </div>
@@ -973,63 +961,61 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           <PhilosopherAvatar
                             id={philosopher?.id || 'socrates'}
                             name={philosopher?.name || 'Mocta'}
-                            size={34}
+                            size={32}
                             className="mt-1"
                           />
                           <div className="flex-1 min-w-0 space-y-1.5">
-                            <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                              <span className="font-semibold text-[#f7f6f2]">
-                                {philosopher ? philosopher.name : 'Mocta'}
-                              </span>
-                              {philosopher && (
-                                <span className="text-[12px] text-[#2b8bf2]">
-                                  {philosopher.methodTag}
+                            <div className="flex items-center justify-between gap-2 text-[13px]">
+                              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                <span className="font-semibold text-[#f7f6f2]">
+                                  {philosopher ? philosopher.name : 'Mocta'}
                                 </span>
-                              )}
-                              {turn.classification && (
-                                <span
-                                  className={`text-[11.5px] px-2 py-0.5 rounded-full border ${
-                                    turn.classification === 'survived'
-                                      ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                                      : 'border-[#2d2d2a] bg-[#1c1c1a] text-[#b8b7ae]'
-                                  }`}
-                                >
-                                  {classificationLabel(turn.classification)}
+                                {philosopher && (
+                                  <span className="text-[12px] text-[#a3a29a]">
+                                    {philosopher.methodTag}
+                                  </span>
+                                )}
+                                {turn.classification && (
+                                  <span
+                                    className={`text-[11.5px] px-2 py-0.5 border ${
+                                      turn.classification === 'survived'
+                                        ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
+                                        : 'border-[#2d2d2a] bg-[#20201e] text-[#a3a29a]'
+                                    }`}
+                                  >
+                                    {classificationLabel(turn.classification)}
+                                  </span>
+                                )}
+                                <span className="text-[11.5px] text-[#a3a29a] tabular">
+                                  {turn.timestamp}
                                 </span>
-                              )}
-                              <span className="text-[11.5px] text-[#a3a29a] tabular">
-                                {turn.timestamp}
-                              </span>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleCopyTurn(turn)}
+                                aria-label="Copy response"
+                                className="text-[12px] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1 shrink-0"
+                              >
+                                {copiedTurnId === turn.id ? (
+                                  <>
+                                    <Check className="w-3 h-3 text-[#b4e7c6]" />
+                                    <span>Copied</span>
+                                  </>
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                              </button>
                             </div>
 
                             <div
-                              className={`group relative px-4 py-3.5 rounded-2xl rounded-tl-sm text-[15px] leading-[1.64] whitespace-pre-line break-words ${
+                              className={`px-4 py-3.5 text-[15px] leading-[1.64] whitespace-pre-line break-words border ${
                                 turn.classification === 'survived'
-                                  ? 'bg-[#1a2920] border border-[#2f6e49] text-[#f7f6f2]'
-                                  : 'bg-[#1a1a18] border border-[#282825] text-[#f7f6f2]'
+                                  ? 'bg-[#1a2920] border-[#2f6e49] text-[#f7f6f2]'
+                                  : 'bg-[#1a1a18] border-[#2d2d2a] text-[#f7f6f2]'
                               }`}
                             >
                               {turn.text}
-
-                              <div className="mt-2 pt-2 border-t border-[#242421] flex items-center justify-end gap-2 opacity-85 group-hover:opacity-100 transition-opacity">
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopyTurn(turn)}
-                                  className="text-[12px] text-[#b8b7ae] hover:text-[#f7f6f2] inline-flex items-center gap-1 px-1.5 py-0.5 rounded"
-                                >
-                                  {copiedTurnId === turn.id ? (
-                                    <>
-                                      <Check className="w-3 h-3 text-[#b4e7c6]" />
-                                      <span>Copied</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="w-3 h-3" />
-                                      <span>Copy</span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
                             </div>
                           </div>
                         </div>
@@ -1038,7 +1024,6 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   </div>
                 )}
 
-                {/* Animated VoiceChatDisclosure Philosopher Thinking State */}
                 {loading && (
                   <div role="status" aria-live="polite" className="pb-5">
                     <VoiceChatDisclosure
@@ -1053,24 +1038,24 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 {apiNotice && (
                   <div
                     role="alert"
-                    className="mb-4 rounded-xl text-[14px] text-[#FFD0B8] bg-[#20201e] border border-[#D9603A]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                    className="mb-4 text-[13.5px] text-[#FFD0B8] bg-[#20201e] border border-[#D9603A]/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3"
                   >
                     <span>{apiNotice}</span>
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setSettingsOpen(true)}
-                        className="text-[13.5px] font-medium text-[#2b8bf2] underline min-h-[36px] px-2"
+                        className="text-[13px] font-medium text-[#2b8bf2] underline min-h-[34px] px-1"
                       >
-                        {limitReached ? 'Add BYO free key' : 'Open Settings & Key'}
+                        Settings
                       </button>
                       {limitReached && (
                         <button
                           type="button"
                           onClick={openWaitlistFromNotice}
-                          className="text-[13.5px] font-medium rounded-lg bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-3.5 py-1.5 min-h-[36px]"
+                          className="text-[13px] font-medium bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-3 py-1.5"
                         >
-                          Join Waitlist
+                          Waitlist
                         </button>
                       )}
                     </div>
@@ -1079,14 +1064,14 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </div>
             </div>
 
-            {/* Floating Rounded Composer Dock */}
-            <div className="px-3 sm:px-6 pb-3 pt-1.5 shrink-0 bg-gradient-to-t from-[#151513] via-[#151513] to-transparent">
+            {/* Sharp Architectural Composer matching Mocta Hero/Form style (0px corners, single blue primary CTA) */}
+            <div className="px-3 sm:px-6 pb-3 pt-2 shrink-0 border-t border-[#242422] bg-[#171716]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   submitThesisOrReply();
                 }}
-                className="max-w-[740px] mx-auto rounded-2xl border border-[#2d2d2a] focus-within:border-[#2b8bf2] bg-[#1a1a18] p-2.5 sm:p-3 shadow-[0_14px_34px_-14px_rgba(0,0,0,0.75)] transition-colors"
+                className="max-w-[740px] mx-auto border border-[#2d2d2a] focus-within:border-[#2b8bf2] bg-[#111110] p-2.5 transition-colors"
               >
                 <textarea
                   ref={composerRef}
@@ -1096,7 +1081,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   onChange={(e) => {
                     setInput(e.target.value);
                     e.target.style.height = 'auto';
-                    e.target.style.height = `${Math.min(e.target.scrollHeight, 150)}px`;
+                    e.target.style.height = `${Math.min(e.target.scrollHeight, 140)}px`;
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -1106,23 +1091,23 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   }}
                   placeholder={
                     turns.filter((t) => !t.isSample).length === 0
-                      ? 'State a belief, business model, or life bet (English or Hinglish)...'
-                      : 'Respond with concrete proof or challenge an argument...'
+                      ? 'State a thesis, plan, or question…'
+                      : 'Reply with evidence…'
                   }
                   aria-label="Enter thesis or response"
-                  className="w-full min-h-[40px] max-h-[150px] resize-none bg-transparent px-2 py-1 text-[16px] text-[#f7f6f2] placeholder:text-[#a3a29a]/75 disabled:opacity-50 focus:outline-none"
+                  className="w-full min-h-[40px] max-h-[140px] resize-none bg-transparent px-1.5 py-1 text-[16px] text-[#f7f6f2] placeholder:text-[#a3a29a]/75 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-2 pt-2 border-t border-[#242421] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-[12.5px] text-[#b8b7ae]">
+                <div className="mt-2 pt-2 border-t border-[#242422] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-[12.5px] text-[#a3a29a]">
                     <button
                       type="button"
                       onClick={() => setAddDocOpen(true)}
-                      title="Attach pitch memo or context doc"
+                      title="Attach doc"
                       aria-label="Attach project document note"
-                      className="min-h-[34px] px-2.5 rounded-lg border border-[#2d2d2a] bg-[#141413] hover:border-[#2b8bf2] text-[#d5d4cc] inline-flex items-center gap-1.5 transition-colors"
+                      className="min-h-[34px] px-2.5 border border-[#2d2d2a] bg-[#171716] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
                     >
-                      <Paperclip className="w-3.5 h-3.5 text-[#2b8bf2]" />
+                      <Paperclip className="w-3.5 h-3.5 text-[#a3a29a]" />
                       <span>
                         {projectDocs.length > 0 ? `${projectDocs.length} Docs` : 'Attach'}
                       </span>
@@ -1131,20 +1116,18 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     <button
                       type="button"
                       onClick={() => setRosterOpen(true)}
-                      className="hidden sm:inline-flex min-h-[34px] px-2.5 rounded-lg border border-[#2d2d2a] bg-[#141413] hover:border-[#2b8bf2] text-[#b8b7ae] hover:text-[#f7f6f2] items-center gap-1.5"
+                      className="hidden sm:inline-flex min-h-[34px] px-2.5 border border-[#2d2d2a] bg-[#171716] hover:border-[#f7f6f2]/40 text-[#a3a29a] hover:text-[#f7f6f2] items-center gap-1.5"
                     >
                       <span>{activeLensMeta.label}</span>
                       <span>·</span>
-                      <span>
-                        {settings.unfilteredLevel === 'raw' ? 'Raw' : 'Direct'}
-                      </span>
+                      <span>{settings.unfilteredLevel === 'raw' ? 'Raw' : 'Direct'}</span>
                     </button>
 
                     {turns.length === 0 && (
                       <button
                         type="button"
                         onClick={loadSamplePreview}
-                        className="min-h-[34px] px-2.5 rounded-lg border border-transparent hover:border-[#2d2d2a] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
+                        className="min-h-[34px] px-2 text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>Sample</span>
@@ -1152,18 +1135,19 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     )}
                   </div>
 
+                  {/* Single Primary Blue Action */}
                   <button
                     type="submit"
                     disabled={!input.trim() || loading}
-                    className={`min-h-[38px] px-4 rounded-xl text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-45 shrink-0 ${
+                    className={`min-h-[38px] px-4 text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-45 shrink-0 ${
                       input.trim() && !loading
                         ? 'bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff]'
-                        : 'bg-[#252522] text-[#a3a29a]'
+                        : 'bg-[#20201e] text-[#a3a29a] border border-[#2d2d2a]'
                     }`}
                   >
                     <span>
                       {loading
-                        ? 'Deliberating…'
+                        ? 'Thinking…'
                         : turns.filter((t) => !t.isSample).length === 0
                         ? 'Challenge'
                         : 'Reply'}
@@ -1173,28 +1157,25 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 </div>
               </form>
 
-              <div className="max-w-[740px] mx-auto mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#a3a29a] px-1">
-                <span>
-                  AI dialectical critique (non-clinical) · Keys stay in tab{' '}
-                  <code className="text-[#d5d4cc]">sessionStorage</code>
-                </span>
+              <div className="max-w-[740px] mx-auto mt-1.5 flex items-center justify-between gap-2 text-[12px] text-[#a3a29a]">
+                <span>AI critique · Keys stay in session</span>
                 <Link
                   to="/compliance"
-                  className="text-[#d5d4cc] hover:text-[#2b8bf2] underline underline-offset-4 transition-colors"
+                  className="text-[#a3a29a] hover:text-[#f7f6f2] underline underline-offset-4 transition-colors"
                 >
-                  Compliance specs -&gt;
+                  Compliance
                 </Link>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Zone 3: Desktop Right Inspector (Blindspot Sheet + Letterbloom End Convo) */}
+        {/* Zone 3: Right Blindspot Sheet + Letterbloom End Convo */}
         {desktopInspectorOpen && (
           <aside
             data-ui
             aria-label="Blindspot sheet and portable brief export"
-            className="hidden lg:flex w-[312px] xl:w-[336px] shrink-0 flex-col border-l border-[#242421] bg-[#161614] h-full min-h-0 overflow-hidden"
+            className="hidden lg:flex w-[312px] xl:w-[336px] shrink-0 flex-col border-l border-[#2d2d2a] bg-[#171716] h-full min-h-0 overflow-hidden"
           >
             <BlindspotInspectorPanel
               convoEnded={convoEnded}
@@ -1221,7 +1202,6 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         )}
       </div>
 
-      {/* Interactive Workspace Modals */}
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -1300,15 +1280,15 @@ const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
     return (
       <div className="p-5 flex flex-col justify-between h-full gap-5">
         <div className="space-y-4 overflow-y-auto" data-lenis-prevent>
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#242421]">
-            <span className="text-[15px] font-semibold text-[#f7f6f2]">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2d2d2a]">
+            <span className="text-[14.5px] font-semibold text-[#f7f6f2]">
               Blindspot Sheet
             </span>
             <span
-              className={`text-[12px] font-medium px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
+              className={`text-[12px] font-medium px-2 py-0.5 border whitespace-nowrap ${
                 snapshot.verdictStatus === 'survived'
                   ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                  : 'border-[#2d2d2a] bg-[#1c1c1a] text-[#2b8bf2]'
+                  : 'border-[#2d2d2a] bg-[#20201e] text-[#2b8bf2]'
               }`}
             >
               {classificationLabel(snapshot.classification)}
@@ -1316,29 +1296,29 @@ const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
           </div>
 
           {memoryOn && storedPatterns.length > 0 && (
-            <div className="p-3 rounded-lg bg-[#1c1c1a] border-l-2 border-[#2b8bf2] text-[13.5px]">
+            <div className="p-3 bg-[#20201e] border-l-2 border-[#2b8bf2] text-[13px]">
               <div className="flex items-center gap-1.5 text-[#2b8bf2] font-medium mb-0.5">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                <span>Recurring Pattern</span>
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Pattern</span>
               </div>
-              <p className="text-[#b8b7ae]">
+              <p className="text-[#a3a29a]">
                 {storedPatterns[0].theme} ({storedPatterns[0].occurrences}×)
               </p>
             </div>
           )}
 
           <div>
-            <span className="text-[12.5px] text-[#b8b7ae] block mb-1">
-              Observed Pattern
+            <span className="text-[12px] text-[#a3a29a] block mb-1">
+              Trap
             </span>
-            <p className="text-[14.5px] font-medium text-[#f7f6f2] leading-snug">
+            <p className="text-[14px] font-medium text-[#f7f6f2] leading-snug">
               {snapshot.cognitiveTrap}
             </p>
           </div>
 
           <div>
-            <span className="text-[12.5px] text-[#b8b7ae] block mb-2">
-              Load-Bearing Assumptions ({snapshot.loadBearingAssumptions.length})
+            <span className="text-[12px] text-[#a3a29a] block mb-2">
+              Assumptions ({snapshot.loadBearingAssumptions.length})
             </span>
             {snapshot.loadBearingAssumptions.length > 0 ? (
               <ul className="space-y-2 border-l border-[#2d2d2a] pl-3">
@@ -1349,68 +1329,67 @@ const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
                 ))}
               </ul>
             ) : (
-              <p className="text-[13.5px] text-[#a3a29a]">None flagged yet.</p>
+              <p className="text-[13px] text-[#a3a29a]">None flagged.</p>
             )}
           </div>
 
           <div>
-            <span className="text-[12.5px] text-[#b8b7ae] block mb-1">
-              48h Validation Test
+            <span className="text-[12px] text-[#a3a29a] block mb-1">
+              48h Test
             </span>
             <p className="text-[13.5px] text-[#d5d4cc] leading-relaxed">
-              {snapshot.falsificationTest48h || 'Updates from live evaluation.'}
+              {snapshot.falsificationTest48h || 'Pending live test.'}
             </p>
           </div>
         </div>
 
-        {/* Untouched Letterbloom Ember canvas CTA */}
         <LetterbloomEndConvoButton
           disabled={turns.length === 0 || loading}
           onClick={onEndConvo}
           label="End Convo"
-          sublabel="Generate portable AI brief"
+          sublabel="Export portable brief"
         />
       </div>
     );
   }
 
   return (
-    <div className="p-5 flex flex-col justify-between h-full gap-4 bg-[#161614]">
+    <div className="p-5 flex flex-col justify-between h-full gap-4 bg-[#171716]">
       <div className="flex flex-col gap-3 flex-1 min-h-0">
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#242421]">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2d2d2a]">
           <div>
-            <span className="text-[15px] font-semibold text-[#f7f6f2] block">
+            <span className="text-[14.5px] font-semibold text-[#f7f6f2] block">
               Portable Brief
             </span>
-            <span className="text-[12.5px] text-[#b8b7ae] tabular">
-              {promptWordCount} words · AI-tagged
+            <span className="text-[12px] text-[#a3a29a] tabular">
+              {promptWordCount} words
             </span>
           </div>
           <button
             type="button"
             onClick={() => setConvoEnded(false)}
-            className="text-[13.5px] text-[#2b8bf2] hover:underline shrink-0 min-h-[38px] px-2"
+            className="text-[13px] text-[#2b8bf2] hover:underline shrink-0 min-h-[36px] px-2"
           >
             Back
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 border border-[#2d2d2a] bg-[#111110]">
           {(
             [
               { id: 'execution', label: 'Execution' },
               { id: 'strategy', label: 'Strategy' },
-              { id: 'adversarial', label: 'Devil’s Adv.' },
+              { id: 'adversarial', label: 'Critique' },
             ] as const
           ).map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setPromptStyle(s.id)}
-              className={`min-h-[38px] py-1.5 px-2 rounded-lg text-[12.5px] font-medium border whitespace-nowrap transition-colors ${
+              className={`min-h-[36px] py-1.5 px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                 promptStyle === s.id
-                  ? 'bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]'
-                  : 'bg-[#1c1c1a] border-[#2d2d2a] text-[#b8b7ae] hover:text-[#f7f6f2]'
+                  ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
+                  : 'text-[#a3a29a] hover:text-[#f7f6f2]'
               }`}
             >
               {s.label}
@@ -1424,7 +1403,7 @@ const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
           data-lenis-prevent
           value={compiledPrompt}
           aria-label="Generated portable intelligence handoff brief"
-          className="w-full flex-1 min-h-[160px] p-3 rounded-xl border border-[#2d2d2a] bg-[#111110] text-[13px] leading-relaxed text-[#f7f6f2] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[#2b8bf2]"
+          className="w-full flex-1 min-h-[160px] p-3 border border-[#2d2d2a] bg-[#111110] text-[13px] leading-relaxed text-[#f7f6f2] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[#2b8bf2]"
         />
       </div>
 
@@ -1432,7 +1411,7 @@ const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
         <button
           type="button"
           onClick={onCopyPrompt}
-          className="flex-1 min-h-[42px] rounded-xl bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+          className="flex-1 min-h-[42px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
         >
           {copied ? (
             <>
@@ -1450,7 +1429,7 @@ const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
         <button
           type="button"
           onClick={onDownloadBrief}
-          className="min-h-[42px] rounded-xl border border-[#2d2d2a] bg-[#1c1c1a] hover:bg-[#2b2b28] text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+          className="min-h-[42px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
           <span>.MD</span>
@@ -1459,7 +1438,7 @@ const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
         <button
           type="button"
           onClick={onNewChat}
-          className="min-h-[42px] rounded-xl border border-[#2d2d2a] bg-[#161614] hover:bg-[#1c1c1a] text-[#b8b7ae] hover:text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium transition-colors"
+          className="min-h-[42px] border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium transition-colors"
         >
           New
         </button>
