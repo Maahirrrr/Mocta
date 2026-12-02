@@ -864,10 +864,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     }
                   }}
                   title="Export Brief"
-                  className="hidden sm:inline-flex h-8 px-2.5 rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors"
+                  aria-label="Export Brief"
+                  className="inline-flex h-8 px-2 sm:px-2.5 rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Export</span>
+                  <span className="hidden sm:inline">Export</span>
                 </button>
               )}
             </div>

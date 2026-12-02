@@ -102,9 +102,9 @@
 
 @media (max-width: 639px) {
   .mocta-hero-stage {
-    min-height: 440px;
-    height: clamp(440px, calc(100vh - 125px), 620px);
-    height: clamp(440px, calc(100svh - 125px), 620px);
+    min-height: 520px;
+    height: calc(100vh - 115px);
+    height: calc(100svh - 115px);
   }
 }
 
