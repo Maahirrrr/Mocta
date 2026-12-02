@@ -16,10 +16,6 @@ export const ArenaPage: React.FC = () => {
           >
             Mocta
           </Link>
-          <span className="hidden sm:inline-block h-4 w-[1px] bg-[#2d2d2a]" aria-hidden="true" />
-          <span className="hidden sm:inline-block text-[13.5px] text-[#a3a29a]">
-            Arena
-          </span>
         </div>
 
         <nav aria-label="Primary links" className="flex items-center gap-5 text-[14px]">

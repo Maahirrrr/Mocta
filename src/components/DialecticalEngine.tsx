@@ -986,7 +986,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                               className={
                                 isMulti && councilViewMode === 'compare'
                                   ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
-                                  : 'rounded-xl border border-[#2d2d2a] bg-[#1a1a18] divide-y divide-[#2d2d2a] px-4'
+                                  : 'divide-y divide-[var(--border)]/60'
                               }
                             >
                               {block.turns.map((turn, tIdx) => {
