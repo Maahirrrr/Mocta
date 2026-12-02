@@ -44,8 +44,8 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
 
   return (
     <div
-      className={`border border-[#2d2d2a] bg-[#1a1a18] text-[#f7f6f2] transition-all duration-200 ${
-        compact ? 'rounded-xl px-3 py-2' : 'rounded-2xl px-4 py-3'
+      className={`border border-[#262623] bg-[#191917] text-[#f7f6f2] transition-colors duration-200 ${
+        compact ? 'rounded-xl px-3.5 py-2.5' : 'rounded-2xl px-4 py-3'
       }`}
     >
       <button
@@ -80,14 +80,14 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
                   size={compact ? 28 : 34}
                   className={
                     item.active
-                      ? 'ring-2 ring-[#2b8bf2] ring-offset-1 ring-offset-[#1a1a18]'
-                      : 'ring-2 ring-[#1a1a18]'
+                      ? 'ring-2 ring-[#2b8bf2] ring-offset-1 ring-offset-[#191917]'
+                      : 'ring-2 ring-[#191917]'
                   }
                 />
                 {item.active && isThinking && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#2b8bf2] border border-[#1a1a18] flex items-end justify-center gap-[1.5px] p-[2.5px]"
+                    className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#2b8bf2] border border-[#191917] flex items-end justify-center gap-[1.5px] p-[2.5px]"
                   >
                     <span
                       style={{ animationDelay: '0s' }}
@@ -123,9 +123,9 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
               )}
             </div>
             {modelLabel && (
-              <p className="text-[12px] text-[#a3a29a] truncate">
+              <p className="text-[12px] text-[#b8b7ae] truncate">
                 {isThinking
-                  ? `Testing logic on ${modelLabel}`
+                  ? `Testing logic via ${modelLabel}`
                   : participants
                       .filter((p) => p.active)
                       .map((p) => p.profile.name)
@@ -136,7 +136,7 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-[#a3a29a] shrink-0 transition-transform duration-200 ${
+          className={`w-4 h-4 text-[#b8b7ae] shrink-0 transition-transform duration-200 ${
             expanded ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -144,7 +144,7 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
       </button>
 
       {expanded && (
-        <div className="mt-3 pt-2.5 border-t border-[#2d2d2a] grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="mt-3 pt-2.5 border-t border-[#262623] grid grid-cols-1 sm:grid-cols-2 gap-2">
           {participants.map((item, idx) => {
             const hint =
               item.statusLine ||
@@ -155,8 +155,8 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
                 key={item.profile.id}
                 className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-[13px] ${
                   item.active
-                    ? 'bg-[#20201e] border-[#2b8bf2]/50 text-[#f7f6f2]'
-                    : 'bg-[#151513] border-[#262623] text-[#a3a29a] opacity-75'
+                    ? 'bg-[#20201e] border-[#2b8bf2]/40 text-[#f7f6f2]'
+                    : 'bg-[#141413] border-[#262623] text-[#a3a29a] opacity-75'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -169,7 +169,7 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
                     <p className="font-medium leading-tight truncate">
                       {item.profile.name}
                     </p>
-                    <p className="text-[11.5px] text-[#a3a29a] truncate">
+                    <p className="text-[11.5px] text-[#b8b7ae] truncate">
                       {item.active ? hint : 'Standby'}
                     </p>
                   </div>
@@ -177,26 +177,26 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
                 {item.active && (
                   <span
                     className={`inline-flex items-end gap-[2px] h-3 shrink-0 ${
-                      isThinking ? '' : 'opacity-50'
+                      isThinking ? '' : 'opacity-55'
                     }`}
                     aria-hidden="true"
                   >
                     <span
                       style={{ animationDelay: `${idx * 0.12}s` }}
-                      className={`w-[2px] h-full rounded-full ${
-                        isThinking ? 'mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/70 h-[6px]'
+                      className={`w-[2px] rounded-full ${
+                        isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[6px]'
                       }`}
                     />
                     <span
                       style={{ animationDelay: `${idx * 0.12 + 0.18}s` }}
-                      className={`w-[2px] h-full rounded-full ${
-                        isThinking ? 'mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/70 h-[10px]'
+                      className={`w-[2px] rounded-full ${
+                        isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[10px]'
                       }`}
                     />
                     <span
                       style={{ animationDelay: `${idx * 0.12 + 0.36}s` }}
-                      className={`w-[2px] h-full rounded-full ${
-                        isThinking ? 'mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/70 h-[5px]'
+                      className={`w-[2px] rounded-full ${
+                        isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[5px]'
                       }`}
                     />
                   </span>
