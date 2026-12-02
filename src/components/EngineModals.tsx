@@ -83,9 +83,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[760px] h-[540px] max-h-[86vh] flex overflow-hidden rounded-2xl bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] shadow-2xl">
+      <div className="w-full max-w-[760px] h-[85vh] sm:h-[540px] max-h-[88vh] flex flex-col sm:flex-row overflow-hidden rounded-2xl bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] shadow-2xl">
         {/* Left Navigation */}
-        <aside className="rounded-lg w-44 sm:w-52 shrink-0 border-r border-[#2d2d2a] bg-[#141413] p-3 flex flex-col gap-2">
+        <aside className="rounded-lg w-full sm:w-52 shrink-0 border-b sm:border-b-0 sm:border-r border-[#2d2d2a] bg-[#141413] p-3 flex flex-col gap-2">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-[#a3a29a] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -99,7 +99,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <div className="text-[11px] font-medium text-[#a3a29a] px-2 pt-1">Settings</div>
 
-          <nav className="flex flex-col gap-0.5">
+          <nav className="flex flex-row sm:flex-col gap-1 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0">
             {filteredNav.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -107,7 +107,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] text-left transition-colors ${
+                  className={`shrink-0 sm:w-full flex items-center gap-2 px-2.5 py-1.5 sm:py-2 rounded-lg text-[13px] text-left whitespace-nowrap transition-colors ${
                     isActive
                       ? 'bg-[#262624] text-[#f7f6f2] font-medium'
                       : 'text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c]'
