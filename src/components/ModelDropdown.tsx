@@ -50,7 +50,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
         aria-label="Select model"
         className="h-8 px-2.5 rounded-lg text-[12.5px] text-[var(--text)] hover:bg-[var(--surface-2)] inline-flex items-center gap-1.5 transition-colors"
       >
-        <span className="truncate max-w-[140px]">{selected.label}</span>
+        <span className="truncate max-w-[105px] sm:max-w-[140px]">{selected.label}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
             open ? 'rotate-180' : ''

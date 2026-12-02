@@ -5,7 +5,7 @@ import { DialecticalEngine } from '../components/DialecticalEngine';
 
 export const ArenaPage: React.FC = () => {
   return (
-    <div className="min-h-[100dvh] lg:h-[100dvh] flex flex-col bg-[#0c0c0b] text-[#f7f6f2] lg:overflow-hidden">
+    <div className="h-[100dvh] overflow-hidden flex flex-col bg-[#0c0c0b] text-[#f7f6f2] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       {/* Slim Architectural Header matching Mocta Landing aesthetic */}
       <header className="h-[52px] shrink-0 border-b border-[#2d2d2a] bg-[#141413] px-4 sm:px-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">

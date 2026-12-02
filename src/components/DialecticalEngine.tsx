@@ -759,7 +759,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       <div
         className={
           fullPage
-            ? 'flex-1 min-h-0 flex flex-col lg:flex-row w-full'
+            ? 'flex-1 min-h-0 h-full overflow-hidden flex flex-col lg:flex-row w-full'
             : 'sheet-pad border border-[#2d2d2a] bg-[#171716] flex flex-col lg:flex-row min-h-[640px] lg:h-[700px]'
         }
       >
@@ -1228,8 +1228,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   className="arena-scroll w-full min-h-[52px] max-h-[160px] resize-none bg-transparent px-0.5 py-0.5 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+                <div className="mt-2 flex items-center justify-between gap-1.5 sm:gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[12.5px] shrink-0">
                     <input
                       ref={composerFileInputRef}
                       type="file"
