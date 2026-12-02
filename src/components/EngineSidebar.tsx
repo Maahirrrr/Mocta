@@ -347,25 +347,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             </span>
             <ChevronRight className="w-3 h-3" aria-hidden="true" />
           </Link>
-          <button
-            type="button"
-            onClick={() => {
-              onSwitchMode(mode === 'council' ? 'single' : 'council');
-              onCloseMobile();
-            }}
-            className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Users className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>AI Council</span>
-            </span>
-            <span
-              className={`w-2 h-2 rounded-full ${
-                mode === 'council' ? 'bg-[var(--accent)]' : 'bg-[var(--border)]'
-              }`}
-              title={mode === 'council' ? 'Council active' : '1-on-1 mode'}
-            />
-          </button>
+          
           
         </div>
 
