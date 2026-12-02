@@ -118,15 +118,22 @@ export function loadThreads(): ConversationThread[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map((t) => ({
-          ...t,
-          archived: Boolean(t.archived),
-          verifiedAssumptions: t.verifiedAssumptions || {},
-          councilAgents:
-            Array.isArray(t.councilAgents) && t.councilAgents.length > 0
-              ? t.councilAgents
-              : [...DEFAULT_COUNCIL_AGENTS],
-        }));
+        const cleaned = parsed.filter(
+          (t) =>
+            t.id !== 'thread-initial-sample' &&
+            !(Array.isArray(t.turns) && t.turns.length > 0 && t.turns.every((turn: { isSample?: boolean }) => turn.isSample))
+        );
+        if (cleaned.length > 0) {
+          return cleaned.map((t) => ({
+            ...t,
+            archived: Boolean(t.archived),
+            verifiedAssumptions: t.verifiedAssumptions || {},
+            councilAgents:
+              Array.isArray(t.councilAgents) && t.councilAgents.length > 0
+                ? t.councilAgents
+                : [...DEFAULT_COUNCIL_AGENTS],
+          }));
+        }
       }
     }
   } catch {
