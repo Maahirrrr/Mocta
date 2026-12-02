@@ -1,33 +1,42 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '../lib/router';
 import {
+  BookmarkPlus,
   Check,
   ChevronDown,
+  Columns2,
   Copy,
-  Download,
   FileSearch,
   KeyRound,
+  List,
   PanelLeft,
   Paperclip,
+  RefreshCw,
   RotateCcw,
   Send,
-  ShieldCheck,
+  Share2,
   SlidersHorizontal,
-  Trash2,
-  UserPlus,
+  Square,
+  Swords,
 } from 'lucide-react';
-import { LetterbloomEndConvoButton } from './LetterbloomEndConvoButton';
 import { EngineSidebar } from './EngineSidebar';
 import {
   AddDocModal,
   CustomCharacterModal,
   SettingsModal,
 } from './EngineModals';
+import {
+  LENS_OPTIONS,
+  LensPopover,
+  PersonaPopover,
+} from './CouncilAndLensPopovers';
+import { BlindspotSheetPanel } from './BlindspotSheetPanel';
 import { PhilosopherAvatar } from './PhilosopherAvatar';
 import {
   ThinkingParticipant,
   VoiceChatDisclosure,
 } from './VoiceChatDisclosure';
+import { ToastItem, ToastNotice } from './ToastNotice';
 import {
   buildEmptySnapshot,
   buildSampleSeed,
@@ -38,7 +47,6 @@ import {
   generateHandoffPrompt,
   getMemoryConsent,
   getStoredSessionApiKey,
-  LensId,
   loadMemoryPatterns,
   MemoryPattern,
   PromptStyle,
@@ -57,7 +65,6 @@ import {
   getPhilosopherProfile,
   PhilosopherId,
   PhilosopherProfile,
-  TraditionGroup,
 } from '../lib/philosophers';
 import {
   ConversationThread,
@@ -78,27 +85,26 @@ import {
 } from '../lib/workspaceStore';
 import { useEngineSession } from '../lib/engineContext';
 
-const LENSES: { id: LensId; label: string; hint: string }[] = [
-  { id: 'first-principles', label: 'First-Principles', hint: 'Test axioms' },
-  { id: 'steelman', label: 'Steelman', hint: 'Sharpest rival case' },
-  { id: 'behavioral', label: 'Behavioral', hint: 'Observed patterns' },
-  { id: 'stoic', label: 'Stoic', hint: 'Control & downside' },
-  { id: 'vedanta', label: 'Vedanta', hint: 'Action vs ego' },
-  { id: 'charvaka', label: 'Charvaka', hint: 'Direct proof' },
-];
-
-const STARTER_CLAIMS = [
+const STARTER_PROMPTS = [
   {
-    tag: 'Organic SaaS growth',
-    text: 'I believe my startup can grow organically through clean design without paid acquisition.',
+    label: 'Challenge my startup idea.',
+    text: 'Challenge my startup idea: I believe our B2B SaaS can grow purely through clean design without paid acquisition.',
   },
   {
-    tag: 'Quit job before revenue',
-    text: 'Should I quit my engineering salary before landing paying customers so I can move faster?',
+    label: 'Find weaknesses in my business strategy.',
+    text: 'Find weaknesses in my business strategy before we commit budget and runway to it.',
   },
   {
-    tag: 'Paid pilot defense',
-    text: 'We already signed 6 paid clinic pilots at ₹18,000/month via in-person demos, and our stop rule is to pause development if fewer than 3 renew by day 60.',
+    label: 'Examine this decision from first principles.',
+    text: 'Should I quit my salaried engineering job before signing my first paying customer so I can move faster?',
+  },
+  {
+    label: 'What am I overlooking?',
+    text: 'We already signed 6 paid clinic pilots at ₹18,000/month via in-person demos. What blind spots am I overlooking?',
+  },
+  {
+    label: 'Steelman the opposing argument.',
+    text: 'Steelman the strongest opposing argument against building an un-funded bootstrapped AI tool in 2026.',
   },
 ];
 
@@ -108,6 +114,16 @@ const nowLabel = () =>
     hour: '2-digit',
     minute: '2-digit',
   });
+
+type ConversationBlock =
+  | { type: 'user'; turn: ChatTurn; index: number }
+  | {
+      type: 'assistant-group';
+      id: string;
+      turns: ChatTurn[];
+      userPromptText: string;
+      isLatest: boolean;
+    };
 
 interface DialecticalEngineProps {
   fullPage?: boolean;
@@ -133,12 +149,16 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     loadCustomCharacters()
   );
 
-  const [traditionFilter, setTraditionFilter] = useState<'all' | TraditionGroup>('all');
-  const [rosterOpen, setRosterOpen] = useState(false);
+  const [personaPopoverOpen, setPersonaPopoverOpen] = useState(false);
+  const [lensPopoverOpen, setLensPopoverOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [desktopInspectorOpen, setDesktopInspectorOpen] = useState(true);
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
+
+  const [councilViewMode, setCouncilViewMode] = useState<'sequence' | 'compare'>('sequence');
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [isDraggingDoc, setIsDraggingDoc] = useState(false);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [addCharOpen, setAddCharOpen] = useState(false);
@@ -147,9 +167,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   const [input, setInput] = useState(() => {
     try {
       const prefill = window.sessionStorage.getItem('mocta_prefill_prompt_v1') || '';
-      if (prefill) {
-        window.sessionStorage.removeItem('mocta_prefill_prompt_v1');
-      }
+      if (prefill) window.sessionStorage.removeItem('mocta_prefill_prompt_v1');
       return prefill;
     } catch {
       return '';
@@ -167,9 +185,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   const [storedPatterns, setStoredPatterns] = useState<MemoryPattern[]>(() =>
     loadMemoryPatterns()
   );
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const activeThread = useMemo(() => {
     return threads.find((t) => t.id === activeThreadId) || threads[0];
@@ -181,16 +201,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   const agent = activeThread?.agent || 'socrates';
   const councilAgents = activeThread?.councilAgents || [...DEFAULT_COUNCIL_AGENTS];
   const lens = activeThread?.lens || 'first-principles';
+  const verifiedAssumptions = activeThread?.verifiedAssumptions || {};
 
   const allPhilosophers = useMemo(
     () => getAllPhilosophers(customChars),
     [customChars]
   );
-
-  const filteredPhilosophers = useMemo(() => {
-    if (traditionFilter === 'all') return allPhilosophers;
-    return allPhilosophers.filter((p) => p.tradition === traditionFilter);
-  }, [allPhilosophers, traditionFilter]);
 
   const activeParticipants: ThinkingParticipant[] = useMemo(() => {
     if (mode === 'single') {
@@ -202,6 +218,39 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       active: true,
     }));
   }, [mode, agent, councilAgents, customChars]);
+
+  /* Group consecutive AI responses after each user prompt into structured Council Blocks */
+  const conversationBlocks: ConversationBlock[] = useMemo(() => {
+    const blocks: ConversationBlock[] = [];
+    let lastUserText = '';
+    for (let i = 0; i < turns.length; i++) {
+      const t = turns[i];
+      if (t.role === 'user') {
+        lastUserText = t.text;
+        blocks.push({ type: 'user', turn: t, index: i });
+      } else {
+        const prev = blocks[blocks.length - 1];
+        if (prev && prev.type === 'assistant-group') {
+          prev.turns.push(t);
+        } else {
+          blocks.push({
+            type: 'assistant-group',
+            id: `grp-${t.id}`,
+            turns: [t],
+            userPromptText: lastUserText,
+            isLatest: false,
+          });
+        }
+      }
+    }
+    for (let j = blocks.length - 1; j >= 0; j--) {
+      if (blocks[j].type === 'assistant-group') {
+        (blocks[j] as { isLatest: boolean }).isLatest = true;
+        break;
+      }
+    }
+    return blocks;
+  }, [turns]);
 
   useEffect(() => {
     saveThreads(threads);
@@ -226,6 +275,14 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   useEffect(() => {
     saveCustomCharacters(customChars);
   }, [customChars]);
+
+  const pushToast = (message: string, tone: ToastItem['tone'] = 'info') => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 2800);
+  };
 
   const isLiveConfigured = Boolean(apiKey.trim() || CHAT_PROXY_URL.trim());
   const detectedKeyProvider = useMemo(() => detectKeyProvider(apiKey), [apiKey]);
@@ -336,6 +393,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     );
   };
 
+  const handleToggleArchive = (id: string) => {
+    setThreads((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, archived: !t.archived } : t))
+    );
+  };
+
   const handleDeleteThread = (id: string) => {
     if (loading) return;
     setThreads((prev) => {
@@ -365,6 +428,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         },
         ...prev,
       ]);
+      pushToast(`Attached ${file.name}`, 'success');
     } catch {
       setApiNotice('Could not read file. Use .txt, .md, or .json.');
     }
@@ -381,7 +445,19 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     });
   };
 
-  const submitThesisOrReply = async (overrideText?: string) => {
+  const stopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      setLoading(false);
+      pushToast('Generation stopped', 'warn');
+    }
+  };
+
+  const submitThesisOrReply = async (
+    overrideText?: string,
+    options?: { replaceGroupTurnsStartingAtId?: string }
+  ) => {
     const text = (overrideText ?? input).trim();
     if (!text || loading) return;
 
@@ -397,23 +473,33 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
     setConvoEnded(false);
 
-    const userTurn: ChatTurn = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      text,
-      timestamp: nowLabel(),
-    };
+    let priorRealTurns = turns.filter((t) => !t.isSample);
+    let nextTurns = priorRealTurns;
 
-    const existingRealTurns = turns.filter((t) => !t.isSample);
-    const nextTurns = [...existingRealTurns, userTurn];
-    const shouldAutoTitle = existingRealTurns.length === 0;
-
-    updateActiveThread((t) => ({
-      ...t,
-      title: shouldAutoTitle ? deriveThreadTitle(text) : t.title,
-      updatedAt: Date.now(),
-      turns: nextTurns,
-    }));
+    if (options?.replaceGroupTurnsStartingAtId) {
+      const idx = priorRealTurns.findIndex(
+        (t) => t.id === options.replaceGroupTurnsStartingAtId
+      );
+      if (idx >= 0) {
+        priorRealTurns = priorRealTurns.slice(0, idx);
+        nextTurns = priorRealTurns;
+      }
+    } else {
+      const userTurn: ChatTurn = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        text,
+        timestamp: nowLabel(),
+      };
+      nextTurns = [...priorRealTurns, userTurn];
+      const shouldAutoTitle = priorRealTurns.length === 0;
+      updateActiveThread((t) => ({
+        ...t,
+        title: shouldAutoTitle ? deriveThreadTitle(text) : t.title,
+        updatedAt: Date.now(),
+        turns: nextTurns,
+      }));
+    }
 
     if (!overrideText) {
       setInput('');
@@ -421,11 +507,14 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     }
     scrollChatBottom();
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
     setLoading(true);
+
     try {
       const res = await requestLiveCritique({
         apiKey,
-        turns: existingRealTurns,
+        turns: priorRealTurns,
         latestInput: text,
         lens,
         agent,
@@ -434,6 +523,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         customCharacters: customChars,
         projectDocs,
         settings,
+        signal: controller.signal,
       });
       const baseTs = Date.now();
       const newBotTurns: ChatTurn[] = res.replies.map((item, idx) => ({
@@ -453,18 +543,24 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       }));
       if (memoryOn) setStoredPatterns(loadMemoryPatterns());
     } catch (err) {
+      if ((err as Error)?.name === 'AbortError') {
+        return;
+      }
       if (err instanceof Error && err.message === 'DAILY_LIMIT_REACHED') {
         setLimitReached(true);
         setApiNotice('Daily limit reached. Add your own free key or join waitlist.');
       } else if (err instanceof Error && err.message === 'NO_KEY_OR_PROXY') {
-        setApiNotice('Add an API key to run live.');
+        setApiNotice('Add an API key in Settings to run live.');
         setSettingsOpen(true);
       } else {
         setApiNotice(
-          err instanceof Error ? err.message : 'Request failed. Check API key.'
+          err instanceof Error
+            ? err.message
+            : 'Unable to reach model provider. Check your key and retry.'
         );
       }
     } finally {
+      abortControllerRef.current = null;
       setLoading(false);
       scrollChatBottom();
     }
@@ -490,6 +586,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     try {
       await navigator.clipboard.writeText(compiledPrompt);
       setCopied(true);
+      pushToast('Portable brief copied to clipboard', 'success');
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
       const el = document.getElementById('mocta-portable-prompt') as HTMLTextAreaElement | null;
@@ -506,10 +603,29 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     try {
       await navigator.clipboard.writeText(turn.text);
       setCopiedTurnId(turn.id);
+      pushToast('Response copied', 'success');
       window.setTimeout(() => setCopiedTurnId(null), 1600);
     } catch {
       // ignore clipboard restriction
     }
+  };
+
+  const handleSaveInsight = (turn: ChatTurn, speakerName: string) => {
+    setProjectDocs((prev) => [
+      {
+        id: `doc-insight-${Date.now()}`,
+        name: `Insight · ${speakerName}.md`,
+        content: turn.text,
+        addedAt: Date.now(),
+      },
+      ...prev,
+    ]);
+    pushToast(`Saved insight from ${speakerName} to Docs`, 'success');
+  };
+
+  const handlePrefillFollowUp = (promptText: string) => {
+    setInput(promptText);
+    composerRef.current?.focus();
   };
 
   const handleDownloadBrief = () => {
@@ -523,7 +639,44 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   };
 
   const activeSingleProfile = getPhilosopherProfile(agent, customChars);
-  const activeLensMeta = LENSES.find((l) => l.id === lens) || LENSES[0];
+  const activeLensMeta =
+    LENS_OPTIONS.find((l) => l.id === lens) || LENS_OPTIONS[0];
+
+  const inspectorNode = (
+    <BlindspotSheetPanel
+      convoEnded={convoEnded}
+      setConvoEnded={setConvoEnded}
+      snapshot={snapshot}
+      verifiedAssumptions={verifiedAssumptions}
+      onToggleAssumption={(item) =>
+        updateActiveThread((t) => ({
+          ...t,
+          verifiedAssumptions: {
+            ...(t.verifiedAssumptions || {}),
+            [item]: !t.verifiedAssumptions?.[item],
+          },
+        }))
+      }
+      onInvestigatePrompt={handlePrefillFollowUp}
+      turns={turns}
+      loading={loading}
+      memoryOn={memoryOn}
+      storedPatterns={storedPatterns}
+      promptStyle={promptStyle}
+      setPromptStyle={setPromptStyle}
+      compiledPrompt={compiledPrompt}
+      promptWordCount={promptWordCount}
+      copied={copied}
+      onEndConvo={() => {
+        setConvoEnded(true);
+        setCopied(false);
+      }}
+      onCopyPrompt={handleCopyPrompt}
+      onDownloadBrief={handleDownloadBrief}
+      onNewChat={handleNewChat}
+      onCollapse={() => setDesktopInspectorOpen(false)}
+    />
+  );
 
   return (
     <section
@@ -542,7 +695,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             : 'sheet-pad border border-[#2d2d2a] bg-[#171716] flex flex-col lg:flex-row min-h-[640px] lg:h-[700px]'
         }
       >
-        {/* Zone 1: History + Docs Rail */}
+        {/* Zone 1: Left Navigation & Time-Grouped Conversation History */}
         <EngineSidebar
           threads={threads}
           activeThreadId={activeThread?.id || activeThreadId}
@@ -550,12 +703,24 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           desktopCollapsed={sidebarCollapsed}
           mobileOpen={mobileSidebarOpen}
           customCharCount={customChars.length}
+          mode={mode}
+          isLiveConfigured={isLiveConfigured}
+          onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
           onCloseMobile={() => setMobileSidebarOpen(false)}
           onNewChat={handleNewChat}
           onSelectThread={handleSelectThread}
           onTogglePin={handleTogglePin}
           onRenameThread={handleRenameThread}
+          onToggleArchive={handleToggleArchive}
           onDeleteThread={handleDeleteThread}
+          onSwitchMode={(m) => updateActiveThread((t) => ({ ...t, mode: m }))}
+          onOpenSheet={() => {
+            if (window.innerWidth < 1024) {
+              setMobileInspectorOpen(true);
+            } else {
+              setDesktopInspectorOpen(true);
+            }
+          }}
           onOpenAddDocModal={() => setAddDocOpen(true)}
           onUploadFile={handleUploadFile}
           onDeleteDoc={(id) =>
@@ -565,11 +730,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           onOpenAddCharacter={() => setAddCharOpen(true)}
         />
 
-        {/* Zone 2: Minimal Matte-Charcoal Conversation Workspace (0px sharp matching landing page) */}
+        {/* Zone 2: Center Main Conversation Workspace */}
         <div className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716]">
-          {/* Single-row Slim Toolbar on desktop, clean 2-row wrap on narrow phones */}
+          {/* Compact Top Conversation Header */}
           <div className="px-3 sm:px-5 min-h-[48px] py-1.5 sm:py-0 sm:h-[48px] border-b border-[#2d2d2a] bg-[#171716] flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -579,42 +744,28 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     setSidebarCollapsed((v) => !v);
                   }
                 }}
-                aria-label="Toggle workspace sidebar"
+                aria-label="Toggle navigation sidebar"
                 title="Toggle sidebar"
-                className="w-8 h-8 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center justify-center shrink-0 transition-colors"
+                className="lg:hidden w-8 h-8 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center justify-center shrink-0"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
 
-              <label className="sr-only" htmlFor="workspace-model-picker">
-                Model
-              </label>
-              <select
-                id="workspace-model-picker"
-                value={settings.modelId}
-                onChange={(e) =>
-                  setSettings((prev) => ({ ...prev, modelId: e.target.value }))
-                }
-                className="h-8 min-w-0 w-[132px] sm:w-[170px] xl:w-[190px] bg-[#111110] border border-[#2d2d2a] px-2 text-[13px] font-medium text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
-              >
-                {AVAILABLE_MODELS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+              <span className="text-[14px] font-medium text-[#f7f6f2] truncate max-w-[140px] sm:max-w-[240px]">
+                {activeThread?.title || 'New Dialectic'}
+              </span>
 
               <div
                 className="inline-flex border border-[#2d2d2a] bg-[#111110] shrink-0"
                 role="group"
-                aria-label="Mode"
+                aria-label="Debate mode"
               >
                 <button
                   type="button"
                   onClick={() =>
                     updateActiveThread((t) => ({ ...t, mode: 'council' }))
                   }
-                  className={`h-8 px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                  className={`h-7 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
                     mode === 'council'
                       ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
                       : 'text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -627,7 +778,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   onClick={() =>
                     updateActiveThread((t) => ({ ...t, mode: 'single' }))
                   }
-                  className={`h-8 px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                  className={`h-7 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
                     mode === 'single'
                       ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
                       : 'text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -639,15 +790,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              {/* Popover Trigger: Council · N agents */}
               <button
                 type="button"
-                onClick={() => setRosterOpen((v) => !v)}
-                aria-expanded={rosterOpen}
-                className={`h-8 pl-2 pr-2.5 border text-[13px] font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
-                  rosterOpen
-                    ? 'border-[#2b8bf2] bg-[#20201e] text-[#f7f6f2]'
-                    : 'border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]'
-                }`}
+                onClick={() => setPersonaPopoverOpen(true)}
+                aria-label="Select council philosophers"
+                className="h-8 pl-2 pr-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#f7f6f2] text-[12.5px] font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors"
               >
                 <span className="flex items-center -space-x-1.5">
                   {activeParticipants.slice(0, 3).map((p) => (
@@ -660,19 +808,30 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     />
                   ))}
                 </span>
-                <span className="hidden xl:inline">
+                <span>
                   {mode === 'council'
-                    ? `Agents (${councilAgents.length})`
+                    ? `Council · ${councilAgents.length}`
                     : activeSingleProfile.name}
                 </span>
-                <span className="hidden sm:inline xl:hidden">
-                  {mode === 'council' ? `${councilAgents.length}` : activeSingleProfile.name.split(' ')[0]}
-                </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#a3a29a] transition-transform ${
-                    rosterOpen ? 'rotate-180' : ''
-                  }`}
-                />
+                <ChevronDown className="w-3.5 h-3.5 text-[#a3a29a]" />
+              </button>
+
+              <button
+                type="button"
+                disabled={turns.length === 0}
+                onClick={() => {
+                  setConvoEnded(true);
+                  if (window.innerWidth < 1024) {
+                    setMobileInspectorOpen(true);
+                  } else {
+                    setDesktopInspectorOpen(true);
+                  }
+                }}
+                title="Export Portable Brief"
+                className="hidden sm:inline-flex h-8 px-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[12.5px] font-medium items-center gap-1.5 disabled:opacity-40 whitespace-nowrap"
+              >
+                <Share2 className="w-3.5 h-3.5 text-[#a3a29a]" />
+                <span>Export</span>
               </button>
 
               <button
@@ -680,7 +839,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 onClick={() => setSettingsOpen(true)}
                 title="Settings & API Key"
                 aria-label="Settings & API Key"
-                className={`h-8 px-2.5 border text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                className={`h-8 px-2.5 border text-[12.5px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                   isLiveConfigured
                     ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
                     : 'border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]'
@@ -691,7 +850,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 ) : (
                   <KeyRound className="w-3.5 h-3.5 text-[#2b8bf2]" />
                 )}
-                <span className="hidden sm:inline">
+                <span className="hidden md:inline">
                   {detectedKeyProvider
                     ? detectedKeyProvider.toUpperCase()
                     : CHAT_PROXY_URL
@@ -711,154 +870,22 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 }}
                 aria-expanded={mobileInspectorOpen || desktopInspectorOpen}
                 title="Blindspot Sheet"
-                className="h-8 px-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="h-8 px-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[12.5px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
               >
-                <FileSearch className="w-3.5 h-3.5 text-[#a3a29a]" />
+                <FileSearch className="w-3.5 h-3.5 text-[#2b8bf2]" />
                 <span className="hidden sm:inline">Sheet</span>
               </button>
             </div>
           </div>
 
-          {/* Collapsible Philosopher & Lens Tray */}
-          {rosterOpen && (
-            <div className="px-4 py-3 border-b border-[#2d2d2a] bg-[#1a1a18] space-y-2.5 shrink-0">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1">
-                  {(
-                    [
-                      { id: 'all', label: 'All' },
-                      { id: 'western', label: 'Western' },
-                      { id: 'indian', label: 'Indian (Vedanta · Buddha · Charvaka)' },
-                      { id: 'custom', label: `Custom (${customChars.length})` },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setTraditionFilter(tab.id)}
-                      className={`px-2.5 py-1 text-[12.5px] font-medium border whitespace-nowrap transition-colors ${
-                        traditionFilter === tab.id
-                          ? 'bg-[#20201e] border-[#2b8bf2] text-[#f7f6f2]'
-                          : 'bg-[#171716] border-[#2d2d2a] text-[#a3a29a] hover:text-[#f7f6f2]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setAddCharOpen(true)}
-                  className="px-2.5 py-1 text-[12.5px] font-medium border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1 whitespace-nowrap"
-                >
-                  <UserPlus className="w-3.5 h-3.5 text-[#2b8bf2]" />
-                  <span>+ Character</span>
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {filteredPhilosophers.map((p) => {
-                  const isSelected =
-                    mode === 'council'
-                      ? councilAgents.includes(p.id)
-                      : agent === p.id;
-                  return (
-                    <div key={p.id} className="inline-flex items-center">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (mode === 'council') {
-                            handleToggleCouncilAgent(p.id);
-                          } else {
-                            updateActiveThread((t) => ({ ...t, agent: p.id }));
-                          }
-                        }}
-                        className={`min-h-[34px] pl-1.5 pr-2.5 py-1 text-[13px] font-medium border whitespace-nowrap inline-flex items-center gap-2 transition-colors ${
-                          isSelected
-                            ? 'bg-[#f7f6f2] border-[#f7f6f2] text-[#111110]'
-                            : 'bg-[#171716] border-[#2d2d2a] text-[#d5d4cc] hover:border-[#f7f6f2]/40'
-                        }`}
-                      >
-                        <PhilosopherAvatar id={p.id} name={p.name} size={20} />
-                        <span>{p.name}</span>
-                        {mode === 'council' && isSelected ? (
-                          <span className="text-[#2b8bf2] font-bold">✓</span>
-                        ) : null}
-                      </button>
-                      {p.tradition === 'custom' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCustomChars((prev) =>
-                              prev.filter((c) => c.id !== p.id)
-                            )
-                          }
-                          title={`Delete ${p.name}`}
-                          aria-label={`Delete custom character ${p.name}`}
-                          className="min-h-[34px] px-1.5 border border-l-0 border-[#2d2d2a] bg-[#171716] text-[#a3a29a] hover:text-[#FFD0B8]"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1 pt-2 border-t border-[#242422]">
-                <span className="text-[12px] text-[#a3a29a] mr-1.5">Lens</span>
-                {LENSES.map((item) => {
-                  const active = lens === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() =>
-                        updateActiveThread((t) => ({ ...t, lens: item.id }))
-                      }
-                      className={`min-h-[30px] px-2.5 py-1 text-[12.5px] border whitespace-nowrap transition-colors ${
-                        active
-                          ? 'bg-[#20201e] border-[#2b8bf2] text-[#f7f6f2]'
-                          : 'bg-[#171716] border-[#2d2d2a] text-[#a3a29a] hover:text-[#f7f6f2]'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Mobile Inspector View Switch */}
+          {/* Mobile / Tablet Inspector Overlay Switch */}
           {mobileInspectorOpen && (
-            <div className="lg:hidden flex-1 overflow-y-auto p-4 bg-[#171716]">
-              <BlindspotInspectorPanel
-                convoEnded={convoEnded}
-                setConvoEnded={setConvoEnded}
-                snapshot={snapshot}
-                turns={turns}
-                loading={loading}
-                memoryOn={memoryOn}
-                storedPatterns={storedPatterns}
-                promptStyle={promptStyle}
-                setPromptStyle={setPromptStyle}
-                compiledPrompt={compiledPrompt}
-                promptWordCount={promptWordCount}
-                copied={copied}
-                onEndConvo={() => {
-                  setConvoEnded(true);
-                  setCopied(false);
-                }}
-                onCopyPrompt={handleCopyPrompt}
-                onDownloadBrief={handleDownloadBrief}
-                onNewChat={handleNewChat}
-              />
+            <div className="lg:hidden flex-1 min-h-0 overflow-hidden bg-[#171716]">
+              {inspectorNode}
             </div>
           )}
 
-          {/* Conversation Canvas */}
+          {/* Main Readable Stream + Composer */}
           <div
             className={`${
               mobileInspectorOpen ? 'hidden lg:flex' : 'flex'
@@ -867,18 +894,18 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             <div
               ref={chatScrollRef}
               data-lenis-prevent
-              className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 flex flex-col"
+              className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 flex flex-col"
             >
-              <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
+              <div className="max-w-[820px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
-                  /* Austere Editorial Empty State matching Landing Sheet (zero bloated filler words) */
-                  <div className="my-auto py-5 space-y-5">
-                    <div className="space-y-1.5">
-                      <h1 className="font-serif-editorial text-[clamp(26px,2.8vw,34px)] leading-[1.08] tracking-[-0.03em] text-[#f7f6f2]">
-                        Test a thesis
+                  /* Spec §10 Editorial Empty State matching Mocta landing voice */
+                  <div className="my-auto py-6 space-y-6">
+                    <div className="space-y-2">
+                      <h1 className="font-serif-editorial text-[clamp(26px,3vw,36px)] leading-[1.06] tracking-[-0.03em] text-[#f7f6f2]">
+                        Think deeper. Decide better.
                       </h1>
-                      <p className="text-[14.5px] text-[#a3a29a]">
-                        Select philosophers above, attach notes, or pick a prompt below.
+                      <p className="text-[15px] text-[#a3a29a] max-w-[52ch]">
+                        Bring your assumptions, decisions, and ideas. Let different minds challenge them.
                       </p>
                     </div>
 
@@ -890,32 +917,35 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       defaultOpen={false}
                     />
 
-                    {/* One hairline-divided starter list (no repetitive icon cards) */}
                     <div className="border border-[#2d2d2a] divide-y divide-[#2d2d2a] bg-[#1a1a18]">
-                      {STARTER_CLAIMS.map((c) => (
+                      {STARTER_PROMPTS.map((item) => (
                         <button
-                          key={c.tag}
+                          key={item.label}
                           type="button"
-                          onClick={() => submitThesisOrReply(c.text)}
-                          className="w-full px-3.5 py-2.5 hover:bg-[#20201e] text-left flex items-center justify-between gap-3 transition-colors"
+                          onClick={() => submitThesisOrReply(item.text)}
+                          className="w-full px-4 py-2.5 hover:bg-[#20201e] text-left flex items-center justify-between gap-3 transition-colors"
                         >
-                          <span className="text-[14px] text-[#f7f6f2]">{c.tag}</span>
-                          <span className="text-[12.5px] text-[#a3a29a] shrink-0">Use →</span>
+                          <span className="text-[14px] text-[#f7f6f2]">{item.label}</span>
+                          <span className="text-[12px] text-[#a3a29a] shrink-0">Use →</span>
                         </button>
                       ))}
                     </div>
                   </div>
                 ) : (
-                  <div className="py-5 space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#a3a29a]">
+                  <div className="py-6 space-y-7">
+                    {/* Compact Context Sub-bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#242422] text-[12.5px] text-[#a3a29a]">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[#f7f6f2] font-medium truncate">
-                          {activeThread?.title || 'Dialectic'}
-                        </span>
+                        <span>{activeModelOption?.label || settings.modelId}</span>
+                        <span>·</span>
+                        <span>{activeLensMeta.label}</span>
                         {projectDocs.length > 0 && (
-                          <span className="text-[#2b8bf2] shrink-0">
-                            · {projectDocs.length} docs
-                          </span>
+                          <>
+                            <span>·</span>
+                            <span className="text-[#2b8bf2]">
+                              {projectDocs.length} docs grounded
+                            </span>
+                          </>
                         )}
                       </div>
                       <button
@@ -928,104 +958,249 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       </button>
                     </div>
 
-                    <VoiceChatDisclosure
-                      participants={activeParticipants}
-                      isThinking={loading}
-                      modelLabel={activeModelOption?.label || settings.modelId}
-                      compact
-                    />
-
-                    {turns.map((turn) => {
-                      const isUser = turn.role === 'user';
-                      const philosopher = turn.agent
-                        ? getPhilosopherProfile(turn.agent, customChars)
-                        : null;
-
-                      if (isUser) {
+                    {conversationBlocks.map((block) => {
+                      if (block.type === 'user') {
                         return (
-                          <div key={turn.id} className="flex justify-end">
-                            <div className="max-w-[85%] sm:max-w-[78%] flex flex-col items-end gap-1">
-                              <div className="px-4 py-3 bg-[#20201e] border border-[#2d2d2a] border-r-2 border-r-[#2b8bf2] text-[#f7f6f2] text-[15px] leading-[1.6] whitespace-pre-line break-words">
-                                {turn.text}
+                          <div key={block.turn.id} className="flex justify-end">
+                            <div className="max-w-[85%] sm:max-w-[76%] flex flex-col items-end gap-1">
+                              <div className="px-4 py-3 bg-[#20201e] border border-[#2d2d2a] border-l-2 border-l-[#2b8bf2] text-[#f7f6f2] text-[15px] leading-[1.6] whitespace-pre-line break-words">
+                                {block.turn.text}
                               </div>
                               <span className="text-[11.5px] text-[#a3a29a] tabular">
-                                You · {turn.timestamp}
+                                You · {block.turn.timestamp}
                               </span>
                             </div>
                           </div>
                         );
                       }
 
+                      const isMulti = block.turns.length > 1;
+                      const isCollapsed = Boolean(collapsedGroups[block.id]);
+
                       return (
-                        <div key={turn.id} className="flex items-start gap-3">
-                          <PhilosopherAvatar
-                            id={philosopher?.id || 'socrates'}
-                            name={philosopher?.name || 'Mocta'}
-                            size={32}
-                            className="mt-1"
-                          />
-                          <div className="flex-1 min-w-0 space-y-1.5">
-                            <div className="flex items-center justify-between gap-2 text-[13px]">
-                              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                                <span className="font-semibold text-[#f7f6f2]">
-                                  {philosopher ? philosopher.name : 'Mocta'}
+                        <div key={block.id} className="space-y-4">
+                          {/* Council Multi-Agent Header & Sequence/Compare Controls */}
+                          {isMulti && (
+                            <div className="px-3.5 py-2 border border-[#2d2d2a] bg-[#1a1a18] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="flex items-center -space-x-1.5">
+                                  {block.turns.slice(0, 5).map((rt) => {
+                                    const p = getPhilosopherProfile(rt.agent, customChars);
+                                    return (
+                                      <PhilosopherAvatar
+                                        key={rt.id}
+                                        id={p.id}
+                                        name={p.name}
+                                        size={20}
+                                        className="ring-1 ring-[#1a1a18]"
+                                      />
+                                    );
+                                  })}
                                 </span>
-                                {philosopher && (
-                                  <span className="text-[12px] text-[#a3a29a]">
-                                    {philosopher.methodTag}
+                                <span className="font-medium text-[#f7f6f2]">
+                                  Council · {block.turns.length} responses
+                                </span>
+                                {block.isLatest && snapshot.cognitiveTrap && (
+                                  <span className="hidden md:inline text-[#a3a29a] truncate max-w-[260px]">
+                                    · {snapshot.cognitiveTrap}
                                   </span>
                                 )}
-                                {turn.classification && (
-                                  <span
-                                    className={`text-[11.5px] px-2 py-0.5 border ${
-                                      turn.classification === 'survived'
-                                        ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                                        : 'border-[#2d2d2a] bg-[#20201e] text-[#a3a29a]'
-                                    }`}
-                                  >
-                                    {classificationLabel(turn.classification)}
-                                  </span>
-                                )}
-                                <span className="text-[11.5px] text-[#a3a29a] tabular">
-                                  {turn.timestamp}
-                                </span>
                               </div>
 
-                              <button
-                                type="button"
-                                onClick={() => handleCopyTurn(turn)}
-                                aria-label="Copy response"
-                                className="text-[12px] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1 shrink-0"
-                              >
-                                {copiedTurnId === turn.id ? (
-                                  <>
-                                    <Check className="w-3 h-3 text-[#b4e7c6]" />
-                                    <span>Copied</span>
-                                  </>
-                                ) : (
-                                  <Copy className="w-3 h-3" />
-                                )}
-                              </button>
-                            </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <div className="hidden md:inline-flex border border-[#2d2d2a] bg-[#111110]">
+                                  <button
+                                    type="button"
+                                    onClick={() => setCouncilViewMode('sequence')}
+                                    aria-label="Sequence view"
+                                    className={`px-2 py-1 inline-flex items-center gap-1 ${
+                                      councilViewMode === 'sequence'
+                                        ? 'bg-[#20201e] text-[#f7f6f2]'
+                                        : 'text-[#a3a29a]'
+                                    }`}
+                                  >
+                                    <List className="w-3 h-3" />
+                                    <span>Thread</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setCouncilViewMode('compare')}
+                                    aria-label="Compare side by side"
+                                    className={`px-2 py-1 inline-flex items-center gap-1 ${
+                                      councilViewMode === 'compare'
+                                        ? 'bg-[#20201e] text-[#f7f6f2]'
+                                        : 'text-[#a3a29a]'
+                                    }`}
+                                  >
+                                    <Columns2 className="w-3 h-3" />
+                                    <span>Compare</span>
+                                  </button>
+                                </div>
 
-                            <div
-                              className={`px-4 py-3.5 text-[15px] leading-[1.64] whitespace-pre-line break-words border ${
-                                turn.classification === 'survived'
-                                  ? 'bg-[#1a2920] border-[#2f6e49] text-[#f7f6f2]'
-                                  : 'bg-[#1a1a18] border-[#2d2d2a] text-[#f7f6f2]'
-                              }`}
-                            >
-                              {turn.text}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCollapsedGroups((prev) => ({
+                                      ...prev,
+                                      [block.id]: !prev[block.id],
+                                    }))
+                                  }
+                                  className="px-2 py-1 border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
+                                >
+                                  <span>{isCollapsed ? 'Expand' : 'Collapse'}</span>
+                                  <ChevronDown
+                                    className={`w-3 h-3 transition-transform ${
+                                      isCollapsed ? '' : 'rotate-180'
+                                    }`}
+                                  />
+                                </button>
+                              </div>
                             </div>
-                          </div>
+                          )}
+
+                          {!isCollapsed && (
+                            <div
+                              className={
+                                isMulti && councilViewMode === 'compare'
+                                  ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
+                                  : 'space-y-6'
+                              }
+                            >
+                              {block.turns.map((turn, tIdx) => {
+                                const philosopher = turn.agent
+                                  ? getPhilosopherProfile(turn.agent, customChars)
+                                  : null;
+                                return (
+                                  <article
+                                    key={turn.id}
+                                    className={`group pl-4 border-l-2 transition-colors ${
+                                      turn.classification === 'survived'
+                                        ? 'border-l-[#2f6e49]'
+                                        : isMulti && councilViewMode === 'compare'
+                                        ? 'border border-[#2d2d2a] border-l-2 border-l-[#2b8bf2] p-4 bg-[#1a1a18]'
+                                        : 'border-l-[#2d2d2a] hover:border-l-[#2b8bf2]'
+                                    }`}
+                                  >
+                                    {/* Philosopher Identity Row */}
+                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <PhilosopherAvatar
+                                          id={philosopher?.id || 'socrates'}
+                                          name={philosopher?.name || 'Mocta'}
+                                          size={28}
+                                        />
+                                        <div className="flex flex-wrap items-baseline gap-2 min-w-0">
+                                          <span className="text-[14.5px] font-semibold text-[#f7f6f2]">
+                                            {philosopher ? philosopher.name : 'Mocta'}
+                                          </span>
+                                          {philosopher && (
+                                            <span className="text-[12px] text-[#a3a29a]">
+                                              {philosopher.methodTag}
+                                            </span>
+                                          )}
+                                          {turn.classification && (
+                                            <span
+                                              className={`text-[11px] px-1.5 py-0.5 border ${
+                                                turn.classification === 'survived'
+                                                  ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
+                                                  : 'border-[#2d2d2a] bg-[#20201e] text-[#a3a29a]'
+                                              }`}
+                                            >
+                                              {classificationLabel(turn.classification)}
+                                            </span>
+                                          )}
+                                          <span className="text-[11.5px] text-[#a3a29a] tabular">
+                                            {turn.timestamp}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    {/* Clean Readable Prose (Claude-style document flow, zero bulky cards) */}
+                                    <div className="text-[15px] leading-[1.68] text-[#f7f6f2] whitespace-pre-line break-words max-w-[68ch]">
+                                      {turn.text}
+                                    </div>
+
+                                    {/* Subtle Hover/Focus Response Actions */}
+                                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[12px] text-[#a3a29a] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleCopyTurn(turn)}
+                                        className="hover:text-[#f7f6f2] inline-flex items-center gap-1"
+                                      >
+                                        {copiedTurnId === turn.id ? (
+                                          <>
+                                            <Check className="w-3.5 h-3.5 text-[#b4e7c6]" />
+                                            <span>Copied</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Copy className="w-3.5 h-3.5" />
+                                            <span>Copy</span>
+                                          </>
+                                        )}
+                                      </button>
+
+                                      {tIdx === 0 && !turn.isSample && block.userPromptText && (
+                                        <button
+                                          type="button"
+                                          disabled={loading}
+                                          onClick={() =>
+                                            submitThesisOrReply(block.userPromptText, {
+                                              replaceGroupTurnsStartingAtId: turn.id,
+                                            })
+                                          }
+                                          className="hover:text-[#f7f6f2] inline-flex items-center gap-1 disabled:opacity-40"
+                                        >
+                                          <RefreshCw className="w-3.5 h-3.5" />
+                                          <span>Regenerate</span>
+                                        </button>
+                                      )}
+
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handlePrefillFollowUp(
+                                            `Challenge ${philosopher?.name || 'Mocta'}: `
+                                          )
+                                        }
+                                        className="hover:text-[#f7f6f2] inline-flex items-center gap-1"
+                                      >
+                                        <Swords className="w-3.5 h-3.5" />
+                                        <span>Challenge this</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleSaveInsight(
+                                            turn,
+                                            philosopher?.name || 'Mocta'
+                                          )
+                                        }
+                                        className="hover:text-[#f7f6f2] inline-flex items-center gap-1"
+                                      >
+                                        <BookmarkPlus className="w-3.5 h-3.5" />
+                                        <span>Save insight</span>
+                                      </button>
+                                    </div>
+                                  </article>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
                       );
                     })}
                   </div>
                 )}
 
+                {/* Active Council Convening State */}
                 {loading && (
-                  <div role="status" aria-live="polite" className="pb-5">
+                  <div role="status" aria-live="polite" className="pb-6 space-y-2">
+                    <p className="text-[13px] text-[#2b8bf2] font-medium">
+                      Convening your council…
+                    </p>
                     <VoiceChatDisclosure
                       participants={activeParticipants}
                       isThinking={true}
@@ -1038,7 +1213,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 {apiNotice && (
                   <div
                     role="alert"
-                    className="mb-4 text-[13.5px] text-[#FFD0B8] bg-[#20201e] border border-[#D9603A]/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3"
+                    className="mb-4 text-[13.5px] text-[#f2b39c] bg-[#20201e] border border-[#d9603a]/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3"
                   >
                     <span>{apiNotice}</span>
                     <div className="flex items-center gap-2 shrink-0">
@@ -1064,14 +1239,29 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </div>
             </div>
 
-            {/* Sharp Architectural Composer matching Mocta Hero/Form style (0px corners, single blue primary CTA) */}
-            <div className="px-3 sm:px-6 pb-3 pt-2 shrink-0 border-t border-[#242422] bg-[#171716]">
+            {/* Anchored Composer with Drag-and-Drop File Support + Compact Selectors */}
+            <div className="px-3 sm:px-8 pb-3 pt-2 shrink-0 border-t border-[#242422] bg-[#171716]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   submitThesisOrReply();
                 }}
-                className="max-w-[740px] mx-auto border border-[#2d2d2a] focus-within:border-[#2b8bf2] bg-[#111110] p-2.5 transition-colors"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingDoc(true);
+                }}
+                onDragLeave={() => setIsDraggingDoc(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingDoc(false);
+                  const file = e.dataTransfer?.files?.[0];
+                  if (file) handleUploadFile(file);
+                }}
+                className={`max-w-[820px] mx-auto border p-2.5 transition-colors duration-150 ${
+                  isDraggingDoc
+                    ? 'border-[#2b8bf2] bg-[#1b222a]'
+                    : 'border-[#2d2d2a] focus-within:border-[#2b8bf2] bg-[#111110]'
+                }`}
               >
                 <textarea
                   ref={composerRef}
@@ -1081,7 +1271,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   onChange={(e) => {
                     setInput(e.target.value);
                     e.target.style.height = 'auto';
-                    e.target.style.height = `${Math.min(e.target.scrollHeight, 140)}px`;
+                    e.target.style.height = `${Math.min(e.target.scrollHeight, 150)}px`;
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -1089,22 +1279,18 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       submitThesisOrReply();
                     }
                   }}
-                  placeholder={
-                    turns.filter((t) => !t.isSample).length === 0
-                      ? 'State a thesis, plan, or question…'
-                      : 'Reply with evidence…'
-                  }
+                  placeholder="Present an idea, decision, assumption, or problem to examine..."
                   aria-label="Enter thesis or response"
-                  className="w-full min-h-[40px] max-h-[140px] resize-none bg-transparent px-1.5 py-1 text-[16px] text-[#f7f6f2] placeholder:text-[#a3a29a]/75 disabled:opacity-50 focus:outline-none"
+                  className="w-full min-h-[42px] max-h-[150px] resize-none bg-transparent px-1.5 py-1 text-[16px] text-[#f7f6f2] placeholder:text-[#a3a29a]/75 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-2 pt-2 border-t border-[#242422] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-[12.5px] text-[#a3a29a]">
+                <div className="mt-2 pt-2 border-t border-[#242422] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-[#a3a29a]">
                     <button
                       type="button"
                       onClick={() => setAddDocOpen(true)}
-                      title="Attach doc"
-                      aria-label="Attach project document note"
+                      title="Attach or drop file"
+                      aria-label="Attach document"
                       className="min-h-[34px] px-2.5 border border-[#2d2d2a] bg-[#171716] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Paperclip className="w-3.5 h-3.5 text-[#a3a29a]" />
@@ -1113,14 +1299,32 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       </span>
                     </button>
 
+                    <label className="sr-only" htmlFor="composer-model-select">
+                      Select model
+                    </label>
+                    <select
+                      id="composer-model-select"
+                      value={settings.modelId}
+                      onChange={(e) =>
+                        setSettings((prev) => ({ ...prev, modelId: e.target.value }))
+                      }
+                      className="h-[34px] max-w-[155px] bg-[#171716] border border-[#2d2d2a] hover:border-[#f7f6f2]/40 px-2 text-[12.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+                    >
+                      {AVAILABLE_MODELS.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+
                     <button
                       type="button"
-                      onClick={() => setRosterOpen(true)}
-                      className="hidden sm:inline-flex min-h-[34px] px-2.5 border border-[#2d2d2a] bg-[#171716] hover:border-[#f7f6f2]/40 text-[#a3a29a] hover:text-[#f7f6f2] items-center gap-1.5"
+                      onClick={() => setLensPopoverOpen(true)}
+                      title={activeLensMeta.desc}
+                      className="min-h-[34px] px-2.5 border border-[#2d2d2a] bg-[#171716] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
                     >
                       <span>{activeLensMeta.label}</span>
-                      <span>·</span>
-                      <span>{settings.unfilteredLevel === 'raw' ? 'Raw' : 'Direct'}</span>
+                      <ChevronDown className="w-3 h-3 text-[#a3a29a]" />
                     </button>
 
                     {turns.length === 0 && (
@@ -1135,30 +1339,38 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     )}
                   </div>
 
-                  {/* Single Primary Blue Action */}
-                  <button
-                    type="submit"
-                    disabled={!input.trim() || loading}
-                    className={`min-h-[38px] px-4 text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-45 shrink-0 ${
-                      input.trim() && !loading
-                        ? 'bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff]'
-                        : 'bg-[#20201e] text-[#a3a29a] border border-[#2d2d2a]'
-                    }`}
-                  >
-                    <span>
-                      {loading
-                        ? 'Thinking…'
-                        : turns.filter((t) => !t.isSample).length === 0
-                        ? 'Challenge'
-                        : 'Reply'}
-                    </span>
-                    <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
+                  {loading ? (
+                    <button
+                      type="button"
+                      onClick={stopGeneration}
+                      className="min-h-[38px] px-4 border border-[#d9603a] bg-[#231915] text-[#f2b39c] text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors shrink-0"
+                    >
+                      <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                      <span>Stop</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      disabled={!input.trim()}
+                      className={`min-h-[38px] px-4 text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-45 shrink-0 ${
+                        input.trim()
+                          ? 'bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff]'
+                          : 'bg-[#20201e] text-[#a3a29a] border border-[#2d2d2a]'
+                      }`}
+                    >
+                      <span>
+                        {turns.filter((t) => !t.isSample).length === 0
+                          ? 'Examine'
+                          : 'Reply'}
+                      </span>
+                      <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </form>
 
-              <div className="max-w-[740px] mx-auto mt-1.5 flex items-center justify-between gap-2 text-[12px] text-[#a3a29a]">
-                <span>AI critique · Keys stay in session</span>
+              <div className="max-w-[820px] mx-auto mt-1.5 flex items-center justify-between gap-2 text-[12px] text-[#a3a29a]">
+                <span>AI dialectical critique (non-clinical) · Keys stay in session</span>
                 <Link
                   to="/compliance"
                   className="text-[#a3a29a] hover:text-[#f7f6f2] underline underline-offset-4 transition-colors"
@@ -1170,37 +1382,54 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           </div>
         </div>
 
-        {/* Zone 3: Right Blindspot Sheet + Letterbloom End Convo */}
+        {/* Zone 3: Right Contextual Blindspot Sheet */}
         {desktopInspectorOpen && (
           <aside
             data-ui
             aria-label="Blindspot sheet and portable brief export"
-            className="hidden lg:flex w-[312px] xl:w-[336px] shrink-0 flex-col border-l border-[#2d2d2a] bg-[#171716] h-full min-h-0 overflow-hidden"
+            className="hidden lg:flex w-[320px] xl:w-[344px] shrink-0 flex-col border-l border-[#2d2d2a] bg-[#171716] h-full min-h-0 overflow-hidden"
           >
-            <BlindspotInspectorPanel
-              convoEnded={convoEnded}
-              setConvoEnded={setConvoEnded}
-              snapshot={snapshot}
-              turns={turns}
-              loading={loading}
-              memoryOn={memoryOn}
-              storedPatterns={storedPatterns}
-              promptStyle={promptStyle}
-              setPromptStyle={setPromptStyle}
-              compiledPrompt={compiledPrompt}
-              promptWordCount={promptWordCount}
-              copied={copied}
-              onEndConvo={() => {
-                setConvoEnded(true);
-                setCopied(false);
-              }}
-              onCopyPrompt={handleCopyPrompt}
-              onDownloadBrief={handleDownloadBrief}
-              onNewChat={handleNewChat}
-            />
+            {inspectorNode}
           </aside>
         )}
       </div>
+
+      {/* Popovers & Modals */}
+      <PersonaPopover
+        open={personaPopoverOpen}
+        onClose={() => setPersonaPopoverOpen(false)}
+        mode={mode}
+        agent={agent}
+        councilAgents={councilAgents}
+        allPhilosophers={allPhilosophers}
+        onSelectSingle={(id) => updateActiveThread((t) => ({ ...t, agent: id }))}
+        onToggleCouncilAgent={handleToggleCouncilAgent}
+        onSelectAllCouncil={() =>
+          updateActiveThread((t) => ({
+            ...t,
+            councilAgents: allPhilosophers.slice(0, 6).map((p) => p.id),
+          }))
+        }
+        onClearCouncil={() =>
+          updateActiveThread((t) => ({
+            ...t,
+            councilAgents: ['socrates'],
+          }))
+        }
+        onDeleteCustom={(id) =>
+          setCustomChars((prev) => prev.filter((c) => c.id !== id))
+        }
+        onOpenAddCharacter={() => setAddCharOpen(true)}
+      />
+
+      <LensPopover
+        open={lensPopoverOpen}
+        onClose={() => setLensPopoverOpen(false)}
+        activeLens={lens}
+        onSelectLens={(nextLens) =>
+          updateActiveThread((t) => ({ ...t, lens: nextLens }))
+        }
+      />
 
       <SettingsModal
         open={settingsOpen}
@@ -1220,229 +1449,30 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         onClose={() => setAddCharOpen(false)}
         onCreate={(char) => {
           setCustomChars((prev) => [char, ...prev]);
-          setTraditionFilter('custom');
-          setRosterOpen(true);
           if (mode === 'council') {
             handleToggleCouncilAgent(char.id);
           } else {
             updateActiveThread((t) => ({ ...t, agent: char.id }));
           }
+          pushToast(`Added persona ${char.name}`, 'success');
         }}
       />
 
       <AddDocModal
         open={addDocOpen}
         onClose={() => setAddDocOpen(false)}
-        onAddDoc={(doc) => setProjectDocs((prev) => [doc, ...prev])}
+        onAddDoc={(doc) => {
+          setProjectDocs((prev) => [doc, ...prev]);
+          pushToast(`Attached ${doc.name}`, 'success');
+        }}
+      />
+
+      <ToastNotice
+        toasts={toasts}
+        onDismiss={(id) =>
+          setToasts((prev) => prev.filter((item) => item.id !== id))
+        }
       />
     </section>
-  );
-};
-
-interface InspectorProps {
-  convoEnded: boolean;
-  setConvoEnded: (val: boolean) => void;
-  snapshot: ReturnType<typeof buildEmptySnapshot>;
-  turns: ChatTurn[];
-  loading: boolean;
-  memoryOn: boolean;
-  storedPatterns: MemoryPattern[];
-  promptStyle: PromptStyle;
-  setPromptStyle: (style: PromptStyle) => void;
-  compiledPrompt: string;
-  promptWordCount: number;
-  copied: boolean;
-  onEndConvo: () => void;
-  onCopyPrompt: () => void;
-  onDownloadBrief: () => void;
-  onNewChat: () => void;
-}
-
-const BlindspotInspectorPanel: React.FC<InspectorProps> = ({
-  convoEnded,
-  setConvoEnded,
-  snapshot,
-  turns,
-  loading,
-  memoryOn,
-  storedPatterns,
-  promptStyle,
-  setPromptStyle,
-  compiledPrompt,
-  promptWordCount,
-  copied,
-  onEndConvo,
-  onCopyPrompt,
-  onDownloadBrief,
-  onNewChat,
-}) => {
-  if (!convoEnded) {
-    return (
-      <div className="p-5 flex flex-col justify-between h-full gap-5">
-        <div className="space-y-4 overflow-y-auto" data-lenis-prevent>
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2d2d2a]">
-            <span className="text-[14.5px] font-semibold text-[#f7f6f2]">
-              Blindspot Sheet
-            </span>
-            <span
-              className={`text-[12px] font-medium px-2 py-0.5 border whitespace-nowrap ${
-                snapshot.verdictStatus === 'survived'
-                  ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                  : 'border-[#2d2d2a] bg-[#20201e] text-[#2b8bf2]'
-              }`}
-            >
-              {classificationLabel(snapshot.classification)}
-            </span>
-          </div>
-
-          {memoryOn && storedPatterns.length > 0 && (
-            <div className="p-3 bg-[#20201e] border-l-2 border-[#2b8bf2] text-[13px]">
-              <div className="flex items-center gap-1.5 text-[#2b8bf2] font-medium mb-0.5">
-                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Pattern</span>
-              </div>
-              <p className="text-[#a3a29a]">
-                {storedPatterns[0].theme} ({storedPatterns[0].occurrences}×)
-              </p>
-            </div>
-          )}
-
-          <div>
-            <span className="text-[12px] text-[#a3a29a] block mb-1">
-              Trap
-            </span>
-            <p className="text-[14px] font-medium text-[#f7f6f2] leading-snug">
-              {snapshot.cognitiveTrap}
-            </p>
-          </div>
-
-          <div>
-            <span className="text-[12px] text-[#a3a29a] block mb-2">
-              Assumptions ({snapshot.loadBearingAssumptions.length})
-            </span>
-            {snapshot.loadBearingAssumptions.length > 0 ? (
-              <ul className="space-y-2 border-l border-[#2d2d2a] pl-3">
-                {snapshot.loadBearingAssumptions.map((item, i) => (
-                  <li key={i} className="text-[13.5px] text-[#d5d4cc] leading-snug">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[13px] text-[#a3a29a]">None flagged.</p>
-            )}
-          </div>
-
-          <div>
-            <span className="text-[12px] text-[#a3a29a] block mb-1">
-              48h Test
-            </span>
-            <p className="text-[13.5px] text-[#d5d4cc] leading-relaxed">
-              {snapshot.falsificationTest48h || 'Pending live test.'}
-            </p>
-          </div>
-        </div>
-
-        <LetterbloomEndConvoButton
-          disabled={turns.length === 0 || loading}
-          onClick={onEndConvo}
-          label="End Convo"
-          sublabel="Export portable brief"
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div className="p-5 flex flex-col justify-between h-full gap-4 bg-[#171716]">
-      <div className="flex flex-col gap-3 flex-1 min-h-0">
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2d2d2a]">
-          <div>
-            <span className="text-[14.5px] font-semibold text-[#f7f6f2] block">
-              Portable Brief
-            </span>
-            <span className="text-[12px] text-[#a3a29a] tabular">
-              {promptWordCount} words
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setConvoEnded(false)}
-            className="text-[13px] text-[#2b8bf2] hover:underline shrink-0 min-h-[36px] px-2"
-          >
-            Back
-          </button>
-        </div>
-
-        <div className="grid grid-cols-3 border border-[#2d2d2a] bg-[#111110]">
-          {(
-            [
-              { id: 'execution', label: 'Execution' },
-              { id: 'strategy', label: 'Strategy' },
-              { id: 'adversarial', label: 'Critique' },
-            ] as const
-          ).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setPromptStyle(s.id)}
-              className={`min-h-[36px] py-1.5 px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
-                promptStyle === s.id
-                  ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
-                  : 'text-[#a3a29a] hover:text-[#f7f6f2]'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-
-        <textarea
-          id="mocta-portable-prompt"
-          readOnly
-          data-lenis-prevent
-          value={compiledPrompt}
-          aria-label="Generated portable intelligence handoff brief"
-          className="w-full flex-1 min-h-[160px] p-3 border border-[#2d2d2a] bg-[#111110] text-[13px] leading-relaxed text-[#f7f6f2] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[#2b8bf2]"
-        />
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onCopyPrompt}
-          className="flex-1 min-h-[42px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
-        >
-          {copied ? (
-            <>
-              <Check className="w-4 h-4" aria-hidden="true" />
-              <span>Copied</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-4 h-4" aria-hidden="true" />
-              <span>Copy Brief</span>
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onDownloadBrief}
-          className="min-h-[42px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
-        >
-          <Download className="w-4 h-4" aria-hidden="true" />
-          <span>.MD</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onNewChat}
-          className="min-h-[42px] border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium transition-colors"
-        >
-          New
-        </button>
-      </div>
-    </div>
   );
 };

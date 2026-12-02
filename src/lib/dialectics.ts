@@ -659,9 +659,11 @@ async function callOpenAICompatibleEndpoint(params: {
   messages: { role: 'user' | 'assistant'; content: string }[];
   extraHeaders?: Record<string, string>;
   providerLabel: string;
+  signal?: AbortSignal;
 }): Promise<{ content: string; status: number }> {
   const res = await fetch(params.url, {
     method: 'POST',
+    signal: params.signal,
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${params.apiKey}`,
@@ -707,6 +709,7 @@ export async function requestLiveCritique(params: {
   customCharacters?: PhilosopherProfile[];
   projectDocs?: ProjectDocument[];
   settings?: WorkspaceSettings;
+  signal?: AbortSignal;
 }): Promise<{
   reply: string;
   replies: { agent: PhilosopherId; text: string }[];
@@ -724,6 +727,7 @@ export async function requestLiveCritique(params: {
     customCharacters = [],
     projectDocs = [],
     settings = DEFAULT_WORKSPACE_SETTINGS,
+    signal,
   } = params;
 
   const activeKey = apiKey.trim();
@@ -761,6 +765,7 @@ export async function requestLiveCritique(params: {
     if (detectedProvider === 'anthropic') {
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
+        signal,
         headers: {
           'Content-Type': 'application/json',
           'x-api-key': activeKey,
@@ -806,6 +811,7 @@ export async function requestLiveCritique(params: {
           messages: fullMessages,
           extraHeaders: orHeaders,
           providerLabel: 'OpenRouter',
+          signal,
         });
         rawContent = resp.content;
       } catch (err) {
@@ -821,6 +827,7 @@ export async function requestLiveCritique(params: {
             messages: fullMessages,
             extraHeaders: orHeaders,
             providerLabel: 'OpenRouter Free Auto',
+            signal,
           });
           rawContent = fallbackResp.content;
         } else {
@@ -837,6 +844,7 @@ export async function requestLiveCritique(params: {
         systemMsg,
         messages: fullMessages,
         providerLabel: 'Groq',
+        signal,
       });
       rawContent = resp.content;
     } else if (detectedProvider === 'gemini') {
@@ -849,6 +857,7 @@ export async function requestLiveCritique(params: {
         systemMsg,
         messages: fullMessages,
         providerLabel: 'Google Gemini',
+        signal,
       });
       rawContent = resp.content;
     } else {
@@ -861,12 +870,14 @@ export async function requestLiveCritique(params: {
         systemMsg,
         messages: fullMessages,
         providerLabel: 'OpenAI',
+        signal,
       });
       rawContent = resp.content;
     }
   } else if (CHAT_PROXY_URL.trim()) {
     const res = await fetch(CHAT_PROXY_URL.trim(), {
       method: 'POST',
+      signal,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         lens,

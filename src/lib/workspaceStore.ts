@@ -41,6 +41,7 @@ export interface ConversationThread {
   id: string;
   title: string;
   pinned: boolean;
+  archived?: boolean;
   updatedAt: number;
   mode: 'single' | 'council';
   agent: PhilosopherId;
@@ -48,6 +49,7 @@ export interface ConversationThread {
   lens: LensId;
   turns: ChatTurn[];
   snapshot: CritiqueSnapshot;
+  verifiedAssumptions?: Record<string, boolean>;
 }
 
 const THREADS_KEY = 'mocta_threads_v1';
@@ -71,6 +73,7 @@ export function createThread(opts?: {
     id: `thread-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     title: opts?.title || 'New Dialectic',
     pinned: false,
+    archived: false,
     updatedAt: Date.now(),
     mode,
     agent,
@@ -80,6 +83,7 @@ export function createThread(opts?: {
     lens: opts?.lens || 'first-principles',
     turns: opts?.useSampleSeed ? seed.turns : [],
     snapshot: seed.snapshot,
+    verifiedAssumptions: {},
   };
 }
 
@@ -87,6 +91,25 @@ export function deriveThreadTitle(text: string): string {
   const cleaned = text.replace(/\s+/g, ' ').trim();
   if (!cleaned) return 'New Dialectic';
   return cleaned.length > 42 ? `${cleaned.slice(0, 42).trim()}…` : cleaned;
+}
+
+export type TimeBucketLabel =
+  | 'Today'
+  | 'Yesterday'
+  | 'Previous 7 Days'
+  | 'Older';
+
+export function getTimeBucket(ts: number, now = Date.now()): TimeBucketLabel {
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
+  const todayMs = startOfToday.getTime();
+  const yesterdayMs = todayMs - 86_400_000;
+  const weekMs = todayMs - 7 * 86_400_000;
+
+  if (ts >= todayMs) return 'Today';
+  if (ts >= yesterdayMs) return 'Yesterday';
+  if (ts >= weekMs) return 'Previous 7 Days';
+  return 'Older';
 }
 
 export function loadThreads(): ConversationThread[] {
@@ -97,6 +120,8 @@ export function loadThreads(): ConversationThread[] {
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed.map((t) => ({
           ...t,
+          archived: Boolean(t.archived),
+          verifiedAssumptions: t.verifiedAssumptions || {},
           councilAgents:
             Array.isArray(t.councilAgents) && t.councilAgents.length > 0
               ? t.councilAgents
