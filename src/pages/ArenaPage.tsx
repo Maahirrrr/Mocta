@@ -7,7 +7,7 @@ export const ArenaPage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] lg:h-[100dvh] flex flex-col bg-[#0c0c0b] text-[#f7f6f2] lg:overflow-hidden">
       {/* Slim Architectural Header matching Mocta Landing aesthetic */}
-      <header className="h-[52px] shrink-0 border-b border-[#2d2d2a] bg-[#171716] px-4 sm:px-5 flex items-center justify-between gap-4">
+      <header className="h-[52px] shrink-0 border-b border-[#2d2d2a] bg-[#141413] px-4 sm:px-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             to="/"
@@ -43,7 +43,7 @@ export const ArenaPage: React.FC = () => {
           </Link>
           <Link
             to="/"
-            className="h-[34px] px-3 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
+            className="h-[34px] px-3 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Home</span>
