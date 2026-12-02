@@ -218,17 +218,17 @@ export const FeaturesSection: React.FC = () => {
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               data-lenis-prevent
-              className="rounded-xl relative w-full max-w-[640px] sm:h-[52px] bg-[#2b8bf2] p-[6px] flex sm:grid sm:grid-cols-5 gap-1.5 sm:gap-0 overflow-x-auto snap-x snap-mandatory mb-[clamp(28px,3.6vw,48px)]"
+              className="rounded-xl relative w-full max-w-[640px] sm:h-[48px] bg-[#141413] border border-[#2d2d2a] p-1 flex sm:grid sm:grid-cols-5 gap-1 sm:gap-0 overflow-x-auto snap-x snap-mandatory mb-[clamp(28px,3.6vw,48px)]"
               role="tablist"
               aria-label="MOCTA reasoning frameworks"
             >
               <div
                 aria-hidden="true"
-                className="hidden sm:block absolute top-[6px] bottom-[6px] left-[6px] bg-[#171716] transition-transform duration-[550ms]"
+                className="hidden sm:block absolute top-1 bottom-1 left-1 rounded-lg bg-[#2b8bf2] transition-transform duration-[420ms]"
                 style={{
-                  width: 'calc((100% - 12px) / 5)',
+                  width: 'calc((100% - 8px) / 5)',
                   transform: `translateX(${activeIdx * 100}%)`,
-                  transitionTimingFunction: 'var(--ease-sky)',
+                  transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
               />
 

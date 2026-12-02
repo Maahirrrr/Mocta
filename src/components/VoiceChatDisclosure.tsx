@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { PhilosopherProfile } from '../lib/philosophers';
 import { PhilosopherAvatar } from './PhilosopherAvatar';
 
@@ -125,62 +126,72 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
         />
       </button>
 
-      {expanded && (
-        <div className="rounded-xl mt-2.5 pt-2.5 border-t border-[#2d2d2a] grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#2d2d2a]">
-          {participants.map((item, idx) => {
-            const hint =
-              item.statusLine ||
-              DEFAULT_STATUS_HINTS[item.profile.id] ||
-              item.profile.methodTag;
-            return (
-              <div
-                key={item.profile.id}
-                className={`rounded-lg flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] ${
-                  item.active
-                    ? 'bg-[#1a1a18] text-[#f7f6f2]'
-                    : 'bg-[#171716] text-[#a3a29a] opacity-75'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <PhilosopherAvatar
-                    id={item.profile.id}
-                    name={item.profile.name}
-                    size={24}
-                  />
-                  <div className="min-w-0">
-                    <p className="font-medium leading-tight truncate">{item.profile.name}</p>
-                    <p className="text-[11.5px] text-[#a3a29a] truncate">
-                      {item.active ? hint : 'Standby'}
-                    </p>
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="mt-2.5 pt-2.5 border-t border-[#2d2d2a] grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {participants.map((item, idx) => {
+                const hint =
+                  item.statusLine ||
+                  DEFAULT_STATUS_HINTS[item.profile.id] ||
+                  item.profile.methodTag;
+                return (
+                  <div
+                    key={item.profile.id}
+                    className={`rounded-lg flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] transition-colors ${
+                      item.active
+                        ? 'bg-[#222220] text-[#f7f6f2]'
+                        : 'bg-transparent text-[#a3a29a] opacity-65'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <PhilosopherAvatar
+                        id={item.profile.id}
+                        name={item.profile.name}
+                        size={24}
+                      />
+                      <div className="min-w-0">
+                        <p className="font-medium leading-tight truncate">{item.profile.name}</p>
+                        <p className="text-[11.5px] text-[#a3a29a] truncate">
+                          {item.active ? hint : 'Standby'}
+                        </p>
+                      </div>
+                    </div>
+                    {item.active && (
+                      <span className="inline-flex items-end gap-[2px] h-3 shrink-0" aria-hidden="true">
+                        <span
+                          style={{ animationDelay: `${idx * 0.12}s` }}
+                          className={`w-[2px] rounded-full ${
+                            isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[6px]'
+                          }`}
+                        />
+                        <span
+                          style={{ animationDelay: `${idx * 0.12 + 0.18}s` }}
+                          className={`w-[2px] rounded-full ${
+                            isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[10px]'
+                          }`}
+                        />
+                        <span
+                          style={{ animationDelay: `${idx * 0.12 + 0.36}s` }}
+                          className={`w-[2px] rounded-full ${
+                            isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[5px]'
+                          }`}
+                        />
+                      </span>
+                    )}
                   </div>
-                </div>
-                {item.active && (
-                  <span className="inline-flex items-end gap-[2px] h-3 shrink-0" aria-hidden="true">
-                    <span
-                      style={{ animationDelay: `${idx * 0.12}s` }}
-                      className={`w-[2px] ${
-                        isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[6px]'
-                      }`}
-                    />
-                    <span
-                      style={{ animationDelay: `${idx * 0.12 + 0.18}s` }}
-                      className={`w-[2px] ${
-                        isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[10px]'
-                      }`}
-                    />
-                    <span
-                      style={{ animationDelay: `${idx * 0.12 + 0.36}s` }}
-                      className={`w-[2px] ${
-                        isThinking ? 'h-full mocta-eq-bar bg-[#2b8bf2]' : 'bg-[#2b8bf2]/75 h-[5px]'
-                      }`}
-                    />
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
