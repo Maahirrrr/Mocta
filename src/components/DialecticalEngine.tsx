@@ -1176,7 +1176,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             {/* Anchored Composer — Taller 3-line surface, 1px border turning blue on focus, sharp corners */}
-            <div className="relative shrink-0 bg-[var(--bg)] px-4 sm:px-8 pb-4 pt-1 [scrollbar-gutter:stable]">
+            <div className="relative shrink-0 bg-[var(--bg)] px-4 sm:px-8 pb-4 pt-0 [scrollbar-gutter:stable]">
               <div className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-[var(--bg)] to-transparent" />
               <form
                 onSubmit={(e) => {
