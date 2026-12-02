@@ -877,12 +877,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           <div
             className={`${
               mobileInspectorOpen ? 'hidden xl:flex' : 'flex'
-            } relative flex-col flex-1 min-h-0`}
+            } flex-col flex-1 min-h-0`}
           >
             <div
               ref={chatScrollRef}
               data-lenis-prevent
-              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 pb-36 flex flex-col"
+              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 pb-6 flex flex-col [scrollbar-gutter:stable]"
             >
               <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
@@ -1176,7 +1176,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             {/* Anchored Composer — Taller 3-line surface, 1px border turning blue on focus, sharp corners */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 px-4 sm:px-8 pb-4 pt-8 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/90 to-transparent z-10">
+            <div className="relative shrink-0 bg-[var(--bg)] px-4 sm:px-8 pb-4 pt-1 [scrollbar-gutter:stable]">
+              <div className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-[var(--bg)] to-transparent" />
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1193,7 +1194,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   const file = e.dataTransfer?.files?.[0];
                   if (file) handleUploadFile(file);
                 }}
-                className={`pointer-events-auto max-w-[740px] mx-auto rounded-2xl border px-4 py-3 shadow-lg transition-colors duration-150 ${
+                className={`max-w-[740px] w-full mx-auto rounded-2xl border px-4 py-3 shadow-lg transition-colors duration-150 ${
                   isDraggingDoc
                     ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
                     : 'border-[var(--border)] focus-within:border-[#454541] bg-[var(--surface)]'
