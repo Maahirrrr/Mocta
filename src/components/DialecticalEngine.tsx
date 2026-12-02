@@ -12,6 +12,7 @@ import {
   List,
   PanelLeft,
   Paperclip,
+  Plus,
   RefreshCw,
   RotateCcw,
   SlidersHorizontal,
@@ -1249,7 +1250,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               >
                 <textarea
                   ref={composerRef}
-                  rows={3}
+                  rows={2}
                   value={input}
                   disabled={loading}
                   onChange={(e) => {
@@ -1263,26 +1264,42 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       submitThesisOrReply();
                     }
                   }}
-                  placeholder="State a thesis, decision, or assumption…"
+                  placeholder="State a thesis or assumption…"
                   aria-label="Enter thesis or response"
-                  className="arena-scroll w-full min-h-[72px] max-h-[160px] resize-none bg-transparent px-1 py-0.5 text-[16px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/75 disabled:opacity-50 focus:outline-none"
+                  className="arena-scroll w-full min-h-[52px] max-h-[160px] resize-none bg-transparent px-0.5 py-0.5 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-2 pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
                     <button
                       type="button"
                       onClick={() => setAddDocOpen(true)}
-                      title="Attach or drop file"
+                      title="Attach document"
                       aria-label="Attach document"
-                      className="min-h-[34px] px-2.5 border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] text-[var(--text)] inline-flex items-center gap-1.5 transition-colors"
+                      className="w-8 h-8 rounded-lg hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors"
                     >
-                      <Paperclip className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                      <span>
-                        {projectDocs.length > 0 ? `${projectDocs.length} Docs` : 'Attach'}
-                      </span>
+                      <Plus className="w-4 h-4" />
                     </button>
 
+                    <div className="inline-flex items-center rounded-lg bg-[#1c1c1a] p-0.5 border border-[var(--border)]">
+                      {(['single', 'council'] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => updateActiveThread((t) => ({ ...t, mode: m }))}
+                          className={`px-2.5 py-1 rounded-md text-[12px] transition-colors ${
+                            mode === m
+                              ? 'bg-[#343431] text-[var(--text)] font-medium'
+                              : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                          }`}
+                        >
+                          {m === 'single' ? '1-on-1' : 'Council'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
                     <ModelDropdown
                       value={settings.modelId}
                       onChange={(id) =>
@@ -1294,63 +1311,38 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       type="button"
                       onClick={() => setLensPopoverOpen(true)}
                       title={activeLensMeta.desc}
-                      className="min-h-[34px] px-2.5 border border-[var(--border)] bg-[var(--accent)] text-[#ffffff] text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors"
+                      className="h-8 px-2.5 rounded-lg text-[12.5px] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] inline-flex items-center gap-1 transition-colors"
                     >
                       <span>{activeLensMeta.label}</span>
                       <ChevronDown className="w-3 h-3" />
                     </button>
 
-                    {turns.length === 0 && (
+                    {loading ? (
                       <button
                         type="button"
-                        onClick={loadSamplePreview}
-                        className="min-h-[34px] px-2 text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center gap-1"
+                        onClick={stopGeneration}
+                        aria-label="Stop"
+                        className="w-8 h-8 rounded-lg border border-[#d9603a] bg-[#231915] text-[#f2b39c] inline-flex items-center justify-center transition-colors shrink-0"
                       >
-                        <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                        <span>Sample</span>
+                        <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={!input.trim()}
+                        aria-label="Send"
+                        className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors disabled:opacity-35 shrink-0 ${
+                          input.trim()
+                            ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff]'
+                            : 'bg-[var(--surface-2)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                       </button>
                     )}
                   </div>
-
-                  {loading ? (
-                    <button
-                      type="button"
-                      onClick={stopGeneration}
-                      className="min-h-[38px] px-4 border border-[#d9603a] bg-[#231915] text-[#f2b39c] text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors shrink-0"
-                    >
-                      <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                      <span>Stop</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      disabled={!input.trim()}
-                      className={`min-h-[38px] px-4 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 shrink-0 ${
-                        input.trim()
-                          ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff]'
-                          : 'bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]'
-                      }`}
-                    >
-                      <span>
-                        {turns.filter((t) => !t.isSample).length === 0
-                          ? 'Examine'
-                          : 'Reply'}
-                      </span>
-                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  )}
                 </div>
               </form>
-
-              <div className="max-w-[820px] mx-auto mt-1.5 flex items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
-                <span>Keys stay in session</span>
-                <Link
-                  to="/compliance"
-                  className="text-[var(--text-muted)] hover:text-[var(--accent)] underline underline-offset-4 transition-colors"
-                >
-                  Compliance
-                </Link>
-              </div>
             </div>
           </div>
         </div>
