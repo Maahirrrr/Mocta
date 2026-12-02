@@ -17,7 +17,6 @@ export const Hero: React.FC = () => {
       mode: 'hero',
       skyUrl: isSmallScreen ? SKY_ASSETS.skyMobile : SKY_ASSETS.skyFull,
       underUrl: isSmallScreen ? SKY_ASSETS.paintingMobile : SKY_ASSETS.painting,
-      handUrl: SKY_ASSETS.hand,
       onFirstMove: () => setHintHidden(true),
       onReady: () => setCanvasReady(true),
     });
