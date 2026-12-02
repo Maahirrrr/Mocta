@@ -1307,15 +1307,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       }
                     />
 
-                    <button
-                      type="button"
-                      onClick={() => setLensPopoverOpen(true)}
-                      title={activeLensMeta.desc}
-                      className="h-8 px-2.5 rounded-lg text-[12.5px] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] inline-flex items-center gap-1 transition-colors"
-                    >
-                      <span>{activeLensMeta.label}</span>
-                      <ChevronDown className="w-3 h-3" />
-                    </button>
+                    
 
                     {loading ? (
                       <button
