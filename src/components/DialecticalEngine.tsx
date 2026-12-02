@@ -914,28 +914,6 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         Your ideas don’t need a supporter. They need an opponent.
                       </h1>
                     </div>
-
-                    <VoiceChatDisclosure
-                      participants={activeParticipants}
-                      isThinking={false}
-                      modelLabel={activeModelOption?.label || settings.modelId}
-                      compact
-                      defaultOpen={false}
-                    />
-
-                    <div className="border border-[var(--border)] divide-y divide-[var(--border)] bg-[var(--surface)]">
-                      {STARTER_PROMPTS.map((item) => (
-                        <button
-                          key={item.label}
-                          type="button"
-                          onClick={() => submitThesisOrReply(item.text)}
-                          className="w-full px-4 py-2.5 hover:bg-[var(--surface-2)] text-left flex items-center justify-between gap-3 transition-colors"
-                        >
-                          <span className="text-[14px] text-[var(--text)]">{item.label}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
-                        </button>
-                      ))}
-                    </div>
                   </div>
                 ) : (
                   <div className="py-6 space-y-7">

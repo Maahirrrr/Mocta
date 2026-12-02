@@ -1,4 +1,5 @@
 import {
+  buildEmptySnapshot,
   buildSampleSeed,
   ChatTurn,
   CritiqueSnapshot,
@@ -82,7 +83,7 @@ export function createThread(opts?: {
       : [...DEFAULT_COUNCIL_AGENTS],
     lens: opts?.lens || 'first-principles',
     turns: opts?.useSampleSeed ? seed.turns : [],
-    snapshot: seed.snapshot,
+    snapshot: opts?.useSampleSeed ? seed.snapshot : buildEmptySnapshot(),
     verifiedAssumptions: {},
   };
 }
