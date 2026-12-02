@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Link } from '../lib/router';
 import {
   ArrowUpRight,
@@ -1251,13 +1252,23 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           key={m}
                           type="button"
                           onClick={() => updateActiveThread((t) => ({ ...t, mode: m }))}
-                          className={`px-2.5 py-1 rounded-md text-[12px] transition-colors ${
+                          className={`relative px-2.5 py-1 rounded-md text-[12px] transition-colors duration-200 ${
                             mode === m
-                              ? 'bg-[#2b8bf2] text-[#ffffff] font-medium'
+                              ? 'text-[#ffffff] font-medium'
                               : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                           }`}
                         >
-                          {m === 'single' ? '1-on-1' : 'Council'}
+                          {mode === m && (
+                            <motion.span
+                              layoutId="composer-mode-pill"
+                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                              className="absolute inset-0 rounded-md bg-[#2b8bf2]"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="relative z-10">
+                            {m === 'single' ? '1-on-1' : 'Council'}
+                          </span>
                         </button>
                       ))}
                     </div>
