@@ -1,4 +1,19 @@
-import { PHILOSOPHER_LIST, PHILOSOPHERS, PhilosopherId } from './philosophers';
+import {
+  AVAILABLE_MODELS,
+  DEFAULT_WORKSPACE_SETTINGS,
+  defaultModelForProvider,
+  detectKeyProvider,
+  ProjectDocument,
+  WorkspaceSettings,
+} from './models';
+import {
+  DEFAULT_COUNCIL_AGENTS,
+  getAllPhilosophers,
+  getPhilosopherProfile,
+  PHILOSOPHERS,
+  PhilosopherId,
+  PhilosopherProfile,
+} from './philosophers';
 
 export const CHAT_PROXY_URL = (import.meta.env.VITE_CHAT_PROXY_URL || '').trim();
 
@@ -211,17 +226,7 @@ export function buildSampleSeed(
           agent: 'socrates',
           lens: 'first-principles',
           classification: 'evidence-gap',
-          text: `You assume clean design creates discovery, yet design only works after arrival. How can strangers find what they have not yet seen?\n\nQuestion: Which exact mechanism brings buyer #1 to your page tomorrow without spending a rupee?`,
-          timestamp: time,
-        },
-        {
-          id: 'sample-council-plato',
-          role: 'mocta',
-          isSample: true,
-          agent: 'plato',
-          lens: 'first-principles',
-          classification: 'evidence-gap',
-          text: `You may be admiring aesthetic polish—a shadow inside the Cave—rather than the timeless Form of an urgent problem buyers seek out by necessity.`,
+          text: `You assume clean design creates discovery, yet design only acts after arrival. How can strangers notice beauty they have never been shown?`,
           timestamp: time,
         },
         {
@@ -231,17 +236,7 @@ export function buildSampleSeed(
           agent: 'aristotle',
           lens: 'first-principles',
           classification: 'evidence-gap',
-          text: `Empirically, unprompted organic spread requires either built-in multi-player invite loops or high word-of-mouth frequency. Show three observed referrals from unprompted users.`,
-          timestamp: time,
-        },
-        {
-          id: 'sample-council-descartes',
-          role: 'mocta',
-          isSample: true,
-          agent: 'descartes',
-          lens: 'first-principles',
-          classification: 'evidence-gap',
-          text: `Doubt everything else first: strip away optimism about taste until only measurable conversion from cold outreach or search volume remains solid.`,
+          text: `Unprompted organic spread requires either built-in invite loops or urgent word-of-mouth frequency. Show three observed referrals from unprompted customers.`,
           timestamp: time,
         },
         {
@@ -251,7 +246,27 @@ export function buildSampleSeed(
           agent: 'nietzsche',
           lens: 'first-principles',
           classification: 'evidence-gap',
-          text: `"Organic through design" is comforting herd gospel for founders afraid of direct rejection in sales calls. Confront buyers face-to-face instead.`,
+          text: `"Organic through design" is often polite armor worn by founders afraid of cold sales rejection. Test your stomach against strangers who owe you zero kindness.`,
+          timestamp: time,
+        },
+        {
+          id: 'sample-council-vedanta',
+          role: 'mocta',
+          isSample: true,
+          agent: 'vedanta',
+          lens: 'vedanta',
+          classification: 'evidence-gap',
+          text: `Separate the ego's delight in aesthetic polish (Maya) from whether buyers truly need this work done. Would you pursue this channel if design applause vanished?`,
+          timestamp: time,
+        },
+        {
+          id: 'sample-council-charvaka',
+          role: 'mocta',
+          isSample: true,
+          agent: 'charvaka',
+          lens: 'charvaka',
+          classification: 'evidence-gap',
+          text: `By Pratyaksha (direct proof), show paid invoices today — not future organic virality folklore. Without cash conversion logs, your thesis is pitch-deck fiction.`,
           timestamp: time,
         },
       ],
@@ -292,7 +307,7 @@ export function buildSampleSeed(
         agent,
         lens: 'first-principles',
         classification: 'evidence-gap',
-        text: `Design reduces friction after arrival; it rarely manufactures discovery by itself.\n\nLoad-bearing premise: "Prospects already search actively for this solution and share it spontaneously."\n\nCounter-case: Stronger UX competitors still stall when buyer switching urgency stays low.\n\nQuestion: Which 5 real buyers told you they are switching from their current spreadsheet this week?`,
+        text: `Design reduces friction after arrival; it rarely manufactures discovery by itself.\n\nLoad-bearing premise: "Prospects already search actively for this solution and share it spontaneously."\n\nCounter-case: Stronger UX competitors still stall when buyer switching urgency stays low.\n\nQuestion: Which 5 real buyers told you they are switching from their current workflow this week?`,
         timestamp: time,
       },
     ],
@@ -332,8 +347,48 @@ const LENS_INSTRUCTIONS: Record<LensId, string> = {
     'LENS — CHARVAKA EMPIRICAL SKEPTIC: Demand direct sensory/empirical proof (pratyaksha). Reject unproven stories, abstract promises, or consensus dogma.',
 };
 
-function buildSystemPrompt(lens: LensId, turnCount: number, agent: PhilosopherId): string {
-  const profile = PHILOSOPHERS[agent];
+function buildTuningAndDocsBlock(
+  settings: WorkspaceSettings,
+  projectDocs: ProjectDocument[]
+): string {
+  const candorRule =
+    settings.unfilteredLevel === 'raw'
+      ? `CANDOR MODE — RAW UNFILTERED TRUTH (ZERO SYCOPHANCY):
+- Zero cheerleading, zero fake encouragement, zero polite cushioning.
+- If the user's premise is factually wrong, strategically naive, financially broken, or contradictory, state directly that it is WRONG and explain why without softening.
+- Do NOT try to validate feelings or sandwich criticism inside praise. Each agent must assert an independent, opinionated verdict.`
+      : `CANDOR MODE — DIRECT DIALECTIC:
+- Never flatter or agree passively. State disagreements and logical flaws directly and precisely.`;
+
+  const customRule = settings.customDirective.trim()
+    ? `\n[USER BEHAVIORAL DIRECTIVES]\n${settings.customDirective.trim().slice(0, 1200)}`
+    : '';
+
+  let docsBlock = '';
+  if (projectDocs.length > 0) {
+    let used = 0;
+    const parts: string[] = [];
+    for (const d of projectDocs) {
+      if (used >= 5500) break;
+      const slice = d.content.slice(0, Math.max(400, 5500 - used));
+      parts.push(`--- DOC: ${d.name} ---\n${slice}`);
+      used += slice.length;
+    }
+    docsBlock = `\n\n[ATTACHED PROJECT DOCUMENTS — AUDIT CLAIMS DIRECTLY AGAINST THESE]\n${parts.join('\n\n')}`;
+  }
+
+  return `${candorRule}${customRule}${docsBlock}`;
+}
+
+function buildSystemPrompt(
+  lens: LensId,
+  turnCount: number,
+  agent: PhilosopherId,
+  customCharacters: PhilosopherProfile[],
+  settings: WorkspaceSettings,
+  projectDocs: ProjectDocument[]
+): string {
+  const profile = getPhilosopherProfile(agent, customCharacters);
   const varietyHint =
     turnCount % 3 === 0
       ? 'Start cleanly with the sharpest hidden assumption before giving the counter-case.'
@@ -341,23 +396,29 @@ function buildSystemPrompt(lens: LensId, turnCount: number, agent: PhilosopherId
       ? 'Lead with the counter-case directly, then contrast what the user missed.'
       : 'Open with a brief reality check on evidence quality, then isolate the single fragile premise.';
 
+  const lengthRule =
+    settings.responseDepth === 'deep'
+      ? 'Provide thorough forensic scrutiny — around 150–250 words — naming mechanisms, second-order consequences, and direct objections.'
+      : 'Keep "reply" concise and surgical — under 150 words.';
+
   return `You are MOCTA channeling ${profile.name} (${profile.era} — ${profile.methodTag}).
 ${profile.systemPersona}
 
 Analytical Focus — ${LENS_INSTRUCTIONS[lens]}
 
+${buildTuningAndDocsBlock(settings, projectDocs)}
+
 Strict Rules:
-1. NEVER flatter, validate, or agree casually.
-2. Stay 100% in character as ${profile.name} while interrogating practical reality (business, strategy, life, or beliefs).
-3. Extract load-bearing assumptions inside the user's claim and end with ONE concrete, answerable question.
-4. Structure variety instruction for this turn: ${varietyHint}
-5. Keep "reply" concise — under 150 words. Match the user's language (English, Hindi, or Hinglish) naturally if they address you in it.
-6. Classify rigorously: "logical-flaw", "evidence-gap", "cognitive-bias" (observed reasoning distortion — NEVER a clinical diagnosis), or "survived".
-7. If the user defends their thesis with concrete empirical proof and an explicit downside/falsification stop rule, set classification to "survived" and begin "reply" with: "Your thesis survived this examination."
+1. Stay 100% in character as ${profile.name} while interrogating practical reality (business, strategy, life, or beliefs).
+2. Extract load-bearing assumptions inside the user's claim and end with ONE concrete, answerable question.
+3. Structure variety instruction for this turn: ${varietyHint}
+4. ${lengthRule} Match the user's language naturally (English, Hindi, or Hinglish) if they address you in it.
+5. Classify rigorously: "logical-flaw", "evidence-gap", "cognitive-bias" (observed reasoning distortion — NEVER a clinical diagnosis), or "survived".
+6. ONLY if the user defends their thesis with concrete empirical proof and an explicit downside/falsification stop rule, set classification to "survived" and begin "reply" with: "Your thesis survived this examination."
 
 Return ONLY valid JSON with these exact keys (no markdown fences):
 {
-  "reply": "string (<150 words)",
+  "reply": "string",
   "classification": "logical-flaw" | "evidence-gap" | "cognitive-bias" | "survived",
   "cognitive_trap": "string (concise trap or observed pattern name)",
   "load_bearing_assumptions": ["string", "..."],
@@ -367,31 +428,43 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
 }`;
 }
 
-function buildCouncilSystemPrompt(lens: LensId): string {
-  const roster = PHILOSOPHER_LIST.map(
-    (p) => `- ${p.id.toUpperCase()} (${p.methodTag}): ${p.behaviors}`
-  ).join('\n');
+function buildCouncilSystemPrompt(
+  lens: LensId,
+  councilAgents: PhilosopherId[],
+  customCharacters: PhilosopherProfile[],
+  settings: WorkspaceSettings,
+  projectDocs: ProjectDocument[]
+): string {
+  const ids = councilAgents.length > 0 ? councilAgents : [...DEFAULT_COUNCIL_AGENTS];
+  const selectedProfiles = ids.map((id) => getPhilosopherProfile(id, customCharacters));
 
-  return `You are MOCTA convening a 5-Philosopher Dialectical Council around a business idea, strategy, or belief.
+  const roster = selectedProfiles
+    .map((p) => `- "${p.id}" (${p.name} · ${p.methodTag}): ${p.behaviors}\n  Persona rules: ${p.systemPersona}`)
+    .join('\n\n');
+
+  const wordRange = settings.responseDepth === 'deep' ? '65-110 words' : '40-65 words';
+  const expectedJsonEntries = selectedProfiles
+    .map((p) => `    { "agent": "${p.id}", "reply": "string (${wordRange})" }`)
+    .join(',\n');
+
+  return `You are MOCTA convening a ${selectedProfiles.length}-Philosopher Dialectical Council around a business idea, strategy, or belief.
 Active analytical overlay: ${LENS_INSTRUCTIONS[lens]}
 
-Each philosopher MUST critique from their authentic historical method and personality (NO flattery, NO agreeing just to be polite):
+${buildTuningAndDocsBlock(settings, projectDocs)}
+
+Each selected philosopher MUST maintain their own distinct worldview, disagree openly with each other where their traditions conflict, and never agree out of politeness:
 ${roster}
 
 Strict Rules:
-1. Give EVERY philosopher in the council ("socrates", "plato", "aristotle", "descartes", "nietzsche") one distinct, sharp voice (40–65 words each + one focused question or challenge).
-2. Avoid repetitive boilerplate — Socrates uses Elenchus/irony, Plato separates enduring Form vs Cave hype, Aristotle checks Non-Contradiction/Telos/unit economics, Descartes strips away unproven hype via Methodical Doubt, Nietzsche attacks herd mentality & copycat conformity.
+1. Give EVERY selected philosopher in this council (${selectedProfiles.map((p) => `"${p.id}"`).join(', ')}) one distinct, unapologetic voice (${wordRange} + a sharp question or concrete challenge).
+2. Avoid homogenized corporate tone — every persona MUST sound authentically distinct from the others.
 3. Match the user's language naturally (English, Hindi, or Hinglish) if they write in it.
-4. Synthesize the shared Blindspot Sheet cleanly across all 5 critiques.
+4. Synthesize the shared Blindspot Sheet cleanly across all council critiques.
 
 Return ONLY valid JSON (no markdown fences):
 {
   "council": [
-    { "agent": "socrates", "reply": "string (40-65 words)" },
-    { "agent": "plato", "reply": "string (40-65 words)" },
-    { "agent": "aristotle", "reply": "string (40-65 words)" },
-    { "agent": "descartes", "reply": "string (40-65 words)" },
-    { "agent": "nietzsche", "reply": "string (40-65 words)" }
+${expectedJsonEntries}
   ],
   "classification": "logical-flaw" | "evidence-gap" | "cognitive-bias" | "survived",
   "cognitive_trap": "string",
@@ -455,14 +528,13 @@ function safeParseModelJson(rawText: string): {
       try {
         return tryParse(match[0]);
       } catch {
-        // fall through to plain text fallback
+        // fallback below
       }
     }
   }
 
-  // Safe text fallback if model responded cleanly without JSON formatting
   return {
-    reply: rawText.trim().slice(0, 900) || 'Re-state your central assumption with observable evidence.',
+    reply: rawText.trim().slice(0, 1400) || 'Re-state your central assumption with observable evidence.',
     classification: 'evidence-gap',
     cognitive_trap: 'Model response parsed from plain text fallback',
     load_bearing_assumptions: ['Inspect the premise highlighted in the latest reply.'],
@@ -472,16 +544,29 @@ function safeParseModelJson(rawText: string): {
   };
 }
 
-function normalizeCouncilEntryAgent(raw: unknown): PhilosopherId {
+function normalizeCouncilEntryAgent(
+  raw: unknown,
+  allProfiles: PhilosopherProfile[]
+): PhilosopherId {
   const s = String(raw || '').toLowerCase().trim();
-  if (s.includes('plato')) return 'plato';
-  if (s.includes('aristotle')) return 'aristotle';
-  if (s.includes('descartes')) return 'descartes';
-  if (s.includes('nietzsche')) return 'nietzsche';
-  return 'socrates';
+  const exactId = allProfiles.find((p) => p.id.toLowerCase() === s);
+  if (exactId) return exactId.id;
+  const fuzzy = allProfiles.find(
+    (p) => s.includes(p.id.toLowerCase()) || s.includes(p.name.toLowerCase())
+  );
+  if (fuzzy) return fuzzy.id;
+  if (s.includes('vedanta') || s.includes('shankara') || s.includes('gita')) return 'vedanta';
+  if (s.includes('buddh') || s.includes('sunyata') || s.includes('anatta')) return 'buddhism';
+  if (s.includes('charvak') || s.includes('lokayata')) return 'charvaka';
+  if (s.includes('stoic') || s.includes('aurelius') || s.includes('epictetus')) return 'stoic';
+  return allProfiles[0]?.id || 'socrates';
 }
 
-function safeParseCouncilJson(rawText: string): {
+function safeParseCouncilJson(
+  rawText: string,
+  allProfiles: PhilosopherProfile[],
+  fallbackAgent: PhilosopherId
+): {
   replies: { agent: PhilosopherId; text: string }[];
   classification: FindingClassification;
   cognitive_trap: string;
@@ -508,14 +593,14 @@ function safeParseCouncilJson(rawText: string): {
     const replies: { agent: PhilosopherId; text: string }[] = Array.isArray(obj.council)
       ? obj.council
           .map((item: { agent?: unknown; reply?: unknown }) => ({
-            agent: normalizeCouncilEntryAgent(item?.agent),
+            agent: normalizeCouncilEntryAgent(item?.agent, allProfiles),
             text: String(item?.reply || '').trim(),
           }))
           .filter((r: { text: string }) => Boolean(r.text))
       : [];
 
     if (replies.length === 0 && obj.reply) {
-      replies.push({ agent: 'socrates', text: String(obj.reply).trim() });
+      replies.push({ agent: fallbackAgent, text: String(obj.reply).trim() });
     }
 
     return {
@@ -551,8 +636,8 @@ function safeParseCouncilJson(rawText: string): {
   return {
     replies: [
       {
-        agent: 'socrates',
-        text: rawText.trim().slice(0, 900) || 'State your core premise with observable proof.',
+        agent: fallbackAgent,
+        text: rawText.trim().slice(0, 1400) || 'State your core premise with observable proof.',
       },
     ],
     classification: 'evidence-gap',
@@ -564,40 +649,116 @@ function safeParseCouncilJson(rawText: string): {
   };
 }
 
+async function callOpenAICompatibleEndpoint(params: {
+  url: string;
+  apiKey: string;
+  model: string;
+  temperature: number;
+  maxTokens: number;
+  systemMsg: string;
+  messages: { role: 'user' | 'assistant'; content: string }[];
+  extraHeaders?: Record<string, string>;
+  providerLabel: string;
+}): Promise<{ content: string; status: number }> {
+  const res = await fetch(params.url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${params.apiKey}`,
+      ...(params.extraHeaders || {}),
+    },
+    body: JSON.stringify({
+      model: params.model,
+      max_tokens: params.maxTokens,
+      temperature: params.temperature,
+      messages: [
+        { role: 'system', content: params.systemMsg },
+        ...params.messages,
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => '');
+    const err = new Error(
+      res.status === 401
+        ? `Invalid ${params.providerLabel} API key rejected (HTTP 401).`
+        : `${params.providerLabel} returned HTTP ${res.status}${errBody ? `: ${errBody.slice(0, 140)}` : ''}`
+    ) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+
+  const data = await res.json();
+  return {
+    content: String(data?.choices?.[0]?.message?.content || ''),
+    status: res.status,
+  };
+}
+
 export async function requestLiveCritique(params: {
   apiKey: string;
   turns: ChatTurn[];
   latestInput: string;
   lens: LensId;
   agent?: PhilosopherId;
+  councilAgents?: PhilosopherId[];
   mode?: 'single' | 'council';
+  customCharacters?: PhilosopherProfile[];
+  projectDocs?: ProjectDocument[];
+  settings?: WorkspaceSettings;
 }): Promise<{
   reply: string;
   replies: { agent: PhilosopherId; text: string }[];
   classification: FindingClassification;
   snapshot: CritiqueSnapshot;
 }> {
-  const { apiKey, turns, latestInput, lens, agent = 'socrates', mode = 'single' } = params;
+  const {
+    apiKey,
+    turns,
+    latestInput,
+    lens,
+    agent = 'socrates',
+    councilAgents = [...DEFAULT_COUNCIL_AGENTS],
+    mode = 'single',
+    customCharacters = [],
+    projectDocs = [],
+    settings = DEFAULT_WORKSPACE_SETTINGS,
+  } = params;
+
   const activeKey = apiKey.trim();
+  const allProfiles = getAllPhilosophers(customCharacters);
   const history = turns
     .filter((t) => !t.isSample)
     .map((t) => ({
       role: t.role === 'user' ? ('user' as const) : ('assistant' as const),
       content:
-        t.role === 'mocta' && t.agent ? `[${PHILOSOPHERS[t.agent].name}]: ${t.text}` : t.text,
+        t.role === 'mocta' && t.agent
+          ? `[${getPhilosopherProfile(t.agent, customCharacters).name}]: ${t.text}`
+          : t.text,
     }));
 
   const userTurnsCount = turns.filter((t) => t.role === 'user' && !t.isSample).length;
   const systemMsg =
     mode === 'council'
-      ? buildCouncilSystemPrompt(lens)
-      : buildSystemPrompt(lens, userTurnsCount, agent);
+      ? buildCouncilSystemPrompt(lens, councilAgents, customCharacters, settings, projectDocs)
+      : buildSystemPrompt(lens, userTurnsCount, agent, customCharacters, settings, projectDocs);
+
+  const clampedTemp = Math.min(1.2, Math.max(0, Number(settings.temperature ?? 0.78)));
+  const maxTokens = settings.responseDepth === 'deep' ? 1600 : 1200;
+  const fullMessages = [...history, { role: 'user' as const, content: latestInput }];
 
   let rawContent = '';
 
   if (activeKey) {
-    const isAnthropic = activeKey.startsWith('sk-ant-');
-    if (isAnthropic) {
+    const detectedProvider = detectKeyProvider(activeKey) || 'openai';
+    const selectedOption = AVAILABLE_MODELS.find((m) => m.id === settings.modelId);
+    const chosenModel =
+      selectedOption && selectedOption.provider === detectedProvider
+        ? selectedOption.id
+        : defaultModelForProvider(detectedProvider);
+
+    if (detectedProvider === 'anthropic') {
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
@@ -607,11 +768,11 @@ export async function requestLiveCritique(params: {
           'anthropic-dangerous-direct-browser-access': 'true',
         },
         body: JSON.stringify({
-          model: 'claude-3-5-haiku-latest',
-          max_tokens: 1200,
-          temperature: 0.45,
+          model: chosenModel,
+          max_tokens: maxTokens,
+          temperature: Math.min(1.0, clampedTemp),
           system: systemMsg,
-          messages: [...history, { role: 'user', content: latestInput }],
+          messages: fullMessages,
         }),
       });
 
@@ -629,36 +790,79 @@ export async function requestLiveCritique(params: {
         ? data.content.find((b: { type?: string; text?: string }) => b?.type === 'text')?.text
         : '';
       rawContent = String(textBlock || '');
-    } else {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeKey}`,
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          max_tokens: 1200,
-          temperature: 0.45,
-          messages: [
-            { role: 'system', content: systemMsg },
-            ...history,
-            { role: 'user', content: latestInput },
-          ],
-        }),
-      });
-
-      if (!res.ok) {
-        const errBody = await res.text().catch(() => '');
-        throw new Error(
-          res.status === 401
-            ? 'Invalid API key rejected by provider (HTTP 401).'
-            : `Provider returned HTTP ${res.status}${errBody ? `: ${errBody.slice(0, 120)}` : ''}`
-        );
+    } else if (detectedProvider === 'openrouter') {
+      const orUrl = 'https://openrouter.ai/api/v1/chat/completions';
+      const orHeaders = {
+        'X-Title': 'Mocta Dialectical Engine',
+      };
+      try {
+        const resp = await callOpenAICompatibleEndpoint({
+          url: orUrl,
+          apiKey: activeKey,
+          model: chosenModel,
+          temperature: clampedTemp,
+          maxTokens,
+          systemMsg,
+          messages: fullMessages,
+          extraHeaders: orHeaders,
+          providerLabel: 'OpenRouter',
+        });
+        rawContent = resp.content;
+      } catch (err) {
+        const status = (err as { status?: number })?.status;
+        if (chosenModel !== 'openrouter/free' && (status === 429 || status === 404 || status === 503)) {
+          const fallbackResp = await callOpenAICompatibleEndpoint({
+            url: orUrl,
+            apiKey: activeKey,
+            model: 'openrouter/free',
+            temperature: clampedTemp,
+            maxTokens,
+            systemMsg,
+            messages: fullMessages,
+            extraHeaders: orHeaders,
+            providerLabel: 'OpenRouter Free Auto',
+          });
+          rawContent = fallbackResp.content;
+        } else {
+          throw err;
+        }
       }
-
-      const data = await res.json();
-      rawContent = String(data?.choices?.[0]?.message?.content || '');
+    } else if (detectedProvider === 'groq') {
+      const resp = await callOpenAICompatibleEndpoint({
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKey: activeKey,
+        model: chosenModel,
+        temperature: clampedTemp,
+        maxTokens,
+        systemMsg,
+        messages: fullMessages,
+        providerLabel: 'Groq',
+      });
+      rawContent = resp.content;
+    } else if (detectedProvider === 'gemini') {
+      const resp = await callOpenAICompatibleEndpoint({
+        url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+        apiKey: activeKey,
+        model: chosenModel,
+        temperature: clampedTemp,
+        maxTokens,
+        systemMsg,
+        messages: fullMessages,
+        providerLabel: 'Google Gemini',
+      });
+      rawContent = resp.content;
+    } else {
+      const resp = await callOpenAICompatibleEndpoint({
+        url: 'https://api.openai.com/v1/chat/completions',
+        apiKey: activeKey,
+        model: chosenModel,
+        temperature: clampedTemp,
+        maxTokens,
+        systemMsg,
+        messages: fullMessages,
+        providerLabel: 'OpenAI',
+      });
+      rawContent = resp.content;
     }
   } else if (CHAT_PROXY_URL.trim()) {
     const res = await fetch(CHAT_PROXY_URL.trim(), {
@@ -668,8 +872,10 @@ export async function requestLiveCritique(params: {
         lens,
         mode,
         agent,
+        model: settings.modelId,
+        temperature: clampedTemp,
         system: systemMsg,
-        messages: [...history, { role: 'user', content: latestInput }],
+        messages: fullMessages,
       }),
     });
 
@@ -694,9 +900,13 @@ export async function requestLiveCritique(params: {
   }
 
   if (mode === 'council') {
-    const parsedCouncil = safeParseCouncilJson(rawContent);
+    const parsedCouncil = safeParseCouncilJson(
+      rawContent,
+      allProfiles,
+      councilAgents[0] || agent || 'socrates'
+    );
     const summaryText = parsedCouncil.replies
-      .map((r) => `${PHILOSOPHERS[r.agent].name}: ${r.text}`)
+      .map((r) => `${getPhilosopherProfile(r.agent, customCharacters).name}: ${r.text}`)
       .join('\n\n');
     recordMemoryObservation(parsedCouncil.cognitive_trap, summaryText.slice(0, 140));
     return {
@@ -740,7 +950,8 @@ export function generateHandoffPrompt(
   turns: ChatTurn[],
   snapshot: CritiqueSnapshot,
   style: PromptStyle,
-  modeUsed: 'live-byo-key' | 'live-proxy' | 'sample-preview'
+  modeUsed: 'live-byo-key' | 'live-proxy' | 'sample-preview',
+  customCharacters: PhilosopherProfile[] = []
 ): string {
   const userMessages = turns.filter((t) => t.role === 'user');
   const openingThesis = userMessages[0]?.text || 'No thesis entered.';
@@ -756,7 +967,10 @@ export function generateHandoffPrompt(
     .map((t) => {
       if (t.role === 'user') return `[USER] ${t.text}`;
       const speaker = t.agent
-        ? PHILOSOPHERS[t.agent].name.toUpperCase()
+        ? (t.agent in PHILOSOPHERS
+            ? PHILOSOPHERS[t.agent as keyof typeof PHILOSOPHERS].name
+            : getPhilosopherProfile(t.agent, customCharacters).name
+          ).toUpperCase()
         : `MOCTA (${(t.lens || 'first-principles').toUpperCase()})`;
       return `[${speaker}] ${t.text}`;
     })

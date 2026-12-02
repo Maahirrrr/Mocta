@@ -4,13 +4,32 @@ const ALLOWED_ORIGINS = new Set([
   'https://www.mocta.in',
 ]);
 
-const MAX_MESSAGE_CHARS = 2000;
-const MAX_SYSTEM_CHARS = 8000;
+const MAX_MESSAGE_CHARS = 3500;
+const MAX_SYSTEM_CHARS = 12000;
 const MAX_MESSAGES = 24;
-const MAX_TOKENS = 1200;
+const MAX_TOKENS = 1600;
 
 // Isolate-local fallback rate tracker when RATE_LIMIT_KV is not yet bound.
 const memoryCounts = new Map();
+
+const PROVIDER_CONFIG = {
+  openrouter: {
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    defaultModel: 'nousresearch/hermes-3-llama-3.1-405b:free',
+  },
+  groq: {
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    defaultModel: 'llama-3.3-70b-versatile',
+  },
+  gemini: {
+    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    defaultModel: 'gemini-2.5-flash',
+  },
+  openai: {
+    url: 'https://api.openai.com/v1/chat/completions',
+    defaultModel: 'gpt-4o-mini',
+  },
+};
 
 function corsHeaders(origin) {
   return {
@@ -46,7 +65,7 @@ function getAllowedOrigin(request, env) {
 }
 
 async function checkRateLimit(ip, env) {
-  const dailyLimit = Math.max(1, Number(env.DAILY_LIMIT || 15));
+  const dailyLimit = Math.max(1, Number(env.DAILY_LIMIT || 25));
   const today = new Date().toISOString().slice(0, 10);
   const key = `rl:${today}:${ip}`;
 
@@ -59,7 +78,6 @@ async function checkRateLimit(ip, env) {
     return { allowed: true, remaining: dailyLimit - (current + 1) };
   }
 
-  // Prune stale dates from memory fallback map cleanly
   for (const k of memoryCounts.keys()) {
     if (!k.startsWith(`rl:${today}:`)) memoryCounts.delete(k);
   }
@@ -71,23 +89,48 @@ async function checkRateLimit(ip, env) {
   return { allowed: true, remaining: dailyLimit - (current + 1) };
 }
 
-async function callOpenAI(system, messages, env) {
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${env.LLM_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: env.LLM_MODEL || 'gpt-4o-mini',
-      temperature: 0.45,
-      max_tokens: MAX_TOKENS,
-      messages: [
-        ...(system ? [{ role: 'system', content: system }] : []),
-        ...messages,
-      ],
-    }),
-  });
+function clampTemperature(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return 0.75;
+  return Math.min(1.2, Math.max(0, n));
+}
+
+async function callOpenAICompatible(provider, system, messages, requestedModel, temperature, env) {
+  const cfg = PROVIDER_CONFIG[provider] || PROVIDER_CONFIG.openrouter;
+  const model =
+    typeof requestedModel === 'string' && requestedModel.trim() && provider === 'openrouter'
+      ? requestedModel.trim().slice(0, 80)
+      : env.LLM_MODEL || cfg.defaultModel;
+
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${env.LLM_API_KEY}`,
+  };
+  if (provider === 'openrouter') {
+    headers['X-Title'] = 'Mocta Dialectical Engine';
+  }
+
+  const doCall = async (modelId) => {
+    const res = await fetch(cfg.url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: modelId,
+        temperature,
+        max_tokens: MAX_TOKENS,
+        messages: [
+          ...(system ? [{ role: 'system', content: system }] : []),
+          ...messages,
+        ],
+      }),
+    });
+    return res;
+  };
+
+  let res = await doCall(model);
+  if (provider === 'openrouter' && !res.ok && model !== 'openrouter/free' && (res.status === 429 || res.status === 503)) {
+    res = await doCall('openrouter/free');
+  }
 
   if (!res.ok) {
     throw new Error(`UPSTREAM_${res.status}`);
@@ -96,7 +139,7 @@ async function callOpenAI(system, messages, env) {
   return String(data?.choices?.[0]?.message?.content || '');
 }
 
-async function callAnthropic(system, messages, env) {
+async function callAnthropic(system, messages, temperature, env) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -107,7 +150,7 @@ async function callAnthropic(system, messages, env) {
     body: JSON.stringify({
       model: env.LLM_MODEL || 'claude-3-5-haiku-latest',
       max_tokens: MAX_TOKENS,
-      temperature: 0.45,
+      temperature: Math.min(1.0, temperature),
       system: system || undefined,
       messages,
     }),
@@ -187,12 +230,20 @@ export default {
       );
     }
 
+    const temperature = clampTemperature(payload?.temperature);
     try {
-      const provider = String(env.LLM_PROVIDER || 'openai').toLowerCase();
+      const provider = String(env.LLM_PROVIDER || 'openrouter').toLowerCase();
       const content =
         provider === 'anthropic'
-          ? await callAnthropic(system, cleanMessages, env)
-          : await callOpenAI(system, cleanMessages, env);
+          ? await callAnthropic(system, cleanMessages, temperature, env)
+          : await callOpenAICompatible(
+              provider,
+              system,
+              cleanMessages,
+              payload?.model,
+              temperature,
+              env
+            );
 
       return jsonResponse({ content }, 200, allowedOrigin);
     } catch (err) {
