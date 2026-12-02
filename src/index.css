@@ -5,10 +5,18 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --bg: #171716;
+    --surface: #20201e;
+    --surface-2: #262625;
+    --surface-deep: #111110;
+    --border: #2d2d2a;
+    --text: #f7f6f2;
+    --text-muted: #a3a29a;
+    --accent: #2b8bf2;
+    --accent-hover: #1f78dc;
+    --accent-tint: rgba(43, 139, 242, 0.12);
     --backdrop: #0c0c0b;
     --paper: #171716;
-    --surface: #20201e;
-    --surface-deep: #111110;
     --blue: #2b8bf2;
     --blue-hover: #1f78dc;
     --ink: #f7f6f2;
@@ -267,7 +275,52 @@ html.lenis body {
 
 @media (prefers-reduced-motion: reduce) {
   .mocta-avatar-ring,
-  .mocta-eq-bar {
+  .mocta-eq-bar,
+  .arena-fade-in,
+  .arena-shimmer {
     animation: none !important;
   }
+}
+
+/* Arena thin scrollbars, message fade-in, and deliberating shimmer */
+.arena-scroll {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--border) var(--surface) !important;
+}
+.arena-scroll::-webkit-scrollbar {
+  display: block !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+.arena-scroll::-webkit-scrollbar-track {
+  background: var(--surface) !important;
+}
+.arena-scroll::-webkit-scrollbar-thumb {
+  background: var(--border) !important;
+}
+
+@keyframes arena-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.arena-fade-in {
+  animation: arena-fade-in 200ms var(--ease-sky) both;
+}
+
+@keyframes arena-shimmer {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.arena-shimmer {
+  animation: arena-shimmer 1.6s ease-in-out infinite;
 }

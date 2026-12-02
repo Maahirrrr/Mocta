@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import {
-  AlertTriangle,
-  ArrowRight,
+  ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
   Download,
-  FlaskConical,
-  HelpCircle,
   PanelRightClose,
   ShieldCheck,
 } from 'lucide-react';
@@ -18,7 +15,7 @@ import {
   MemoryPattern,
   PromptStyle,
 } from '../lib/dialectics';
-import { LetterbloomEndConvoButton } from './LetterbloomEndConvoButton';
+import { SKY_ASSETS } from '../lib/assets';
 
 interface BlindspotSheetPanelProps {
   convoEnded: boolean;
@@ -76,29 +73,31 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
   const toggleSec = (key: string) =>
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
 
+  const userTurnCount = turns.filter((t) => t.role === 'user').length;
+
   if (convoEnded) {
     return (
-      <div className="p-4 sm:p-5 flex flex-col justify-between h-full gap-4 bg-[#171716]">
+      <div className="p-4 sm:p-5 flex flex-col justify-between h-full gap-4 bg-[var(--bg)]">
         <div className="flex flex-col gap-3 flex-1 min-h-0">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2d2d2a]">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
             <div>
-              <span className="text-[14.5px] font-semibold text-[#f7f6f2] block">
+              <span className="font-serif-editorial text-[20px] leading-none text-[var(--text)] block">
                 Portable Brief
               </span>
-              <span className="text-[12px] text-[#a3a29a] tabular">
+              <span className="text-[12px] text-[var(--text-muted)] tabular mt-1 block">
                 {promptWordCount} words · Ready for any AI
               </span>
             </div>
             <button
               type="button"
               onClick={() => setConvoEnded(false)}
-              className="text-[13px] text-[#2b8bf2] hover:underline shrink-0 min-h-[34px] px-2"
+              className="text-[13px] text-[var(--accent)] hover:underline shrink-0 min-h-[34px] px-2"
             >
               Back
             </button>
           </div>
 
-          <div className="grid grid-cols-3 border border-[#2d2d2a] bg-[#111110]">
+          <div className="grid grid-cols-3 border border-[var(--border)] bg-[var(--surface-deep)]">
             {(
               [
                 { id: 'execution', label: 'Execution' },
@@ -112,8 +111,8 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                 onClick={() => setPromptStyle(s.id)}
                 className={`min-h-[34px] py-1 px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                   promptStyle === s.id
-                    ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
-                    : 'text-[#a3a29a] hover:text-[#f7f6f2]'
+                    ? 'bg-[var(--accent)] text-[#ffffff]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {s.label}
@@ -127,7 +126,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             data-lenis-prevent
             value={compiledPrompt}
             aria-label="Generated portable intelligence handoff brief"
-            className="w-full flex-1 min-h-[160px] p-3 border border-[#2d2d2a] bg-[#111110] text-[13px] leading-relaxed text-[#f7f6f2] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[#2b8bf2]"
+            className="arena-scroll w-full flex-1 min-h-[160px] p-3 border border-[var(--border)] bg-[var(--surface-deep)] text-[13px] leading-relaxed text-[var(--text)] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[var(--accent)]"
           />
         </div>
 
@@ -135,7 +134,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
           <button
             type="button"
             onClick={onCopyPrompt}
-            className="flex-1 min-h-[40px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="flex-1 min-h-[40px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             {copied ? (
               <>
@@ -153,7 +152,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
           <button
             type="button"
             onClick={onDownloadBrief}
-            className="min-h-[40px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="min-h-[40px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>.MD</span>
@@ -162,7 +161,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
           <button
             type="button"
             onClick={onNewChat}
-            className="min-h-[40px] border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] py-2 px-3 text-[13.5px] font-medium transition-colors"
+            className="min-h-[40px] border border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] py-2 px-3 text-[13.5px] font-medium transition-colors"
           >
             New
           </button>
@@ -172,25 +171,12 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
   }
 
   return (
-    <div className="flex flex-col justify-between h-full bg-[#171716]">
+    <div className="flex flex-col justify-between h-full bg-[var(--bg)]">
       {/* Panel Header */}
-      <div className="px-4 py-3 border-b border-[#2d2d2a] flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[14.5px] font-semibold text-[#f7f6f2] truncate">
-            Blindspot Sheet
-          </span>
-          <span
-            className={`text-[11.5px] font-medium px-2 py-0.5 border whitespace-nowrap ${
-              snapshot.verdictStatus === 'survived'
-                ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                : snapshot.classification === 'logical-flaw'
-                ? 'border-[#d9603a]/50 bg-[#231915] text-[#f2b39c]'
-                : 'border-[#2d2d2a] bg-[#20201e] text-[#2b8bf2]'
-            }`}
-          >
-            {classificationLabel(snapshot.classification)}
-          </span>
-        </div>
+      <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <span className="font-serif-editorial text-[20px] leading-none text-[var(--text)] truncate">
+          Blindspot Sheet
+        </span>
 
         {onCollapse && (
           <button
@@ -198,66 +184,93 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             onClick={onCollapse}
             title="Collapse Blindspot Sheet"
             aria-label="Collapse Blindspot Sheet"
-            className="w-7 h-7 border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center shrink-0"
+            className="w-7 h-7 border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0"
           >
             <PanelRightClose className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
 
-      {/* Expandable Research Sections */}
-      <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[#242422]" data-lenis-prevent>
+      {/* Scrollable Telemetry + Hairline Sections */}
+      <div className="arena-scroll flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--border)]" data-lenis-prevent>
+        {/* 2x2 Active Session Telemetry Grid (matching CapabilitiesSection) */}
+        <div className="px-4 py-3.5 bg-[var(--surface)] grid grid-cols-2 gap-x-4 gap-y-3">
+          <div>
+            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">User Turns</p>
+            <p className="font-serif-editorial text-[24px] leading-none text-[var(--text)] tabular">
+              {userTurnCount}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">Assumptions Flagged</p>
+            <p className="font-serif-editorial text-[24px] leading-none text-[var(--text)] tabular">
+              {snapshot.loadBearingAssumptions.length}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">48h Validation Test</p>
+            <p className="font-serif-editorial text-[19px] leading-none text-[var(--text)]">
+              {snapshot.falsificationTest48h ? 'Generated' : 'Pending'}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11.5px] text-[var(--text-muted)] mb-0.5">Current Verdict</p>
+            <p className="font-serif-editorial text-[19px] leading-none text-[var(--accent)]">
+              {classificationLabel(snapshot.classification)}
+            </p>
+          </div>
+        </div>
+
         {memoryOn && storedPatterns.length > 0 && (
-          <div className="px-4 py-3 bg-[#1b1b19] border-l-2 border-l-[#2b8bf2]">
-            <div className="flex items-center gap-1.5 text-[12px] text-[#2b8bf2] font-medium mb-0.5">
+          <div className="px-4 py-3 bg-[var(--surface)] border-l-2 border-l-[var(--accent)]">
+            <div className="flex items-center gap-1.5 text-[12px] text-[var(--accent)] font-medium mb-0.5">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Recurring Pattern ({storedPatterns[0].occurrences}×)</span>
             </div>
-            <p className="text-[13px] text-[#d5d4cc]">{storedPatterns[0].theme}</p>
+            <p className="text-[13px] text-[var(--text)]">{storedPatterns[0].theme}</p>
           </div>
         )}
 
-        {/* 1. Blindspots */}
+        {/* Blindspot */}
         <div className="px-4 py-3">
           <button
             type="button"
             onClick={() => toggleSec('blindspots')}
             className="w-full flex items-center justify-between text-left py-0.5"
           >
-            <span className="text-[12.5px] font-medium text-[#f7f6f2] inline-flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-[#d9603a]" aria-hidden="true" />
-              <span>Blindspot</span>
+            <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
+              Blindspot
             </span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[#a3a29a] transition-transform ${
+              className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
                 openSections.blindspots ? 'rotate-180' : ''
               }`}
             />
           </button>
           {openSections.blindspots && (
             <div className="mt-2 space-y-1">
-              <p className="text-[13.5px] font-medium text-[#f7f6f2] leading-snug">
+              <p className="text-[14px] font-medium text-[var(--text)] leading-snug">
                 {snapshot.cognitiveTrap}
               </p>
-              <p className="text-[12px] text-[#a3a29a] leading-snug">
+              <p className="text-[12.5px] text-[var(--text-muted)] leading-snug">
                 {snapshot.classificationMeaning}
               </p>
             </div>
           )}
         </div>
 
-        {/* 2. Core Assumptions */}
+        {/* Core Assumptions */}
         <div className="px-4 py-3">
           <button
             type="button"
             onClick={() => toggleSec('assumptions')}
             className="w-full flex items-center justify-between text-left py-0.5"
           >
-            <span className="text-[12.5px] font-medium text-[#f7f6f2]">
+            <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
               Core Assumptions ({snapshot.loadBearingAssumptions.length})
             </span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[#a3a29a] transition-transform ${
+              className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
                 openSections.assumptions ? 'rotate-180' : ''
               }`}
             />
@@ -270,9 +283,9 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                   return (
                     <div
                       key={i}
-                      className="flex items-start justify-between gap-2 pl-2.5 border-l border-[#2d2d2a]"
+                      className="flex items-start justify-between gap-2 pl-2.5 border-l border-[var(--border)]"
                     >
-                      <span className="text-[13px] text-[#d5d4cc] leading-snug">
+                      <span className="text-[13px] text-[var(--text)] leading-snug">
                         {item}
                       </span>
                       <button
@@ -281,8 +294,8 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                         title={supported ? 'Mark unverified' : 'Mark supported'}
                         className={`px-1.5 py-0.5 text-[11px] border shrink-0 transition-colors ${
                           supported
-                            ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                            : 'border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2]'
+                            ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--text)]'
+                            : 'border-[var(--border)] bg-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
                         }`}
                       >
                         {supported ? 'Supported' : 'Unverified'}
@@ -291,7 +304,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                   );
                 })
               ) : (
-                <p className="text-[12.5px] text-[#a3a29a]">
+                <p className="text-[12.5px] text-[var(--text-muted)]">
                   Submit a claim to isolate load-bearing assumptions.
                 </p>
               )}
@@ -299,18 +312,18 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
           )}
         </div>
 
-        {/* 3. Contradictions */}
+        {/* Contradictions */}
         <div className="px-4 py-3">
           <button
             type="button"
             onClick={() => toggleSec('contradictions')}
             className="w-full flex items-center justify-between text-left py-0.5"
           >
-            <span className="text-[12.5px] font-medium text-[#f7f6f2]">
+            <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
               Contradictions ({snapshot.unansweredCounters.length})
             </span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[#a3a29a] transition-transform ${
+              className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
                 openSections.contradictions ? 'rotate-180' : ''
               }`}
             />
@@ -319,38 +332,37 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             <div className="mt-2 space-y-2">
               {snapshot.unansweredCounters.length > 0 ? (
                 snapshot.unansweredCounters.map((counter, idx) => (
-                  <div key={idx} className="space-y-1 pl-2.5 border-l border-[#d9603a]/60">
-                    <p className="text-[13px] text-[#d5d4cc] leading-snug">{counter}</p>
+                  <div key={idx} className="space-y-1 pl-2.5 border-l border-[var(--border)]">
+                    <p className="text-[13px] text-[var(--text)] leading-snug">{counter}</p>
                     <button
                       type="button"
                       onClick={() => onInvestigatePrompt(`Address contradiction: ${counter}`)}
-                      className="text-[12px] text-[#2b8bf2] hover:underline inline-flex items-center gap-1"
+                      className="text-[12px] text-[var(--accent)] hover:underline inline-flex items-center gap-1"
                     >
                       <span>Answer this</span>
-                      <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                      <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </div>
                 ))
               ) : (
-                <p className="text-[12.5px] text-[#a3a29a]">None flagged yet.</p>
+                <p className="text-[12.5px] text-[var(--text-muted)]">None flagged yet.</p>
               )}
             </div>
           )}
         </div>
 
-        {/* 4. Evidence Gaps */}
+        {/* Evidence Gaps */}
         <div className="px-4 py-3">
           <button
             type="button"
             onClick={() => toggleSec('gaps')}
             className="w-full flex items-center justify-between text-left py-0.5"
           >
-            <span className="text-[12.5px] font-medium text-[#f7f6f2] inline-flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-[#2b8bf2]" aria-hidden="true" />
-              <span>Evidence Gaps ({snapshot.missingEvidence.length})</span>
+            <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
+              Evidence Gaps ({snapshot.missingEvidence.length})
             </span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[#a3a29a] transition-transform ${
+              className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
                 openSections.gaps ? 'rotate-180' : ''
               }`}
             />
@@ -359,60 +371,75 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             <div className="mt-2 space-y-2">
               {snapshot.missingEvidence.length > 0 ? (
                 snapshot.missingEvidence.map((gap, idx) => (
-                  <div key={idx} className="space-y-1 pl-2.5 border-l border-[#2d2d2a]">
-                    <p className="text-[13px] text-[#d5d4cc] leading-snug">{gap}</p>
+                  <div key={idx} className="space-y-1 pl-2.5 border-l border-[var(--border)]">
+                    <p className="text-[13px] text-[var(--text)] leading-snug">{gap}</p>
                     <button
                       type="button"
                       onClick={() =>
                         onInvestigatePrompt(`How do I verify this evidence gap: ${gap}`)
                       }
-                      className="text-[12px] text-[#2b8bf2] hover:underline inline-flex items-center gap-1"
+                      className="text-[12px] text-[var(--accent)] hover:underline inline-flex items-center gap-1"
                     >
                       <span>Investigate</span>
-                      <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                      <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </div>
                 ))
               ) : (
-                <p className="text-[12.5px] text-[#a3a29a]">No open gaps logged.</p>
+                <p className="text-[12.5px] text-[var(--text-muted)]">No open gaps logged.</p>
               )}
             </div>
           )}
         </div>
 
-        {/* 5. Suggested 48h Test */}
+        {/* Suggested 48h Test — Highlighted Block with Blue Left Border */}
         <div className="px-4 py-3">
-          <button
-            type="button"
-            onClick={() => toggleSec('experiment')}
-            className="w-full flex items-center justify-between text-left py-0.5"
-          >
-            <span className="text-[12.5px] font-medium text-[#f7f6f2] inline-flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-[#a3a29a]" aria-hidden="true" />
-              <span>Suggested 48h Test</span>
+          <div className="p-3 bg-[var(--surface)] border-l-2 border-l-[var(--accent)] space-y-1">
+            <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[var(--accent)] block">
+              Suggested 48h Test
             </span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-[#a3a29a] transition-transform ${
-                openSections.experiment ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-          {openSections.experiment && (
-            <p className="mt-2 text-[13px] text-[#d5d4cc] leading-relaxed">
+            <p className="text-[13px] text-[var(--text)] leading-relaxed">
               {snapshot.falsificationTest48h || 'Updates once critique begins.'}
             </p>
-          )}
+          </div>
         </div>
       </div>
 
-      {/* Bottom Fixed Letterbloom Export */}
-      <div className="p-4 border-t border-[#2d2d2a] bg-[#171716] shrink-0">
-        <LetterbloomEndConvoButton
-          disabled={turns.length === 0 || loading}
-          onClick={onEndConvo}
-          label="End Convo"
-          sublabel="Export portable brief"
-        />
+      {/* End Convo Card with Sky/Cloud Collage Artwork + Dark Gradient Overlay */}
+      <div className="p-3 border-t border-[var(--border)] bg-[var(--bg)] shrink-0">
+        <div
+          className="relative overflow-hidden border border-[var(--border)] bg-cover bg-center p-4"
+          style={{ backgroundImage: `url("${SKY_ASSETS.skyFull}")` }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(17,17,16,0.58) 0%, rgba(17,17,16,0.92) 100%)',
+            }}
+          />
+          <div className="relative z-10 space-y-3">
+            <div>
+              <span className="font-serif-editorial text-[22px] leading-none text-[var(--text)] block">
+                End Convo
+              </span>
+              <span className="text-[12px] text-[var(--text-muted)] mt-1 block">
+                Distill this debate into a portable AI prompt.
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={turns.length === 0 || loading}
+              onClick={onEndConvo}
+              aria-label="End Convo and export portable brief"
+              className="w-full min-h-[40px] px-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-[#ffffff] text-[13.5px] font-medium inline-flex items-center justify-between transition-colors"
+            >
+              <span>Export portable brief</span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

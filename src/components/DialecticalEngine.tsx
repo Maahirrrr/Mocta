@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '../lib/router';
 import {
+  ArrowUpRight,
   BookmarkPlus,
   Check,
   ChevronDown,
@@ -13,11 +14,10 @@ import {
   Paperclip,
   RefreshCw,
   RotateCcw,
-  Send,
-  Share2,
   SlidersHorizontal,
   Square,
   Swords,
+  Share2,
 } from 'lucide-react';
 import { EngineSidebar } from './EngineSidebar';
 import {
@@ -31,6 +31,7 @@ import {
   PersonaPopover,
 } from './CouncilAndLensPopovers';
 import { BlindspotSheetPanel } from './BlindspotSheetPanel';
+import { ModelDropdown } from './ModelDropdown';
 import { PhilosopherAvatar } from './PhilosopherAvatar';
 import {
   ThinkingParticipant,
@@ -42,8 +43,8 @@ import {
   buildSampleSeed,
   CHAT_PROXY_URL,
   ChatTurn,
-  classificationLabel,
   clearMemoryPatterns,
+  FindingClassification,
   generateHandoffPrompt,
   getMemoryConsent,
   getStoredSessionApiKey,
@@ -114,6 +115,19 @@ const nowLabel = () =>
     hour: '2-digit',
     minute: '2-digit',
   });
+
+function classTaxonomyLabel(c: FindingClassification): string {
+  switch (c) {
+    case 'logical-flaw':
+      return 'Class 01 Logical flaw';
+    case 'evidence-gap':
+      return 'Class 02 Evidence gap';
+    case 'cognitive-bias':
+      return 'Class 03 Cognitive bias';
+    case 'survived':
+      return 'Class 04 Thesis survived';
+  }
+}
 
 type ConversationBlock =
   | { type: 'user'; turn: ChatTurn; index: number }
@@ -733,12 +747,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         {/* Zone 2: Center Main Conversation Workspace */}
         <div className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716]">
           {/* Compact Top Conversation Header */}
-          <div className="px-3 sm:px-5 min-h-[48px] py-1.5 sm:py-0 sm:h-[48px] border-b border-[#2d2d2a] bg-[#171716] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="px-3 sm:px-5 min-h-[48px] py-1.5 sm:py-0 sm:h-[48px] border-b border-[var(--border)] bg-[var(--bg)] flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => {
-                  if (window.innerWidth < 1024) {
+                  if (window.innerWidth < 900) {
                     setMobileSidebarOpen((v) => !v);
                   } else {
                     setSidebarCollapsed((v) => !v);
@@ -746,17 +760,17 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 }}
                 aria-label="Toggle navigation sidebar"
                 title="Toggle sidebar"
-                className="lg:hidden w-8 h-8 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center justify-center shrink-0"
+                className="min-[900px]:hidden w-8 h-8 border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] inline-flex items-center justify-center shrink-0"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
 
-              <span className="text-[14px] font-medium text-[#f7f6f2] truncate max-w-[140px] sm:max-w-[240px]">
+              <span className="font-serif-editorial text-[18px] leading-none text-[var(--text)] truncate max-w-[160px] sm:max-w-[260px]">
                 {activeThread?.title || 'New Dialectic'}
               </span>
 
               <div
-                className="inline-flex border border-[#2d2d2a] bg-[#111110] shrink-0"
+                className="inline-flex border border-[var(--border)] bg-[var(--surface-deep)] shrink-0"
                 role="group"
                 aria-label="Debate mode"
               >
@@ -765,10 +779,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   onClick={() =>
                     updateActiveThread((t) => ({ ...t, mode: 'council' }))
                   }
-                  className={`h-7 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
+                  className={`h-8 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
                     mode === 'council'
-                      ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
-                      : 'text-[#a3a29a] hover:text-[#f7f6f2]'
+                      ? 'bg-[var(--accent)] text-[#ffffff]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   Council
@@ -778,10 +792,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   onClick={() =>
                     updateActiveThread((t) => ({ ...t, mode: 'single' }))
                   }
-                  className={`h-7 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
+                  className={`h-8 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
                     mode === 'single'
-                      ? 'bg-[#20201e] text-[#f7f6f2] border-b-2 border-b-[#2b8bf2]'
-                      : 'text-[#a3a29a] hover:text-[#f7f6f2]'
+                      ? 'bg-[var(--accent)] text-[#ffffff]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   1-on-1
@@ -790,12 +804,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {/* Popover Trigger: Council · N agents */}
               <button
                 type="button"
                 onClick={() => setPersonaPopoverOpen(true)}
                 aria-label="Select council philosophers"
-                className="h-8 pl-2 pr-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#f7f6f2] text-[12.5px] font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                className="h-8 pl-2 pr-2.5 border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors"
               >
                 <span className="flex items-center -space-x-1.5">
                   {activeParticipants.slice(0, 3).map((p) => (
@@ -804,7 +817,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       id={p.profile.id}
                       name={p.profile.name}
                       size={18}
-                      className="ring-1 ring-[#171716]"
+                      className="ring-1 ring-[var(--bg)]"
                     />
                   ))}
                 </span>
@@ -813,7 +826,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     ? `Council · ${councilAgents.length}`
                     : activeSingleProfile.name}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#a3a29a]" />
+                <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)]" />
               </button>
 
               <button
@@ -821,16 +834,16 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 disabled={turns.length === 0}
                 onClick={() => {
                   setConvoEnded(true);
-                  if (window.innerWidth < 1024) {
+                  if (window.innerWidth < 1280) {
                     setMobileInspectorOpen(true);
                   } else {
                     setDesktopInspectorOpen(true);
                   }
                 }}
                 title="Export Portable Brief"
-                className="hidden sm:inline-flex h-8 px-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[12.5px] font-medium items-center gap-1.5 disabled:opacity-40 whitespace-nowrap"
+                className="hidden sm:inline-flex h-8 px-2.5 border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 disabled:opacity-40 whitespace-nowrap transition-colors"
               >
-                <Share2 className="w-3.5 h-3.5 text-[#a3a29a]" />
+                <Share2 className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 <span>Export</span>
               </button>
 
@@ -839,16 +852,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 onClick={() => setSettingsOpen(true)}
                 title="Settings & API Key"
                 aria-label="Settings & API Key"
-                className={`h-8 px-2.5 border text-[12.5px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                  isLiveConfigured
-                    ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                    : 'border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]'
-                }`}
+                className="h-8 px-2.5 border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
                 {detectedKeyProvider ? (
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent)]" />
                 ) : (
-                  <KeyRound className="w-3.5 h-3.5 text-[#2b8bf2]" />
+                  <KeyRound className="w-3.5 h-3.5 text-[var(--accent)]" />
                 )}
                 <span className="hidden md:inline">
                   {detectedKeyProvider
@@ -862,7 +871,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (window.innerWidth < 1024) {
+                  if (window.innerWidth < 1280) {
                     setMobileInspectorOpen((v) => !v);
                   } else {
                     setDesktopInspectorOpen((v) => !v);
@@ -870,17 +879,17 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 }}
                 aria-expanded={mobileInspectorOpen || desktopInspectorOpen}
                 title="Blindspot Sheet"
-                className="h-8 px-2.5 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[12.5px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="h-8 px-2.5 border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
-                <FileSearch className="w-3.5 h-3.5 text-[#2b8bf2]" />
+                <FileSearch className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span className="hidden sm:inline">Sheet</span>
               </button>
             </div>
           </div>
 
-          {/* Mobile / Tablet Inspector Overlay Switch */}
+          {/* Mobile / Tablet Inspector Overlay Switch (< 1280px) */}
           {mobileInspectorOpen && (
-            <div className="lg:hidden flex-1 min-h-0 overflow-hidden bg-[#171716]">
+            <div className="xl:hidden flex-1 min-h-0 overflow-hidden bg-[var(--bg)]">
               {inspectorNode}
             </div>
           )}
@@ -888,25 +897,22 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           {/* Main Readable Stream + Composer */}
           <div
             className={`${
-              mobileInspectorOpen ? 'hidden lg:flex' : 'flex'
+              mobileInspectorOpen ? 'hidden xl:flex' : 'flex'
             } flex-col flex-1 min-h-0`}
           >
             <div
               ref={chatScrollRef}
               data-lenis-prevent
-              className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 flex flex-col"
+              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 flex flex-col"
             >
               <div className="max-w-[820px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
-                  /* Spec §10 Editorial Empty State matching Mocta landing voice */
+                  /* Empty state matching Mocta landing headline + starter rows */
                   <div className="my-auto py-6 space-y-6">
-                    <div className="space-y-2">
-                      <h1 className="font-serif-editorial text-[clamp(26px,3vw,36px)] leading-[1.06] tracking-[-0.03em] text-[#f7f6f2]">
-                        Think deeper. Decide better.
+                    <div className="space-y-2 text-center max-w-[44ch] mx-auto">
+                      <h1 className="font-serif-editorial text-[clamp(26px,3vw,38px)] leading-[1.04] tracking-[-0.03em] text-[var(--text)]">
+                        Your ideas don’t need a supporter. They need an opponent.
                       </h1>
-                      <p className="text-[15px] text-[#a3a29a] max-w-[52ch]">
-                        Bring your assumptions, decisions, and ideas. Let different minds challenge them.
-                      </p>
                     </div>
 
                     <VoiceChatDisclosure
@@ -917,16 +923,16 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       defaultOpen={false}
                     />
 
-                    <div className="border border-[#2d2d2a] divide-y divide-[#2d2d2a] bg-[#1a1a18]">
+                    <div className="border border-[var(--border)] divide-y divide-[var(--border)] bg-[var(--surface)]">
                       {STARTER_PROMPTS.map((item) => (
                         <button
                           key={item.label}
                           type="button"
                           onClick={() => submitThesisOrReply(item.text)}
-                          className="w-full px-4 py-2.5 hover:bg-[#20201e] text-left flex items-center justify-between gap-3 transition-colors"
+                          className="w-full px-4 py-2.5 hover:bg-[var(--surface-2)] text-left flex items-center justify-between gap-3 transition-colors"
                         >
-                          <span className="text-[14px] text-[#f7f6f2]">{item.label}</span>
-                          <span className="text-[12px] text-[#a3a29a] shrink-0">Use →</span>
+                          <span className="text-[14px] text-[var(--text)]">{item.label}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
                         </button>
                       ))}
                     </div>
@@ -1063,66 +1069,66 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                               className={
                                 isMulti && councilViewMode === 'compare'
                                   ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
-                                  : 'space-y-6'
+                                  : 'divide-y divide-[var(--border)] border-t border-[var(--border)]'
                               }
                             >
                               {block.turns.map((turn, tIdx) => {
                                 const philosopher = turn.agent
                                   ? getPhilosopherProfile(turn.agent, customChars)
                                   : null;
+                                const showClass =
+                                  turn.classification &&
+                                  (tIdx === 0 ||
+                                    block.turns[tIdx - 1]?.classification !==
+                                      turn.classification);
                                 return (
                                   <article
                                     key={turn.id}
-                                    className={`group pl-4 border-l-2 transition-colors ${
-                                      turn.classification === 'survived'
-                                        ? 'border-l-[#2f6e49]'
-                                        : isMulti && councilViewMode === 'compare'
-                                        ? 'border border-[#2d2d2a] border-l-2 border-l-[#2b8bf2] p-4 bg-[#1a1a18]'
-                                        : 'border-l-[#2d2d2a] hover:border-l-[#2b8bf2]'
+                                    className={`arena-fade-in group py-4 transition-colors ${
+                                      isMulti && councilViewMode === 'compare'
+                                        ? 'border border-[var(--border)] p-4 bg-[var(--surface)]'
+                                        : ''
                                     }`}
                                   >
                                     {/* Philosopher Identity Row */}
-                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                      <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="flex items-start justify-between gap-3 mb-2">
+                                      <div className="flex items-center gap-3 min-w-0">
                                         <PhilosopherAvatar
                                           id={philosopher?.id || 'socrates'}
                                           name={philosopher?.name || 'Mocta'}
-                                          size={28}
+                                          size={36}
                                         />
-                                        <div className="flex flex-wrap items-baseline gap-2 min-w-0">
-                                          <span className="text-[14.5px] font-semibold text-[#f7f6f2]">
+                                        <div className="min-w-0">
+                                          <span className="font-serif-editorial text-[19px] leading-tight text-[var(--text)] block truncate">
                                             {philosopher ? philosopher.name : 'Mocta'}
                                           </span>
                                           {philosopher && (
-                                            <span className="text-[12px] text-[#a3a29a]">
+                                            <span className="text-[12px] text-[var(--text-muted)] block truncate">
                                               {philosopher.methodTag}
                                             </span>
                                           )}
-                                          {turn.classification && (
-                                            <span
-                                              className={`text-[11px] px-1.5 py-0.5 border ${
-                                                turn.classification === 'survived'
-                                                  ? 'border-[#2f6e49] bg-[#1a2920] text-[#b4e7c6]'
-                                                  : 'border-[#2d2d2a] bg-[#20201e] text-[#a3a29a]'
-                                              }`}
-                                            >
-                                              {classificationLabel(turn.classification)}
-                                            </span>
-                                          )}
-                                          <span className="text-[11.5px] text-[#a3a29a] tabular">
-                                            {turn.timestamp}
-                                          </span>
                                         </div>
+                                      </div>
+
+                                      <div className="flex items-center gap-3 shrink-0 text-right">
+                                        {showClass && turn.classification && (
+                                          <span className="text-[12px] font-medium text-[var(--accent)] whitespace-nowrap">
+                                            {classTaxonomyLabel(turn.classification)}
+                                          </span>
+                                        )}
+                                        <span className="text-[11.5px] text-[var(--text-muted)] tabular">
+                                          {turn.timestamp}
+                                        </span>
                                       </div>
                                     </div>
 
-                                    {/* Clean Readable Prose (Claude-style document flow, zero bulky cards) */}
-                                    <div className="text-[15px] leading-[1.68] text-[#f7f6f2] whitespace-pre-line break-words max-w-[68ch]">
+                                    {/* Clean Readable Prose (16px, line-height 1.6, max ~68ch) */}
+                                    <div className="pl-[48px] text-[16px] leading-[1.6] text-[var(--text)] whitespace-pre-line break-words max-w-[68ch]">
                                       {turn.text}
                                     </div>
 
                                     {/* Subtle Hover/Focus Response Actions */}
-                                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[12px] text-[#a3a29a] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
+                                    <div className="pl-[48px] mt-2.5 flex flex-wrap items-center gap-3 text-[12px] text-[var(--text-muted)] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
                                       <button
                                         type="button"
                                         onClick={() => handleCopyTurn(turn)}
@@ -1197,8 +1203,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
                 {/* Active Council Convening State */}
                 {loading && (
-                  <div role="status" aria-live="polite" className="pb-6 space-y-2">
-                    <p className="text-[13px] text-[#2b8bf2] font-medium">
+                  <div role="status" aria-live="polite" className="pb-6 space-y-2 arena-shimmer">
+                    <p className="text-[13px] text-[var(--accent)] font-medium">
                       Convening your council…
                     </p>
                     <VoiceChatDisclosure
@@ -1239,8 +1245,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </div>
             </div>
 
-            {/* Anchored Composer with Drag-and-Drop File Support + Compact Selectors */}
-            <div className="px-3 sm:px-8 pb-3 pt-2 shrink-0 border-t border-[#242422] bg-[#171716]">
+            {/* Anchored Composer — Taller 3-line surface, 1px border turning blue on focus, sharp corners */}
+            <div className="px-3 sm:px-8 pb-3 pt-2 shrink-0 border-t border-[var(--border)] bg-[var(--bg)]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1257,21 +1263,21 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   const file = e.dataTransfer?.files?.[0];
                   if (file) handleUploadFile(file);
                 }}
-                className={`max-w-[820px] mx-auto border p-2.5 transition-colors duration-150 ${
+                className={`max-w-[820px] mx-auto border p-3 transition-colors duration-150 ${
                   isDraggingDoc
-                    ? 'border-[#2b8bf2] bg-[#1b222a]'
-                    : 'border-[#2d2d2a] focus-within:border-[#2b8bf2] bg-[#111110]'
+                    ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                    : 'border-[var(--border)] focus-within:border-[var(--accent)] bg-[var(--surface)]'
                 }`}
               >
                 <textarea
                   ref={composerRef}
-                  rows={1}
+                  rows={3}
                   value={input}
                   disabled={loading}
                   onChange={(e) => {
                     setInput(e.target.value);
                     e.target.style.height = 'auto';
-                    e.target.style.height = `${Math.min(e.target.scrollHeight, 150)}px`;
+                    e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -1279,59 +1285,48 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       submitThesisOrReply();
                     }
                   }}
-                  placeholder="Present an idea, decision, assumption, or problem to examine..."
+                  placeholder="State a thesis, decision, or assumption…"
                   aria-label="Enter thesis or response"
-                  className="w-full min-h-[42px] max-h-[150px] resize-none bg-transparent px-1.5 py-1 text-[16px] text-[#f7f6f2] placeholder:text-[#a3a29a]/75 disabled:opacity-50 focus:outline-none"
+                  className="arena-scroll w-full min-h-[72px] max-h-[160px] resize-none bg-transparent px-1 py-0.5 text-[16px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/75 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-2 pt-2 border-t border-[#242422] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-[#a3a29a]">
+                <div className="mt-2 pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]">
                     <button
                       type="button"
                       onClick={() => setAddDocOpen(true)}
                       title="Attach or drop file"
                       aria-label="Attach document"
-                      className="min-h-[34px] px-2.5 border border-[#2d2d2a] bg-[#171716] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
+                      className="min-h-[34px] px-2.5 border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] text-[var(--text)] inline-flex items-center gap-1.5 transition-colors"
                     >
-                      <Paperclip className="w-3.5 h-3.5 text-[#a3a29a]" />
+                      <Paperclip className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                       <span>
                         {projectDocs.length > 0 ? `${projectDocs.length} Docs` : 'Attach'}
                       </span>
                     </button>
 
-                    <label className="sr-only" htmlFor="composer-model-select">
-                      Select model
-                    </label>
-                    <select
-                      id="composer-model-select"
+                    <ModelDropdown
                       value={settings.modelId}
-                      onChange={(e) =>
-                        setSettings((prev) => ({ ...prev, modelId: e.target.value }))
+                      onChange={(id) =>
+                        setSettings((prev) => ({ ...prev, modelId: id }))
                       }
-                      className="h-[34px] max-w-[155px] bg-[#171716] border border-[#2d2d2a] hover:border-[#f7f6f2]/40 px-2 text-[12.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
-                    >
-                      {AVAILABLE_MODELS.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
 
                     <button
                       type="button"
                       onClick={() => setLensPopoverOpen(true)}
                       title={activeLensMeta.desc}
-                      className="min-h-[34px] px-2.5 border border-[#2d2d2a] bg-[#171716] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
+                      className="min-h-[34px] px-2.5 border border-[var(--border)] bg-[var(--accent)] text-[#ffffff] text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors"
                     >
                       <span>{activeLensMeta.label}</span>
-                      <ChevronDown className="w-3 h-3 text-[#a3a29a]" />
+                      <ChevronDown className="w-3 h-3" />
                     </button>
 
                     {turns.length === 0 && (
                       <button
                         type="button"
                         onClick={loadSamplePreview}
-                        className="min-h-[34px] px-2 text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
+                        className="min-h-[34px] px-2 text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>Sample</span>
@@ -1352,10 +1347,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     <button
                       type="submit"
                       disabled={!input.trim()}
-                      className={`min-h-[38px] px-4 text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-45 shrink-0 ${
+                      className={`min-h-[38px] px-4 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 shrink-0 ${
                         input.trim()
-                          ? 'bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff]'
-                          : 'bg-[#20201e] text-[#a3a29a] border border-[#2d2d2a]'
+                          ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff]'
+                          : 'bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]'
                       }`}
                     >
                       <span>
@@ -1363,17 +1358,17 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           ? 'Examine'
                           : 'Reply'}
                       </span>
-                      <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>
               </form>
 
-              <div className="max-w-[820px] mx-auto mt-1.5 flex items-center justify-between gap-2 text-[12px] text-[#a3a29a]">
+              <div className="max-w-[820px] mx-auto mt-1.5 flex items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
                 <span>AI dialectical critique (non-clinical) · Keys stay in session</span>
                 <Link
                   to="/compliance"
-                  className="text-[#a3a29a] hover:text-[#f7f6f2] underline underline-offset-4 transition-colors"
+                  className="text-[var(--text-muted)] hover:text-[var(--accent)] underline underline-offset-4 transition-colors"
                 >
                   Compliance
                 </Link>
@@ -1382,12 +1377,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           </div>
         </div>
 
-        {/* Zone 3: Right Contextual Blindspot Sheet */}
+        {/* Zone 3: Right Contextual Blindspot Sheet (collapses into drawer under 1280px) */}
         {desktopInspectorOpen && (
           <aside
             data-ui
             aria-label="Blindspot sheet and portable brief export"
-            className="hidden lg:flex w-[320px] xl:w-[344px] shrink-0 flex-col border-l border-[#2d2d2a] bg-[#171716] h-full min-h-0 overflow-hidden"
+            className="hidden xl:flex w-[328px] shrink-0 flex-col border-l border-[var(--border)] bg-[var(--bg)] h-full min-h-0 overflow-hidden"
           >
             {inspectorNode}
           </aside>

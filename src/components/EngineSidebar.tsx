@@ -287,7 +287,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation drawer"
-              className="lg:hidden w-[38px] h-[38px] border border-[#2d2d2a] bg-[#20201e] text-[#f7f6f2] inline-flex items-center justify-center shrink-0"
+              className="min-[900px]:hidden w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] inline-flex items-center justify-center shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -297,7 +297,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onClick={onToggleCollapse}
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
-              className="hidden lg:inline-flex w-[38px] h-[38px] border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] items-center justify-center shrink-0"
+              className="hidden min-[900px]:inline-flex w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] items-center justify-center shrink-0"
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
@@ -359,9 +359,12 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               <Users className="w-3.5 h-3.5" aria-hidden="true" />
               <span>AI Council</span>
             </span>
-            <span className="text-[11.5px] text-[#2b8bf2]">
-              {mode === 'council' ? 'Active' : '1-on-1'}
-            </span>
+            <span
+              className={`w-2 h-2 rounded-full ${
+                mode === 'council' ? 'bg-[var(--accent)]' : 'bg-[var(--border)]'
+              }`}
+              title={mode === 'council' ? 'Council active' : '1-on-1 mode'}
+            />
           </button>
           <button
             type="button"
@@ -606,7 +609,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
     <>
       <aside
         aria-label="Conversation history and project documents"
-        className={`hidden lg:block shrink-0 border-r border-[#2d2d2a] h-full transition-[width] duration-200 ease-sky ${
+        className={`hidden min-[900px]:block shrink-0 border-r border-[var(--border)] h-full transition-[width] duration-200 ease-sky ${
           desktopCollapsed ? 'w-[52px]' : 'w-[258px]'
         }`}
       >
@@ -614,7 +617,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 min-[900px]:hidden flex">
           <div
             className="fixed inset-0 bg-black/75"
             onClick={onCloseMobile}
