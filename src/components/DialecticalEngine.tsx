@@ -1355,54 +1355,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           </div>
         </div>
 
-        {/* Zone 3: Right Contextual Blindspot Sheet (collapses into drawer under 1280px) */}
-        {desktopInspectorOpen && (
-          <aside
-            data-ui
-            aria-label="Blindspot sheet and portable brief export"
-            className="hidden xl:flex w-[328px] shrink-0 flex-col border-l border-[var(--border)] bg-[var(--bg)] h-full min-h-0 overflow-hidden"
-          >
-            {inspectorNode}
-          </aside>
-        )}
-      </div>
-
-      {/* Popovers & Modals */}
-      <PersonaPopover
-        open={personaPopoverOpen}
-        onClose={() => setPersonaPopoverOpen(false)}
-        mode={mode}
-        agent={agent}
-        councilAgents={councilAgents}
-        allPhilosophers={allPhilosophers}
-        onSelectSingle={(id) => updateActiveThread((t) => ({ ...t, agent: id }))}
-        onToggleCouncilAgent={handleToggleCouncilAgent}
-        onSelectAllCouncil={() =>
-          updateActiveThread((t) => ({
-            ...t,
-            councilAgents: allPhilosophers.slice(0, 6).map((p) => p.id),
-          }))
-        }
-        onClearCouncil={() =>
-          updateActiveThread((t) => ({
-            ...t,
-            councilAgents: ['socrates'],
-          }))
-        }
-        onDeleteCustom={(id) =>
-          setCustomChars((prev) => prev.filter((c) => c.id !== id))
-        }
-        onOpenAddCharacter={() => setAddCharOpen(true)}
-      />
-
-      <LensPopover
-        open={lensPopoverOpen}
-        onClose={() => setLensPopoverOpen(false)}
-        activeLens={lens}
-        onSelectLens={(nextLens) =>
-          updateActiveThread((t) => ({ ...t, lens: nextLens }))
-        }
-      />
+        </div>
 
       <SettingsModal
         open={settingsOpen}
