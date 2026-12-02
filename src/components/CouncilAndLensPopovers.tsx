@@ -66,35 +66,35 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
   onDeleteCustom,
   onOpenAddCharacter,
 }) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<"all" | "western" | "indian" | "custom">("all");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allPhilosophers;
-    return allPhilosophers.filter(
-      (p) =>
+    return allPhilosophers.filter((p) => {
+      const matchesTab = activeTab === "all" || p.tradition === activeTab;
+      if (!matchesTab) return false;
+      if (!q) return true;
+      return (
         p.name.toLowerCase().includes(q) ||
         p.methodTag.toLowerCase().includes(q) ||
         p.summary.toLowerCase().includes(q)
-    );
-  }, [allPhilosophers, query]);
-
-  const groups: { title: string; items: PhilosopherProfile[] }[] = useMemo(() => {
-    const western = filtered.filter((p) => p.tradition === 'western');
-    const indian = filtered.filter((p) => p.tradition === 'indian');
-    const custom = filtered.filter((p) => p.tradition === 'custom');
-    const res: { title: string; items: PhilosopherProfile[] }[] = [];
-    if (western.length) res.push({ title: 'Western', items: western });
-    if (indian.length) res.push({ title: 'Indian', items: indian });
-    if (custom.length) res.push({ title: 'Custom', items: custom });
-    return res;
-  }, [filtered]);
+      );
+    });
+  }, [allPhilosophers, query, activeTab]);
 
   if (!open) return null;
 
+  const tabs: { id: typeof activeTab; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "western", label: "Western" },
+    { id: "indian", label: "Indian" },
+    { id: "custom", label: "Custom" },
+  ];
+
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center sm:p-4"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Select philosophical personas"
@@ -102,168 +102,180 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-[540px] max-h-[84vh] flex flex-col bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2]">
-        <div className="px-4 py-3 border-b border-[#2d2d2a] flex items-center justify-between gap-3 shrink-0">
-          <div>
-            <h3 className="text-[15px] font-semibold">
-              {mode === 'council'
-                ? `Council · ${councilAgents.length} selected`
-                : 'Select 1-on-1 Philosopher'}
-            </h3>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {mode === 'council' && (
-              <>
-                <button
-                  type="button"
-                  onClick={onSelectAllCouncil}
-                  className="px-2.5 py-1 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[12px] text-[#f7f6f2]"
-                >
-                  Select all
-                </button>
-                <button
-                  type="button"
-                  onClick={onClearCouncil}
-                  className="px-2.5 py-1 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[12px] text-[#a3a29a]"
-                >
-                  Reset
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close persona selector"
-              className="w-8 h-8 inline-flex items-center justify-center border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2]"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        <div className="px-4 py-2.5 border-b border-[#2d2d2a] flex items-center gap-2 shrink-0 bg-[#141413]">
-          <div className="relative flex-1">
+      <div className="w-full max-w-[760px] h-[540px] max-h-[86vh] flex overflow-hidden rounded-2xl bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] shadow-2xl">
+        {/* Left Navigation */}
+        <aside className="w-40 sm:w-52 shrink-0 border-r border-[#2d2d2a] bg-[#141413] p-3 flex flex-col gap-2">
+          <div className="relative">
             <Search
-              className="w-3.5 h-3.5 text-[#a3a29a] absolute left-2.5 top-1/2 -translate-y-1/2"
+              className="w-3.5 h-3.5 text-[#a3a29a] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Western, Indian, or custom personas…"
-              aria-label="Search personas"
-              className="w-full h-[36px] bg-[#111110] border border-[#2d2d2a] pl-8 pr-3 text-[13.5px] text-[#f7f6f2] placeholder:text-[#a3a29a] focus:outline-none focus:border-[#2b8bf2]"
+              placeholder="Search personas"
+              className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-[#1d1d1b] border border-[#2d2d2a] text-[12.5px] text-[#f7f6f2] placeholder:text-[#a3a29a]/70 focus:outline-none focus:border-[#2b8bf2]"
             />
           </div>
+
+          <div className="text-[11px] font-medium text-[#a3a29a] px-2 pt-1">Traditions</div>
+
+          <nav className="flex flex-col gap-0.5 flex-1">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full px-2.5 py-2 rounded-lg text-[13px] text-left transition-colors ${
+                    isActive
+                      ? "bg-[#262624] text-[#f7f6f2] font-medium"
+                      : "text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+
           <button
             type="button"
             onClick={() => {
               onClose();
               onOpenAddCharacter();
             }}
-            className="h-[36px] px-3 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="w-full h-9 px-2.5 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[12.5px] font-medium text-[#f7f6f2] inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <Plus className="w-3.5 h-3.5 text-[#2b8bf2]" />
             <span>Create custom</span>
           </button>
-        </div>
+        </aside>
 
-        <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[#242422]" data-lenis-prevent>
-          {groups.map((grp) => (
-            <div key={grp.title}>
-              <div className="px-4 py-2 bg-[#141413] text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#a3a29a] border-b border-[#242422]">
-                {grp.title}
+        {/* Right Content */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          <div className="px-6 py-4 flex items-start justify-between gap-3 shrink-0">
+            <div>
+              <h3 className="text-[16px] font-semibold text-[#f7f6f2]">
+                {mode === "council"
+                  ? `Council · ${councilAgents.length} selected`
+                  : "Select Philosopher"}
+              </h3>
+              <p className="text-[12.5px] text-[#a3a29a] mt-0.5">
+                {mode === "council" ? "Up to 6 active voices." : "1-on-1 interlocutor."}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {mode === "council" && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onSelectAllCouncil}
+                    className="h-8 px-2.5 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[12px] text-[#f7f6f2] transition-colors"
+                  >
+                    Select all
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClearCouncil}
+                    className="h-8 px-2.5 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[12px] text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
+                  >
+                    Reset
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close persona selector"
+                className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#20201e]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-6" data-lenis-prevent>
+            {filtered.length === 0 ? (
+              <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-6 text-center text-[13px] text-[#a3a29a]">
+                No personas found.
               </div>
-              <div className="divide-y divide-[#242422]">
-                {grp.items.map((p) => {
+            ) : (
+              <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] divide-y divide-[#2d2d2a]">
+                {filtered.map((p) => {
                   const isSelected =
-                    mode === 'council'
-                      ? councilAgents.includes(p.id)
-                      : agent === p.id;
+                    mode === "council" ? councilAgents.includes(p.id) : agent === p.id;
                   return (
                     <div
                       key={p.id}
-                      className={`px-4 py-2.5 flex items-center justify-between gap-3 transition-colors ${
-                        isSelected ? 'bg-[#20201e]' : 'hover:bg-[#1a1a18]'
+                      onClick={() => {
+                        if (mode === "council") {
+                          onToggleCouncilAgent(p.id);
+                        } else {
+                          onSelectSingle(p.id);
+                          onClose();
+                        }
+                      }}
+                      className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                        isSelected ? "bg-[#2b8bf2]/8" : "hover:bg-[#222220]"
                       }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (mode === 'council') {
-                            onToggleCouncilAgent(p.id);
-                          } else {
-                            onSelectSingle(p.id);
-                            onClose();
-                          }
-                        }}
-                        className="flex-1 min-w-0 text-left flex items-start gap-3 focus:outline-none"
-                      >
-                        <PhilosopherAvatar id={p.id} name={p.name} size={32} className="mt-0.5" />
+                      <div className="flex items-start gap-3 min-w-0">
+                        <PhilosopherAvatar
+                          id={p.id}
+                          name={p.name}
+                          size={32}
+                          className="mt-0.5 shrink-0"
+                        />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[14px] font-medium text-[#f7f6f2]">
+                            <span className="text-[13.5px] font-medium text-[#f7f6f2]">
                               {p.name}
                             </span>
-                            <span className="text-[12px] text-[#2b8bf2]">{p.methodTag}</span>
+                            <span className="text-[11.5px] text-[#2b8bf2]">
+                              {p.methodTag}
+                            </span>
                           </div>
-                          <p className="text-[12.5px] text-[#a3a29a] leading-snug line-clamp-2 mt-0.5">
+                          <p className="text-[12px] text-[#a3a29a] leading-snug mt-0.5 line-clamp-2">
                             {p.summary}
                           </p>
                         </div>
-                      </button>
+                      </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        {p.tradition === 'custom' && (
+                        {p.tradition === "custom" && (
                           <button
                             type="button"
-                            onClick={() => onDeleteCustom(p.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteCustom(p.id);
+                            }}
                             aria-label={`Delete ${p.name}`}
-                            className="w-8 h-8 border border-[#2d2d2a] bg-[#171716] text-[#a3a29a] hover:text-[#d9603a] inline-flex items-center justify-center"
+                            className="w-7 h-7 rounded-lg text-[#a3a29a] hover:text-[#FFD0B8] inline-flex items-center justify-center"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (mode === 'council') {
-                              onToggleCouncilAgent(p.id);
-                            } else {
-                              onSelectSingle(p.id);
-                              onClose();
-                            }
-                          }}
-                          aria-label={isSelected ? `${p.name} active` : `Select ${p.name}`}
-                          className={`w-7 h-7 border inline-flex items-center justify-center transition-colors ${
+                        <span
+                          aria-hidden="true"
+                          className={`w-5 h-5 rounded-md border inline-flex items-center justify-center transition-colors ${
                             isSelected
-                              ? 'bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]'
-                              : 'border-[#2d2d2a] bg-[#111110] text-transparent'
+                              ? "bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]"
+                              : "border-[#2d2d2a] bg-[#111110] text-transparent"
                           }`}
                         >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
+                          <Check className="w-3 h-3" />
+                        </span>
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="px-4 py-3 border-t border-[#2d2d2a] bg-[#141413] flex items-center justify-between gap-2 shrink-0">
-          <span className="text-[12px] text-[#a3a29a]">
-            {mode === 'council' ? 'Up to 6 active voices' : 'Single interlocutor mode'}
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[36px] px-4 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[13.5px] font-medium"
-          >
-            Done
-          </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
