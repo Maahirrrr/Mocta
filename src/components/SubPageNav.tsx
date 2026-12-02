@@ -32,15 +32,8 @@ export const SubPageNav: React.FC = () => {
           <Link
             to="/"
             aria-label="Mocta home"
-            className="inline-flex items-center gap-2 sm:gap-2.5 text-[20px] font-medium tracking-[-0.03em] leading-none text-[#f7f6f2] hover:opacity-80 transition-opacity min-h-[44px]"
+            className="inline-flex items-center text-[20px] font-medium tracking-[-0.03em] leading-none text-[#f7f6f2] hover:opacity-80 transition-opacity min-h-[44px]"
           >
-            <img
-              src={`${import.meta.env.BASE_URL}brand/mocta-logo-cream-128.png`}
-              alt=""
-              width={28}
-              height={28}
-              className="w-[28px] h-[28px] max-[639px]:w-[24px] max-[639px]:h-[24px] shrink-0 object-cover"
-            />
             <span>Mocta</span>
           </Link>
           <button

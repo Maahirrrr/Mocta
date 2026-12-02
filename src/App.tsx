@@ -1,6 +1,4 @@
 import React, { useEffect } from 'react';
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
 
 import { RouterProvider, useLocation } from './lib/router';
 import { EngineSessionProvider } from './lib/engineContext';
@@ -87,25 +85,6 @@ const ActiveView: React.FC = () => {
 
 export const App: React.FC = () => {
   useEffect(() => {
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouchDevice =
-      window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-    if (calm || isTouchDevice) return;
-
-    const lenis = new Lenis({
-      lerp: 0.08,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.5,
-      infinite: false,
-    });
-
-    let rafId = 0;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const anchor = target.closest('a');
@@ -115,18 +94,13 @@ export const App: React.FC = () => {
         const el = document.querySelector(href);
         if (el) {
           e.preventDefault();
-          lenis.scrollTo(el as HTMLElement, { offset: -12, duration: 1.0 });
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
     };
 
     document.addEventListener('click', handleAnchorClick);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      document.removeEventListener('click', handleAnchorClick);
-      lenis.destroy();
-    };
+    return () => document.removeEventListener('click', handleAnchorClick);
   }, []);
 
   return (

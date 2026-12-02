@@ -59,53 +59,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Charcoal matte chartpaper sheet (max 1480px centered on #0c0c0b with 6px desktop / 3px mobile frame) */
+/* Charcoal matte sheet (max 1480px centered on #0c0c0b with 6px desktop / 3px mobile frame) */
 .mocta-sheet {
   position: relative;
   max-width: 1480px;
   margin-inline: auto;
   background-color: var(--paper);
-  background-attachment: scroll;
-  /* Layer order (top -> bottom): vignette -> paper tooth -> uneven tonal light -> minor 24px grid -> major 120px grid */
   background-image:
-    linear-gradient(
-      to right,
-      rgba(12, 12, 11, 0.34) 0%,
-      transparent 4%,
-      transparent 96%,
-      rgba(12, 12, 11, 0.34) 100%
-    ),
-    image-set(
-      url('../textures/paper-noise.webp') type('image/webp'),
-      url('../textures/paper-noise.png') type('image/png')
-    ),
-    radial-gradient(ellipse 68% 42% at 22% 16%, rgba(247, 246, 242, 0.026), transparent 72%),
-    radial-gradient(ellipse 62% 48% at 78% 54%, rgba(0, 0, 0, 0.036), transparent 74%),
-    radial-gradient(ellipse 74% 44% at 44% 86%, rgba(247, 246, 242, 0.020), transparent 76%),
-    linear-gradient(to right, rgba(247, 246, 242, 0.030) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(247, 246, 242, 0.030) 1px, transparent 1px),
-    linear-gradient(to right, rgba(247, 246, 242, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(247, 246, 242, 0.055) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    256px 256px,
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    24px 24px,
-    24px 24px,
-    120px 120px,
-    120px 120px;
-  background-position:
-    0 0,
-    0 0,
-    0 0,
-    0 0,
-    0 0,
-    0 0,
-    0 0,
-    0 0,
-    0 0;
+    radial-gradient(rgba(247, 246, 242, 0.022) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 0);
+  background-size: 24px 24px, 11px 11px;
+  background-position: 0 0, 5px 5px;
   padding: 6px;
   border-inline: 1px solid #242422;
 }
@@ -113,31 +77,6 @@
 @media (max-width: 639px) {
   .mocta-sheet {
     padding: 3px;
-    background-image:
-      linear-gradient(
-        to right,
-        rgba(12, 12, 11, 0.28) 0%,
-        transparent 3.5%,
-        transparent 96.5%,
-        rgba(12, 12, 11, 0.28) 100%
-      ),
-      image-set(
-        url('../textures/paper-noise.webp') type('image/webp'),
-        url('../textures/paper-noise.png') type('image/png')
-      ),
-      radial-gradient(ellipse 68% 46% at 50% 35%, rgba(0, 0, 0, 0.032), transparent 74%),
-      linear-gradient(to right, rgba(247, 246, 242, 0.030) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(247, 246, 242, 0.030) 1px, transparent 1px),
-      linear-gradient(to right, rgba(247, 246, 242, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(247, 246, 242, 0.055) 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      192px 192px,
-      100% 100%,
-      24px 24px,
-      24px 24px,
-      120px 120px,
-      120px 120px;
   }
 }
 
