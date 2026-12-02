@@ -104,13 +104,13 @@ const FRAG_SRC = `
 
     // Base hole or night split field
     float field = -1.0;
-    vec2 holeCenter = vec2(0.0, -0.03);
+    vec2 holeCenter = vec2(0.0, 0.01);
 
     if (u_mode == 0) {
       vec2 rel = p - holeCenter;
-      vec2 squeezed = vec2(rel.x / 0.86, rel.y);
-      float baseRadius = 0.235 * max(u_open, 0.0);
-      float irreg = 0.08 * fbm(p * 3.1 + vec2(3.7, 1.9));
+      vec2 squeezed = vec2(rel.x / 1.16, rel.y / 0.88);
+      float baseRadius = 0.245 * max(u_open, 0.0);
+      float irreg = 0.048 * fbm(p * 3.4 + vec2(3.7, 1.9));
       if (u_open > 0.001) {
         field = (baseRadius + irreg) - length(squeezed);
       } else {
@@ -146,10 +146,9 @@ const FRAG_SRC = `
     }
 
     // Three octaves of ragged ripped-paper noise
-    float edgeNoise =
-      0.050 * snoise(p * 13.0) +
-      0.022 * snoise(p * 42.0 + vec2(5.2, 8.3)) +
-      0.006 * snoise(p * 120.0 + vec2(11.4, 2.7));
+    float edgeNoise = (u_mode == 0)
+      ? (0.034 * snoise(p * 12.0) + 0.016 * snoise(p * 36.0 + vec2(5.2, 8.3)) + 0.005 * snoise(p * 110.0 + vec2(11.4, 2.7)))
+      : (0.050 * snoise(p * 13.0) + 0.022 * snoise(p * 42.0 + vec2(5.2, 8.3)) + 0.006 * snoise(p * 120.0 + vec2(11.4, 2.7)));
     field += edgeNoise;
 
     // Sky paper texture UVs
@@ -163,26 +162,28 @@ const FRAG_SRC = `
     vec3 skyCol = texture2D(u_sky, skyUv).rgb;
 
     // Under layer (Baroque painting or Starry night sky)
-    vec2 underOffset = (u_mode == 0) ? (-u_ptrNorm * 0.016) : (-u_ptrNorm * 0.010);
-    float underZoom = (u_mode == 0) ? 1.10 : 1.06;
+    vec2 underOffset = (u_mode == 0) ? (vec2(0.0, -0.015) - u_ptrNorm * 0.016) : (-u_ptrNorm * 0.010);
+    float underZoom = (u_mode == 0) ? 1.14 : 1.06;
     vec2 underUv = coverUv(v_uv, u_res, u_underSize, underZoom, underOffset);
     vec3 underCol = texture2D(u_under, underUv).rgb;
 
     // Darken underneath at the rim to cast depth shadow into the hole
-    float holeShade = mix(0.42, 1.0, smoothstep(0.0, 0.075, max(field, 0.0)));
+    float holeShade = mix(0.38, 1.0, smoothstep(0.0, 0.085, max(field, 0.0)));
     underCol *= holeShade;
 
-    // Paper white core + lifted lip outside hole
+    // Torn paper curl & shaded ivory backing around the hole
     float dist = max(-field, 0.0);
-    float coreW = mix(0.007, 0.023, vnoise(p * 26.0 + vec2(9.1, 3.4)));
+    float rimBias = (u_mode == 0) ? (1.0 + 0.75 * smoothstep(-0.18, 0.24, -p.x * 0.7 + p.y * 0.6)) : 1.0;
+    float coreW = mix(0.008, 0.026, vnoise(p * 24.0 + vec2(9.1, 3.4))) * rimBias;
     float fibre = vnoise(p * 185.0) * 0.05 + vnoise(p * 420.0) * 0.03;
-    vec3 paperCore = vec3(0.984, 0.980, 0.965) - vec3(fibre * 0.65);
+    float paperCrease = (u_mode == 0) ? (snoise(p * 28.0 + vec2(p.y * 4.5, 2.1)) * 0.14 + vnoise(p * 9.0) * 0.08) : 0.0;
+    vec3 paperCore = vec3(0.915, 0.905, 0.885) - vec3(fibre * 0.75) + vec3(paperCrease);
     // Subtle dark edge right at the torn mouth
-    float mouthRim = smoothstep(0.0038, 0.0, dist);
-    paperCore *= mix(1.0, 0.84, mouthRim);
+    float mouthRim = smoothstep(0.0045, 0.0, dist);
+    paperCore *= mix(1.0, 0.76, mouthRim);
 
-    // Printed sky lifted lip shadow & crisp rim highlight just before the core
-    float lipShadow = 1.0 - 0.13 * (1.0 - smoothstep(coreW, coreW + 0.05, dist));
+    // Printed sky lifted lip shadow & crisp rim highlight just before the curl
+    float lipShadow = 1.0 - ((u_mode == 0) ? 0.22 : 0.13) * (1.0 - smoothstep(coreW, coreW + 0.055, dist));
     float lipHighlight = smoothstep(coreW + 0.011, coreW, dist) * 0.045;
     vec3 skyWithLip = clamp(skyCol * lipShadow + lipHighlight, 0.0, 1.0);
 
@@ -197,16 +198,17 @@ const FRAG_SRC = `
     // Hand cut-out overlay in hero mode
     if (u_mode == 0 && u_open > 0.45) {
       float handAppear = smoothstep(0.45, 0.88, u_open);
-      vec2 handCenter = holeCenter + vec2(0.045, -0.165 + 0.05 * (1.0 - u_handDrop));
-      vec2 handUv = (p - handCenter) / 0.5 + 0.5;
+      vec2 handCenter = holeCenter + vec2(0.018, -0.118 + 0.05 * (1.0 - u_handDrop));
+      float handScale = 0.54;
+      vec2 handUv = (p - handCenter) / handScale + 0.5;
 
-      // Soft cast shadow onto sky paper (offset slightly up-left)
-      vec2 shUv = (p - (handCenter + vec2(0.012, -0.014))) / 0.5 + 0.5;
+      // Soft cast shadow onto torn paper lip (offset slightly down-left)
+      vec2 shUv = (p - (handCenter + vec2(0.014, -0.016))) / handScale + 0.5;
       if (shUv.x >= 0.0 && shUv.x <= 1.0 && shUv.y >= 0.0 && shUv.y <= 1.0) {
         vec4 shSample = texture2D(u_hand, shUv);
         float shWristFade = 1.0 - smoothstep(1.05, 1.62, shUv.x + shUv.y);
         float shAlpha = shSample.a * shWristFade * handAppear * (1.0 - holeAlpha);
-        col *= 1.0 - 0.42 * shAlpha;
+        col *= 1.0 - 0.48 * shAlpha;
       }
 
       if (handUv.x >= 0.0 && handUv.x <= 1.0 && handUv.y >= 0.0 && handUv.y <= 1.0) {
@@ -214,8 +216,8 @@ const FRAG_SRC = `
         // Wrist enters top-right (handUv.x -> 1, handUv.y -> 1): melt smoothly into painting
         float wristFade = 1.0 - smoothstep(1.05, 1.62, handUv.x + handUv.y);
         float hAlpha = handSample.a * wristFade * handAppear;
-        // Inside hole shaded 62%, outside on paper 100% lit
-        float handLight = mix(1.0, 0.62, holeAlpha);
+        // Knuckles stay warmly lit across the torn paper lip
+        float handLight = mix(1.0, 0.84, holeAlpha);
         col = mix(col, handSample.rgb * handLight, hAlpha);
       }
     }
