@@ -273,10 +273,10 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             }}
             title="Search conversations"
             aria-label="Search conversations"
-            className={`w-[38px] h-[38px] border inline-flex items-center justify-center shrink-0 transition-colors ${
+            className={`w-[38px] h-[38px] rounded-lg border inline-flex items-center justify-center shrink-0 transition-colors ${
               searchOpen || searchQuery
-                ? 'border-[#2b8bf2] bg-[#20201e] text-[#f7f6f2]'
-                : 'border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2]'
+                ? 'border-[#2b8bf2] bg-[#1d1d1b] text-[#f7f6f2]'
+                : 'border-[#2d2d2a] bg-[#1d1d1b] text-[#a3a29a] hover:text-[#f7f6f2]'
             }`}
           >
             <Search className="w-4 h-4" />

@@ -250,6 +250,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const composerFileInputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const activeThread = useMemo(() => {
@@ -1223,11 +1224,22 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+                    <input
+                      ref={composerFileInputRef}
+                      type="file"
+                      accept=".txt,.md,.csv,.json,.pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleUploadFile(file);
+                        e.target.value = "";
+                      }}
+                    />
                     <button
                       type="button"
-                      onClick={() => setAddDocOpen(true)}
-                      title="Attach document"
-                      aria-label="Attach document"
+                      onClick={() => composerFileInputRef.current?.click()}
+                      title="Upload file"
+                      aria-label="Upload file"
                       className="w-8 h-8 rounded-lg hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors"
                     >
                       <Plus className="w-4 h-4" />
