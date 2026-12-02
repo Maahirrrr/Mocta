@@ -144,9 +144,55 @@ interface DialecticalEngineProps {
   fullPage?: boolean;
 }
 
+function getDynamicArenaHeadline(): string {
+  const now = new Date();
+  const hour = now.getHours();
+  let city = "your desk";
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const part = tz.split("/").pop()?.replace(/_/g, " ");
+    if (part) city = part;
+  } catch {
+    // fallback
+  }
+
+  const morning = [
+    "Morning clarity, zero politeness. What are you betting on today?",
+    `Before ${city} moves on, see which assumption breaks first.`,
+    "Fresh coffee won’t save a fragile thesis. Put it on the stand.",
+  ];
+  const afternoon = [
+    "{emptyHeadline}",
+    `Midday in ${city}—let’s audit what you’re still avoiding.`,
+    "Polite feedback is expensive. Get the unvarnished counter-case.",
+  ];
+  const evening = [
+    "End the day with truth, not comfort. State your thesis.",
+    `Evening in ${city}. Which belief are you still protecting?`,
+    "If your plan can’t survive five minutes here, it won’t survive the market.",
+  ];
+  const lateNight = [
+    "Midnight conviction feels invincible. Let’s test if it survives daylight.",
+    "Late-night breakthroughs love flattery. Put yours under cross-examination.",
+    `Still awake in ${city}? Stress-test the idea before morning.`,
+  ];
+
+  const pool =
+    hour >= 5 && hour < 12
+      ? morning
+      : hour >= 12 && hour < 17
+      ? afternoon
+      : hour >= 17 && hour < 22
+      ? evening
+      : lateNight;
+
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   fullPage = false,
 }) => {
+  const [emptyHeadline] = useState(() => getDynamicArenaHeadline());
   const { setTurns: syncContextTurns, setSnapshot: syncContextSnapshot } =
     useEngineSession();
 
@@ -912,7 +958,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   <div className="my-auto py-6 space-y-6">
                     <div className="space-y-2 text-center max-w-[44ch] mx-auto">
                       <h1 className="font-serif-editorial text-[clamp(26px,3vw,38px)] leading-[1.04] tracking-[-0.03em] text-[var(--text)]">
-                        Your ideas don’t need a supporter. They need an opponent.
+                        {emptyHeadline}
                       </h1>
                     </div>
                   </div>
