@@ -85,7 +85,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     >
       <div className="w-full max-w-[760px] h-[540px] max-h-[86vh] flex overflow-hidden rounded-2xl bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] shadow-2xl">
         {/* Left Navigation */}
-        <aside className="w-44 sm:w-52 shrink-0 border-r border-[#2d2d2a] bg-[#141413] p-3 flex flex-col gap-2">
+        <aside className="rounded-lg w-44 sm:w-52 shrink-0 border-r border-[#2d2d2a] bg-[#141413] p-3 flex flex-col gap-2">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-[#a3a29a] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -424,9 +424,9 @@ Never flatter or soften criticism. Hold your own uncompromising viewpoint honest
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[460px] bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] p-5 space-y-4"
+        className="rounded-2xl shadow-2xl w-full max-w-[460px] bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] p-5 space-y-4"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#2d2d2a]">
+        <div className="rounded-lg flex items-center justify-between pb-3 border-b border-[#2d2d2a]">
           <div className="flex items-center gap-2">
             <UserPlus className="w-4 h-4 text-[#2b8bf2]" aria-hidden="true" />
             <h3 id="mocta-char-title" className="text-[15.5px] font-semibold">
@@ -437,7 +437,7 @@ Never flatter or soften criticism. Hold your own uncompromising viewpoint honest
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-9 h-9 inline-flex items-center justify-center border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2]"
+            className="rounded-lg w-9 h-9 inline-flex items-center justify-center border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -454,7 +454,7 @@ Never flatter or soften criticism. Hold your own uncompromising viewpoint honest
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Chanakya"
-            className="w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[15px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+            className="rounded-lg w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[15px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
           />
         </div>
 
@@ -469,7 +469,7 @@ Never flatter or soften criticism. Hold your own uncompromising viewpoint honest
               value={era}
               onChange={(e) => setEra(e.target.value)}
               placeholder="e.g. Arthashastra"
-              className="w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+              className="rounded-lg w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
             />
           </div>
           <div>
@@ -482,7 +482,7 @@ Never flatter or soften criticism. Hold your own uncompromising viewpoint honest
               value={methodTag}
               onChange={(e) => setMethodTag(e.target.value)}
               placeholder="e.g. Leverage"
-              className="w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+              className="rounded-lg w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
             />
           </div>
         </div>
@@ -498,7 +498,7 @@ Never flatter or soften criticism. Hold your own uncompromising viewpoint honest
             value={behaviors}
             onChange={(e) => setBehaviors(e.target.value)}
             placeholder="What they attack, value, and demand proof for..."
-            className="w-full bg-[#111110] border border-[#2d2d2a] p-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+            className="rounded-lg w-full bg-[#111110] border border-[#2d2d2a] p-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
           />
         </div>
 
@@ -506,14 +506,14 @@ Never flatter or soften criticism. Hold your own uncompromising viewpoint honest
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] px-4 border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] text-[13.5px]"
+            className="rounded-lg min-h-[40px] px-4 border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] text-[13.5px]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!name.trim() || !behaviors.trim()}
-            className="min-h-[40px] px-5 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[13.5px] font-medium disabled:opacity-50"
+            className="rounded-lg min-h-[40px] px-5 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[13.5px] font-medium disabled:opacity-50"
           >
             Save
           </button>
@@ -561,9 +561,9 @@ export const AddDocModal: React.FC<AddDocModalProps> = ({ open, onClose, onAddDo
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[480px] bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] p-5 space-y-4"
+        className="rounded-2xl shadow-2xl w-full max-w-[480px] bg-[#171716] border border-[#2d2d2a] text-[#f7f6f2] p-5 space-y-4"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#2d2d2a]">
+        <div className="rounded-lg flex items-center justify-between pb-3 border-b border-[#2d2d2a]">
           <h3 id="mocta-doc-title" className="text-[15.5px] font-semibold">
             Attach Note
           </h3>
@@ -571,7 +571,7 @@ export const AddDocModal: React.FC<AddDocModalProps> = ({ open, onClose, onAddDo
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-9 h-9 inline-flex items-center justify-center border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2]"
+            className="rounded-lg w-9 h-9 inline-flex items-center justify-center border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -587,7 +587,7 @@ export const AddDocModal: React.FC<AddDocModalProps> = ({ open, onClose, onAddDo
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Pitch_Spec.md"
-            className="w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+            className="rounded-lg w-full min-h-[40px] bg-[#111110] border border-[#2d2d2a] px-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
           />
         </div>
 
@@ -602,7 +602,7 @@ export const AddDocModal: React.FC<AddDocModalProps> = ({ open, onClose, onAddDo
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Paste metrics, assumptions, or context..."
-            className="w-full bg-[#111110] border border-[#2d2d2a] p-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+            className="rounded-lg w-full bg-[#111110] border border-[#2d2d2a] p-3 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
           />
         </div>
 
@@ -610,14 +610,14 @@ export const AddDocModal: React.FC<AddDocModalProps> = ({ open, onClose, onAddDo
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] px-4 border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] text-[13.5px]"
+            className="rounded-lg min-h-[40px] px-4 border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] text-[13.5px]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!content.trim()}
-            className="min-h-[40px] px-5 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[13.5px] font-medium disabled:opacity-50"
+            className="rounded-lg min-h-[40px] px-5 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[13.5px] font-medium disabled:opacity-50"
           >
             Attach
           </button>

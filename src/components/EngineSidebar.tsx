@@ -165,7 +165,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
                 setEditingId(null);
               }
             }}
-            className="flex-1 min-w-0 bg-[#111110] border border-[#2b8bf2] px-2 py-1 text-[13px] text-[#f7f6f2] focus:outline-none"
+            className="rounded-lg flex-1 min-w-0 bg-[#111110] border border-[#2b8bf2] px-2 py-1 text-[13px] text-[#f7f6f2] focus:outline-none"
           />
         ) : (
           <button
@@ -313,7 +313,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search conversations…"
               aria-label="Search conversations"
-              className="w-full h-[34px] bg-[#111110] border border-[#2d2d2a] px-2.5 pr-7 text-[13px] text-[#f7f6f2] placeholder:text-[#a3a29a] focus:outline-none focus:border-[#2b8bf2]"
+              className="rounded-lg w-full h-[34px] bg-[#111110] border border-[#2d2d2a] px-2.5 pr-7 text-[13px] text-[#f7f6f2] placeholder:text-[#a3a29a] focus:outline-none focus:border-[#2b8bf2]"
             />
             {searchQuery && (
               <button
@@ -434,7 +434,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 title="Upload document"
                 aria-label="Upload project document"
-                className="px-2 py-1 text-[12px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
+                className="rounded-lg px-2 py-1 text-[12px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
               >
                 <Upload className="w-3 h-3" />
                 <span>File</span>
@@ -442,7 +442,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               <button
                 type="button"
                 onClick={onOpenAddDocModal}
-                className="px-2 py-1 text-[12px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]"
+                className="rounded-lg px-2 py-1 text-[12px] border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2]"
               >
                 + Note
               </button>
@@ -483,7 +483,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
       </div>
 
       {/* Bottom Controls */}
-      <div className="p-2 border-t border-[#2d2d2a]/60 space-y-0.5 bg-[#141413] shrink-0">
+      <div className="rounded-lg p-2 border-t border-[#2d2d2a]/60 space-y-0.5 bg-[#141413] shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -533,7 +533,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           onClick={onToggleCollapse}
           title="Expand sidebar"
           aria-label="Expand sidebar"
-          className="w-9 h-9 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center justify-center"
+          className="rounded-lg w-9 h-9 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] inline-flex items-center justify-center"
         >
           <PanelLeftOpen className="w-4 h-4" />
         </button>
@@ -542,7 +542,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           onClick={onNewChat}
           title="New Chat (N)"
           aria-label="New Chat"
-          className="w-9 h-9 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#2b8bf2] inline-flex items-center justify-center"
+          className="rounded-lg w-9 h-9 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] text-[#2b8bf2] inline-flex items-center justify-center"
         >
           <Plus className="w-4 h-4" />
         </button>
@@ -555,7 +555,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           }}
           title="Search conversations"
           aria-label="Search conversations"
-          className="w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
+          className="rounded-lg w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -564,7 +564,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           onClick={onOpenAddDocModal}
           title="Attach document note"
           aria-label="Attach document note"
-          className="w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
+          className="rounded-lg w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
         >
           <FileText className="w-4 h-4" />
         </button>
@@ -576,7 +576,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           onClick={onOpenAddCharacter}
           title="Custom Personas"
           aria-label="Custom Personas"
-          className="w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
+          className="rounded-lg w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
         >
           <UserPlus className="w-4 h-4" />
         </button>
@@ -585,7 +585,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           onClick={onOpenSettings}
           title="Settings"
           aria-label="Settings"
-          className="w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
+          className="rounded-lg w-9 h-9 border border-[#2d2d2a] bg-[#171716] hover:bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center"
         >
           <KeyRound className="w-4 h-4" />
         </button>
@@ -613,7 +613,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           />
           <aside
             aria-label="Mobile workspace sidebar"
-            className="relative z-10 w-[86vw] max-w-[300px] h-full border-r border-[#2d2d2a]"
+            className="rounded-lg relative z-10 w-[86vw] max-w-[300px] h-full border-r border-[#2d2d2a]"
           >
             {expandedBody}
           </aside>
