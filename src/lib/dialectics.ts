@@ -830,18 +830,37 @@ async function callProviderWithSystem(params: {
   }
 
   if (detectedProvider === 'groq') {
-    const resp = await callOpenAICompatibleEndpoint({
-      url: 'https://api.groq.com/openai/v1/chat/completions',
-      apiKey: activeKey,
-      model: chosenModel,
-      temperature: clampedTemp,
-      maxTokens,
-      systemMsg,
-      messages,
-      providerLabel: 'Groq',
-      signal,
-    });
-    return resp.content;
+    try {
+      const resp = await callOpenAICompatibleEndpoint({
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKey: activeKey,
+        model: chosenModel,
+        temperature: clampedTemp,
+        maxTokens,
+        systemMsg,
+        messages,
+        providerLabel: 'Groq',
+        signal,
+      });
+      return resp.content;
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      if (chosenModel !== 'openai/gpt-oss-120b' && (status === 404 || status === 400)) {
+        const fallbackResp = await callOpenAICompatibleEndpoint({
+          url: 'https://api.groq.com/openai/v1/chat/completions',
+          apiKey: activeKey,
+          model: 'openai/gpt-oss-120b',
+          temperature: clampedTemp,
+          maxTokens,
+          systemMsg,
+          messages,
+          providerLabel: 'Groq Fallback',
+          signal,
+        });
+        return fallbackResp.content;
+      }
+      throw err;
+    }
   }
 
   if (detectedProvider === 'gemini') {

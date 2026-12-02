@@ -29,8 +29,15 @@ export const AVAILABLE_MODELS: ModelOption[] = [
     isFreeTier: true,
   },
   {
-    id: 'llama-3.3-70b-versatile',
-    label: 'Llama 3.3 70B (Groq)',
+    id: 'openai/gpt-oss-120b',
+    label: 'GPT-OSS 120B (Groq)',
+    provider: 'groq',
+    tierNote: 'Free · Fast Reasoning',
+    isFreeTier: true,
+  },
+  {
+    id: 'qwen/qwen3.8-27b',
+    label: 'Qwen 3.8 27B (Groq)',
     provider: 'groq',
     tierNote: 'Free · Ultra-Fast',
     isFreeTier: true,
