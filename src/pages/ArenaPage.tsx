@@ -18,30 +18,30 @@ export const ArenaPage: React.FC = () => {
           </Link>
         </div>
 
-        <nav aria-label="Primary links" className="flex items-center gap-5 text-[14px]">
+        <nav aria-label="Primary links" className="flex items-center gap-1 text-[13px]">
           <Link
             to="/engines"
-            className="hidden md:inline-flex text-[#a3a29a] hover:text-[#f7f6f2] transition-colors py-1.5"
+            className="hidden md:inline-flex px-2.5 py-1.5 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
           >
             Engines
           </Link>
           <Link
             to="/pricing"
-            className="hidden md:inline-flex text-[#a3a29a] hover:text-[#f7f6f2] transition-colors py-1.5"
+            className="hidden md:inline-flex px-2.5 py-1.5 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
           >
             Pricing
           </Link>
           <Link
             to="/compliance"
-            className="hidden sm:inline-flex text-[#a3a29a] hover:text-[#f7f6f2] transition-colors py-1.5"
+            className="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
           >
             Compliance
           </Link>
           <Link
             to="/"
-            className="h-[34px] px-3 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
+            className="ml-2 h-8 px-3 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#a3a29a]" aria-hidden="true" />
             <span>Home</span>
           </Link>
         </nav>
