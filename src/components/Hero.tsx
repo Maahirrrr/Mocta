@@ -56,7 +56,7 @@ export const Hero: React.FC = () => {
       {/* Top floating Nav */}
       <header className="absolute top-[max(14px,env(safe-area-inset-top))] left-[max(14px,env(safe-area-inset-left))] right-[max(14px,env(safe-area-inset-right))] z-30 flex items-center justify-between gap-2 sm:gap-3 pointer-events-none">
         <div className="relative pointer-events-auto">
-          <div className="w-[min(344px,54vw)] max-[859px]:w-[min(220px,50vw)] max-[639px]:w-[min(176px,48vw)] h-[52px] max-[859px]:h-[48px] bg-[#171716] border border-[#2d2d2a] flex items-center justify-between pl-[14px] sm:pl-[18px] pr-[3px]">
+          <div className="rounded-lg w-[min(344px,54vw)] max-[859px]:w-[min(220px,50vw)] max-[639px]:w-[min(176px,48vw)] h-[52px] max-[859px]:h-[48px] bg-[#171716] border border-[#2d2d2a] flex items-center justify-between pl-[14px] sm:pl-[18px] pr-[3px]">
             <Link
               to="/"
               aria-label="Mocta home"
@@ -70,7 +70,7 @@ export const Hero: React.FC = () => {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="sky-menu-btn w-[46px] h-[46px] max-[859px]:w-[44px] max-[859px]:h-[44px] bg-[#2b8bf2] hover:bg-[#1f78dc] transition-colors duration-200 flex flex-col items-center justify-center gap-[5px] shrink-0"
+              className="rounded-lg sky-menu-btn w-[46px] h-[46px] max-[859px]:w-[44px] max-[859px]:h-[44px] bg-[#2b8bf2] hover:bg-[#1f78dc] transition-colors duration-200 flex flex-col items-center justify-center gap-[5px] shrink-0"
             >
               <span className="line-top block w-[18px] h-[1.5px] bg-[#ffffff]" />
               <span className="line-bot block w-[18px] h-[1.5px] bg-[#ffffff]" />
@@ -81,20 +81,20 @@ export const Hero: React.FC = () => {
             <nav
               aria-label="Full site navigation"
               data-lenis-prevent
-              className="absolute left-0 top-[calc(100%+6px)] w-[min(344px,92vw)] max-h-[calc(100svh-84px)] overflow-y-auto bg-[#171716] border border-[#2d2d2a] p-3 sm:p-4 flex flex-col gap-1 z-40 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"
+              className="rounded-lg absolute left-0 top-[calc(100%+6px)] w-[min(344px,92vw)] max-h-[calc(100svh-84px)] overflow-y-auto bg-[#171716] border border-[#2d2d2a] p-3 sm:p-4 flex flex-col gap-1 z-40 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"
             >
               {routeLinks.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
-                  className="px-3 py-2.5 min-h-[44px] text-[15px] font-medium text-[#f7f6f2] hover:bg-[#20201e] hover:text-[#2b8bf2] transition-colors duration-150 flex items-center justify-between"
+                  className="rounded-lg px-3 py-2.5 min-h-[44px] text-[15px] font-medium text-[#f7f6f2] hover:bg-[#1a1a18] hover:text-[#2b8bf2] transition-colors duration-150 flex items-center justify-between"
                 >
                   <span>{item.label}</span>
                   <span className="text-[#a3a29a] text-[14px]">-&gt;</span>
                 </Link>
               ))}
-              <div className="mt-2 pt-2.5 border-t border-[#2d2d2a] flex flex-wrap items-center justify-between gap-2 px-3 text-[14px] text-[#a3a29a]">
+              <div className="rounded-lg mt-2 pt-2.5 border-t border-[#2d2d2a] flex flex-wrap items-center justify-between gap-2 px-3 text-[14px] text-[#a3a29a]">
                 <Link to="/privacy" onClick={() => setMenuOpen(false)} className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">
                   Privacy
                 </Link>
@@ -125,7 +125,7 @@ export const Hero: React.FC = () => {
           </Link>
           <Link
             to="/engine"
-            className="h-[52px] max-[859px]:h-[48px] px-[24px] max-[639px]:px-[14px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
+            className="rounded-lg h-[52px] max-[859px]:h-[48px] px-[24px] max-[639px]:px-[14px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
           >
             <span className="hidden sm:inline">Stress-test thinking</span>
             <span className="sm:hidden">Test Thesis</span>

@@ -102,7 +102,7 @@ export const CtaFooter: React.FC = () => {
 
             <Link
               to="/engine"
-              className="pointer-events-auto self-start sm:self-end h-[52px] px-[32px] bg-[#171716] border border-[#2d2d2a] hover:bg-[#2b8bf2] hover:border-[#2b8bf2] text-[#f7f6f2] hover:text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
+              className="rounded-lg pointer-events-auto self-start sm:self-end h-[52px] px-[32px] bg-[#171716] border border-[#2d2d2a] hover:bg-[#2b8bf2] hover:border-[#2b8bf2] text-[#f7f6f2] hover:text-[#ffffff] text-[16px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap"
             >
               Open Live Engine
             </Link>
@@ -112,7 +112,7 @@ export const CtaFooter: React.FC = () => {
 
       {/* Footer Waitlist + Links + Monumental White MOCTA Wordmark */}
       <div className="sheet-pad">
-        <div className="mb-10 p-5 md:p-6 border border-[#2d2d2a] bg-[#20201e] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="rounded-xl mb-10 p-5 md:p-6 border border-[#2d2d2a] bg-[#1a1a18] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="shrink-0 max-w-[30ch]">
             <span className="text-[16px] font-medium text-[#f7f6f2] block mb-1">
               Follow MOCTA’s launch
@@ -126,7 +126,7 @@ export const CtaFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#2d2d2a] text-[14px]">
+        <div className="rounded-xl grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#2d2d2a] text-[14px]">
           <div className="col-span-1 md:col-span-3 flex flex-col gap-0.5">
             <span className="font-semibold text-[#f7f6f2] mb-1">Product</span>
             <Link to="/" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">

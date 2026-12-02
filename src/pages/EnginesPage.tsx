@@ -63,7 +63,7 @@ export const EnginesPage: React.FC = () => {
           {FIVE_ENGINES.map((eng) => (
             <div
               key={eng.num}
-              className="border border-[#2d2d2a] bg-[#20201e] p-6 flex flex-col justify-between gap-4"
+              className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-6 flex flex-col justify-between gap-4"
             >
               <div>
                 <span className="text-[14px] text-[#2b8bf2] font-medium tabular block mb-2">
@@ -76,7 +76,7 @@ export const EnginesPage: React.FC = () => {
                   {eng.summary}
                 </p>
               </div>
-              <p className="text-[14px] text-[#f7f6f2] pt-3 border-t border-[#2d2d2a]">
+              <p className="rounded-lg text-[14px] text-[#f7f6f2] pt-3 border-t border-[#2d2d2a]">
                 {eng.output}
               </p>
             </div>
@@ -84,7 +84,7 @@ export const EnginesPage: React.FC = () => {
         </div>
 
         {/* Three Strict Classifications */}
-        <div className="border border-[#2d2d2a] bg-[#171716] p-6 md:p-8 mb-16">
+        <div className="rounded-xl border border-[#2d2d2a] bg-[#171716] p-6 md:p-8 mb-16">
           <h2 className="font-serif-editorial text-[clamp(26px,3.2vw,32px)] text-[#f7f6f2] mb-2">
             Three strict critique classifications
           </h2>
@@ -93,21 +93,21 @@ export const EnginesPage: React.FC = () => {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="border border-[#2d2d2a] bg-[#20201e] p-5">
+            <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-5">
               <span className="text-[14px] text-[#2b8bf2] font-medium block mb-1">01 · Reasoning</span>
               <h3 className="text-[17px] font-medium text-[#f7f6f2] mb-2">Logical flaw</h3>
               <p className="text-[14px] text-[#a3a29a]">
                 An argument does not follow validly from its stated premises.
               </p>
             </div>
-            <div className="border border-[#2d2d2a] bg-[#20201e] p-5">
+            <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-5">
               <span className="text-[14px] text-[#2b8bf2] font-medium block mb-1">02 · Factual Proof</span>
               <h3 className="text-[17px] font-medium text-[#f7f6f2] mb-2">Evidence gap</h3>
               <p className="text-[14px] text-[#a3a29a]">
                 An empirical assertion lacks primary evidence or validation tests.
               </p>
             </div>
-            <div className="border border-[#2d2d2a] bg-[#20201e] p-5">
+            <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-5">
               <span className="text-[14px] text-[#2b8bf2] font-medium block mb-1">03 · Pattern Check</span>
               <h3 className="text-[17px] font-medium text-[#f7f6f2] mb-2">Cognitive bias</h3>
               <p className="text-[14px] text-[#a3a29a]">
@@ -126,7 +126,7 @@ export const EnginesPage: React.FC = () => {
 
         {/* Product Scope Strategy */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-          <div className="border border-[#2b8bf2]/60 bg-[#20201e] p-6 flex flex-col justify-between gap-4">
+          <div className="rounded-xl border border-[#2b8bf2]/60 bg-[#1a1a18] p-6 flex flex-col justify-between gap-4">
             <div>
               <span className="text-[14px] text-[#2b8bf2] font-medium block mb-2">
                 INITIAL FOCUS · LAUNCH WEDGE
@@ -140,14 +140,14 @@ export const EnginesPage: React.FC = () => {
             </div>
             <Link
               to="/engine"
-              className="self-start min-h-[44px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-5 py-2.5 text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors"
+              className="rounded-lg self-start min-h-[44px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-5 py-2.5 text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors"
             >
               <span>Test a Founder Thesis</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="border border-[#2d2d2a] bg-[#20201e] p-6 flex flex-col justify-between gap-4">
+          <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-6 flex flex-col justify-between gap-4">
             <div>
               <span className="text-[14px] text-[#a3a29a] font-medium block mb-2">
                 LONG-TERM HORIZON
@@ -161,7 +161,7 @@ export const EnginesPage: React.FC = () => {
             </div>
             <Link
               to="/pricing"
-              className="self-start min-h-[44px] inline-flex items-center border border-[#2d2d2a] hover:border-[#2b8bf2] text-[#f7f6f2] px-5 py-2.5 text-[14.5px] font-medium transition-colors"
+              className="rounded-lg self-start min-h-[44px] inline-flex items-center border border-[#2d2d2a] hover:border-[#2b8bf2] text-[#f7f6f2] px-5 py-2.5 text-[14.5px] font-medium transition-colors"
             >
               Read Development Roadmap -&gt;
             </Link>

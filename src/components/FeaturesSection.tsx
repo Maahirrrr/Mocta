@@ -178,7 +178,7 @@ export const FeaturesSection: React.FC = () => {
     <section
       id="features"
       aria-label="Mocta Reasoning Lenses"
-      className="w-full py-[clamp(64px,8vw,120px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
+      className="rounded-lg w-full py-[clamp(64px,8vw,120px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
     >
       <div className="sheet-pad grid grid-cols-1 min-[860px]:grid-cols-[1fr_43.5%] gap-10 min-[860px]:gap-[clamp(32px,4.5vw,76px)] items-stretch">
         {/* Clean Classical Sculpture Collage (no fake overlay bars) */}
@@ -190,7 +190,7 @@ export const FeaturesSection: React.FC = () => {
           onMouseLeave={handleVisualLeave}
           className="order-first min-[860px]:order-last relative w-full min-[860px]:min-h-[clamp(340px,37.5vw,540px)] flex items-end"
         >
-          <div className="relative w-full h-full aspect-[5/4] min-[860px]:aspect-auto min-[860px]:min-h-[clamp(340px,37.5vw,540px)] overflow-hidden bg-[#111110] border border-[#2d2d2a]">
+          <div className="rounded-lg relative w-full h-full aspect-[5/4] min-[860px]:aspect-auto min-[860px]:min-h-[clamp(340px,37.5vw,540px)] overflow-hidden bg-[#111110] border border-[#2d2d2a]">
             <img
               ref={imgRef}
               src={SKY_ASSETS.statues}
@@ -218,7 +218,7 @@ export const FeaturesSection: React.FC = () => {
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               data-lenis-prevent
-              className="relative w-full max-w-[640px] sm:h-[52px] bg-[#2b8bf2] p-[6px] flex sm:grid sm:grid-cols-5 gap-1.5 sm:gap-0 overflow-x-auto snap-x snap-mandatory mb-[clamp(28px,3.6vw,48px)]"
+              className="rounded-xl relative w-full max-w-[640px] sm:h-[52px] bg-[#2b8bf2] p-[6px] flex sm:grid sm:grid-cols-5 gap-1.5 sm:gap-0 overflow-x-auto snap-x snap-mandatory mb-[clamp(28px,3.6vw,48px)]"
               role="tablist"
               aria-label="MOCTA reasoning frameworks"
             >

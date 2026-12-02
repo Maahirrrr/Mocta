@@ -56,7 +56,7 @@ export const EngineShowcaseSection: React.FC = () => {
     <section
       id="engine"
       aria-labelledby="arena-portal-heading"
-      className="w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
+      className="rounded-lg w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
     >
       <div className="sheet-pad">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -74,14 +74,14 @@ export const EngineShowcaseSection: React.FC = () => {
             <div className="pt-1 flex flex-wrap items-center gap-3">
               <Link
                 to="/engine"
-                className="min-h-[48px] px-6 py-3 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[15px] font-medium inline-flex items-center gap-2 transition-colors"
+                className="rounded-lg min-h-[48px] px-6 py-3 bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] text-[15px] font-medium inline-flex items-center gap-2 transition-colors"
               >
                 <span>Open Arena</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/engines"
-                className="min-h-[48px] px-5 py-3 border border-[#2d2d2a] bg-[#20201e] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[15px] font-medium inline-flex items-center transition-colors"
+                className="rounded-lg min-h-[48px] px-5 py-3 border border-[#2d2d2a] bg-[#1a1a18] hover:border-[#f7f6f2]/40 text-[#f7f6f2] text-[15px] font-medium inline-flex items-center transition-colors"
               >
                 9 Philosophers
               </Link>
@@ -96,13 +96,13 @@ export const EngineShowcaseSection: React.FC = () => {
               defaultOpen={true}
             />
 
-            <div className="border border-[#2d2d2a] divide-y divide-[#2d2d2a] bg-[#1b1b19]">
+            <div className="rounded-xl border border-[#2d2d2a] divide-y divide-[#2d2d2a] bg-[#1b1b19]">
               {QUICK_THESES.map((item) => (
                 <button
                   key={item.label}
                   type="button"
                   onClick={() => launchWithPrompt(item.label, item.text)}
-                  className="w-full min-h-[46px] px-4 py-3 hover:bg-[#20201e] text-left text-[14.5px] text-[#f7f6f2] flex items-center justify-between gap-3 transition-colors"
+                  className="rounded-lg w-full min-h-[46px] px-4 py-3 hover:bg-[#1a1a18] text-left text-[14.5px] text-[#f7f6f2] flex items-center justify-between gap-3 transition-colors"
                 >
                   <span>{item.label}</span>
                   <ArrowUpRight className="w-4 h-4 text-[#2b8bf2] shrink-0" aria-hidden="true" />

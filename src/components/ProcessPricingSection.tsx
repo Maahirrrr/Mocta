@@ -35,7 +35,7 @@ export const ProcessPricingSection: React.FC = () => {
     <section
       id="pricing"
       aria-labelledby="pricing-heading"
-      className="w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
+      className="rounded-lg w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
     >
       <div className="sheet-pad">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start mb-10">
@@ -60,7 +60,7 @@ export const ProcessPricingSection: React.FC = () => {
           {/* Two-card layout: Free + Pro (Coming soon) */}
           <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Free Card */}
-            <div className="border border-[#2d2d2a] bg-[#20201e] p-6 md:p-7 flex flex-col justify-between gap-6">
+            <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-6 md:p-7 flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-baseline justify-between gap-2 mb-3">
                   <h3 className="text-[17px] font-medium text-[#f7f6f2]">Free</h3>
@@ -92,7 +92,7 @@ export const ProcessPricingSection: React.FC = () => {
               <a
                 href="#/engine"
                 onClick={handleStartFreeClick}
-                className="w-full min-h-[48px] border border-[#2d2d2a] bg-[#171716] hover:border-[#2b8bf2] text-[#f7f6f2] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
+                className="rounded-lg w-full min-h-[48px] border border-[#2d2d2a] bg-[#171716] hover:border-[#2b8bf2] text-[#f7f6f2] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
               >
                 <span>Start free</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -100,7 +100,7 @@ export const ProcessPricingSection: React.FC = () => {
             </div>
 
             {/* Pro Card */}
-            <div className="border border-[#2b8bf2] bg-[#20201e] p-6 md:p-7 flex flex-col justify-between gap-6">
+            <div className="rounded-xl border border-[#2b8bf2] bg-[#1a1a18] p-6 md:p-7 flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-baseline justify-between gap-2 mb-3">
                   <h3 className="text-[17px] font-medium text-[#f7f6f2]">Pro</h3>
@@ -133,7 +133,7 @@ export const ProcessPricingSection: React.FC = () => {
                 type="button"
                 onClick={() => setWaitlistOpen((prev) => !prev)}
                 aria-expanded={waitlistOpen}
-                className="w-full min-h-[48px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
+                className="rounded-lg w-full min-h-[48px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors"
               >
                 <span>Join the waitlist</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -147,7 +147,7 @@ export const ProcessPricingSection: React.FC = () => {
           <div
             id="pricing-waitlist-anchor"
             data-ui
-            className="border border-[#2b8bf2]/60 bg-[#20201e] p-6 md:p-8 flex flex-col gap-4"
+            className="rounded-xl border border-[#2b8bf2]/60 bg-[#1a1a18] p-6 md:p-8 flex flex-col gap-4"
           >
             <div>
               <h3 className="text-[16px] font-medium text-[#f7f6f2] mb-1">

@@ -15,7 +15,7 @@ export const CapabilitiesSection: React.FC = () => {
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
+      className="rounded-lg w-full py-[clamp(56px,7vw,96px)] text-[#f7f6f2] border-t border-[#2d2d2a]"
     >
       <div className="sheet-pad">
         <div className="grid grid-cols-1 min-[860px]:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -31,8 +31,8 @@ export const CapabilitiesSection: React.FC = () => {
               MOCTA refuses to label every disagreement a bias—and refuses to force debate when your evidence genuinely holds.
             </p>
 
-            <div className="border-t border-[#2d2d2a] mt-1">
-              <div className="py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
+            <div className="rounded-lg border-t border-[#2d2d2a] mt-1">
+              <div className="rounded-lg py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
                 <div>
                   <span className="text-[15.5px] font-medium text-[#f7f6f2] block">
                     Logical flaw
@@ -44,7 +44,7 @@ export const CapabilitiesSection: React.FC = () => {
                 <span className="text-[14px] text-[#2b8bf2] font-medium shrink-0">Class 01</span>
               </div>
 
-              <div className="py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
+              <div className="rounded-lg py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
                 <div>
                   <span className="text-[15.5px] font-medium text-[#f7f6f2] block">
                     Evidence gap
@@ -56,7 +56,7 @@ export const CapabilitiesSection: React.FC = () => {
                 <span className="text-[14px] text-[#2b8bf2] font-medium shrink-0">Class 02</span>
               </div>
 
-              <div className="py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
+              <div className="rounded-lg py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
                 <div>
                   <span className="text-[15.5px] font-medium text-[#f7f6f2] block">
                     Cognitive bias (observed pattern)
@@ -68,7 +68,7 @@ export const CapabilitiesSection: React.FC = () => {
                 <span className="text-[14px] text-[#2b8bf2] font-medium shrink-0">Class 03</span>
               </div>
 
-              <div className="py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
+              <div className="rounded-lg py-4 border-b border-[#2d2d2a] flex items-baseline justify-between gap-4">
                 <div>
                   <span className="text-[15.5px] font-medium text-[#f7f6f2] block">
                     “Your thesis survived this examination.”
@@ -84,8 +84,8 @@ export const CapabilitiesSection: React.FC = () => {
 
           {/* Right: Live Session Metrics Computed Directly from Active Chat */}
           <div data-reveal style={{ ['--rd' as string]: '90ms' }} className="min-[860px]:col-span-6">
-            <div data-ui className="border border-[#2d2d2a] bg-[#20201e] p-6 md:p-8 flex flex-col gap-6">
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#2d2d2a]">
+            <div data-ui className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-6 md:p-8 flex flex-col gap-6">
+              <div className="rounded-lg flex items-center justify-between gap-4 pb-4 border-b border-[#2d2d2a]">
                 <span className="text-[15px] font-medium text-[#f7f6f2]">
                   Active Session Telemetry
                 </span>
@@ -121,21 +121,21 @@ export const CapabilitiesSection: React.FC = () => {
                 </div>
               </div>
 
-              <p className="text-[14.5px] text-[#a3a29a] leading-relaxed border-t border-[#2d2d2a] pt-4">
+              <p className="rounded-lg text-[14.5px] text-[#a3a29a] leading-relaxed border-t border-[#2d2d2a] pt-4">
                 Computed directly from the active conversation in the workspace above—never static mock percentages.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link
                   to="/engine"
-                  className="flex-1 min-h-[48px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors duration-150"
+                  className="rounded-lg flex-1 min-h-[48px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-between transition-colors duration-150"
                 >
                   <span>Open Arena</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/engines"
-                  className="min-h-[48px] border border-[#2d2d2a] bg-[#171716] hover:bg-[#282825] text-[#f7f6f2] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-center transition-colors"
+                  className="rounded-lg min-h-[48px] border border-[#2d2d2a] bg-[#171716] hover:bg-[#282825] text-[#f7f6f2] py-3 px-5 text-[15px] font-medium inline-flex items-center justify-center transition-colors"
                 >
                   Architecture Docs
                 </Link>

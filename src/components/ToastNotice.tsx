@@ -26,7 +26,7 @@ export const ToastNotice: React.FC<ToastNoticeProps> = ({ toasts, onDismiss }) =
           <div
             key={t.id}
             role="status"
-            className="pointer-events-auto bg-[#171716] border border-[#2d2d2a] px-3.5 py-2.5 text-[13.5px] text-[#f7f6f2] flex items-center justify-between gap-3 transition-all duration-200"
+            className="rounded-lg pointer-events-auto bg-[#171716] border border-[#2d2d2a] px-3.5 py-2.5 text-[13.5px] text-[#f7f6f2] flex items-center justify-between gap-3 transition-all duration-200"
           >
             <div className="flex items-center gap-2 min-w-0">
               {tone === 'success' ? (

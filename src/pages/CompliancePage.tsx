@@ -20,7 +20,7 @@ export const CompliancePage: React.FC = () => {
         </div>
 
         {/* Section 1: EU AI Act */}
-        <section className="mb-12 border border-[#2d2d2a] bg-[#20201e] p-6 md:p-8">
+        <section className="rounded-xl mb-12 border border-[#2d2d2a] bg-[#1a1a18] p-6 md:p-8">
           <h2 className="font-serif-editorial text-[30px] text-[#f7f6f2] mb-4">
             1. EU AI Act — Regulation (EU) 2024/1689
           </h2>
@@ -66,7 +66,7 @@ export const CompliancePage: React.FC = () => {
         </section>
 
         {/* Section 2: India AI Framework */}
-        <section className="mb-12 border border-[#2d2d2a] bg-[#20201e] p-6 md:p-8">
+        <section className="rounded-xl mb-12 border border-[#2d2d2a] bg-[#1a1a18] p-6 md:p-8">
           <h2 className="font-serif-editorial text-[30px] text-[#f7f6f2] mb-4">
             2. India AI Governance, IT Rules &amp; DPDPA 2023
           </h2>
@@ -115,7 +115,7 @@ export const CompliancePage: React.FC = () => {
         </section>
 
         {/* Honest Model Architecture Disclosure */}
-        <section className="border border-[#2d2d2a] bg-[#171716] p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <section className="rounded-xl border border-[#2d2d2a] bg-[#171716] p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="max-w-[58ch]">
             <h2 className="font-serif-editorial text-[26px] text-[#f7f6f2] mb-2">
               Current Technical Disclosure (Honesty Guarantee)
@@ -126,7 +126,7 @@ export const CompliancePage: React.FC = () => {
           </div>
           <Link
             to="/privacy"
-            className="shrink-0 border border-[#2d2d2a] bg-[#20201e] hover:border-[#2b8bf2] px-5 py-3 text-[14px] font-medium text-[#f7f6f2] transition-colors"
+            className="rounded-lg shrink-0 border border-[#2d2d2a] bg-[#1a1a18] hover:border-[#2b8bf2] px-5 py-3 text-[14px] font-medium text-[#f7f6f2] transition-colors"
           >
             Read Privacy Policy -&gt;
           </Link>
