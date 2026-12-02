@@ -480,18 +480,23 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
   const handleUploadFile = async (file: File) => {
     try {
+      if (file.size > 2 * 1024 * 1024) {
+        setApiNotice('File too large (max 2 MB).');
+        return;
+      }
       const text = await file.text();
       if (!text.trim()) return;
+      const safeName = file.name.replace(/[\r\n<>]/g, '').slice(0, 80) || 'document.txt';
       setProjectDocs((prev) => [
         {
           id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          name: file.name,
+          name: safeName,
           content: text.trim().slice(0, 8000),
           addedAt: Date.now(),
         },
         ...prev,
       ]);
-      pushToast(`Attached ${file.name}`, 'success');
+      pushToast(`Attached ${safeName}`, 'success');
     } catch {
       setApiNotice('Could not read file. Use .txt, .md, or .json.');
     }

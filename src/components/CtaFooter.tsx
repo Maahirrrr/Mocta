@@ -157,7 +157,7 @@ export const CtaFooter: React.FC = () => {
             <a
               href="https://github.com/Maahirrrr/Mocta"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center"
             >
               GitHub Repository

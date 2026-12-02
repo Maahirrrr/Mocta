@@ -40,7 +40,7 @@ export const IntroSection: React.FC = () => {
           <a
             href="https://github.com/Maahirrrr/Mocta"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="text-[#f7f6f2] underline underline-offset-4 hover:text-[#2b8bf2] transition-colors inline-flex items-center min-h-[44px]"
           >
             GitHub
