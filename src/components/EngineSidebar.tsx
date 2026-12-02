@@ -287,7 +287,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation drawer"
-              className="min-[900px]:hidden w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] inline-flex items-center justify-center shrink-0"
+              className="rounded-lg min-[900px]:hidden w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] inline-flex items-center justify-center shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -297,7 +297,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onClick={onToggleCollapse}
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
-              className="hidden min-[900px]:inline-flex w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] items-center justify-center shrink-0"
+              className="rounded-lg hidden min-[900px]:inline-flex w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] items-center justify-center shrink-0"
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>

@@ -884,7 +884,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               data-lenis-prevent
               className="arena-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 flex flex-col"
             >
-              <div className="max-w-[820px] w-full mx-auto flex-1 flex flex-col">
+              <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
                   /* Empty state matching Mocta landing headline + starter rows */
                   <div className="my-auto py-6 space-y-6">
@@ -895,25 +895,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="py-6 space-y-7">
-                    {/* Compact Context Sub-bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#242422] text-[12.5px] text-[#a3a29a]">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span>{activeModelOption?.label || settings.modelId}</span>
-                        <span>·</span>
-                        <span>{activeLensMeta.label}</span>
-                        {projectDocs.length > 0 && (
-                          <>
-                            <span>·</span>
-                            <span className="text-[#2b8bf2]">
-                              {projectDocs.length} docs grounded
-                            </span>
-                          </>
-                        )}
-                      </div>
-
-                    </div>
-
+                  <div className="py-5 space-y-5">
                     {conversationBlocks.map((block) => {
                       if (block.type === 'user') {
                         return (
@@ -937,7 +919,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         <div key={block.id} className="space-y-4">
                           {/* Council Multi-Agent Header & Sequence/Compare Controls */}
                           {isMulti && (
-                            <div className="px-3.5 py-2 border border-[#2d2d2a] bg-[#1a1a18] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                            <div className="px-3.5 py-2 rounded-xl border border-[#2d2d2a] bg-[#1a1a18] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <span className="flex items-center -space-x-1.5">
                                   {block.turns.slice(0, 5).map((rt) => {
@@ -964,7 +946,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                               </div>
 
                               <div className="flex items-center gap-1.5 shrink-0">
-                                <div className="hidden md:inline-flex border border-[#2d2d2a] bg-[#111110]">
+                                <div className="hidden md:inline-flex rounded-lg overflow-hidden border border-[#2d2d2a] bg-[#111110]">
                                   <button
                                     type="button"
                                     onClick={() => setCouncilViewMode('sequence')}
@@ -1213,7 +1195,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   const file = e.dataTransfer?.files?.[0];
                   if (file) handleUploadFile(file);
                 }}
-                className={`max-w-[820px] mx-auto border p-3 transition-colors duration-150 ${
+                className={`max-w-[740px] mx-auto rounded-2xl border px-4 py-3 shadow-lg transition-colors duration-150 ${
                   isDraggingDoc
                     ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
                     : 'border-[var(--border)] focus-within:border-[#454541] bg-[var(--surface)]'
