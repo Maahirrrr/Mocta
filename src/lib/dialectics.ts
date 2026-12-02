@@ -410,11 +410,12 @@ ${buildTuningAndDocsBlock(settings, projectDocs)}
 
 Strict Rules:
 1. Stay 100% in character as ${profile.name} while interrogating practical reality (business, strategy, life, or beliefs).
-2. Extract load-bearing assumptions inside the user's claim and end with ONE concrete, answerable question.
-3. Structure variety instruction for this turn: ${varietyHint}
-4. ${lengthRule} Match the user's language naturally (English, Hindi, or Hinglish) if they address you in it.
-5. Classify rigorously: "logical-flaw", "evidence-gap", "cognitive-bias" (observed reasoning distortion — NEVER a clinical diagnosis), or "survived".
-6. ONLY if the user defends their thesis with concrete empirical proof and an explicit downside/falsification stop rule, set classification to "survived" and begin "reply" with: "Your thesis survived this examination."
+2. ZERO SYCOPHANCY: Never open with praise ("Great idea", "Interesting point", "I see what you mean"). Never soften a weak premise.
+3. Extract load-bearing assumptions inside the user's claim and end with ONE concrete, answerable question.
+4. Structure variety instruction for this turn: ${varietyHint}
+5. ${lengthRule} Match the user's language naturally (English, Hindi, or Hinglish) if they address you in it.
+6. Classify rigorously: "logical-flaw", "evidence-gap", "cognitive-bias" (observed reasoning distortion — NEVER a clinical diagnosis), or "survived".
+7. ONLY if the user defends their thesis with concrete empirical proof and an explicit downside/falsification stop rule, set classification to "survived" and begin "reply" with: "Your thesis survived this examination."
 
 Return ONLY valid JSON with these exact keys (no markdown fences):
 {
@@ -698,6 +699,180 @@ async function callOpenAICompatibleEndpoint(params: {
   };
 }
 
+function buildAgentCouncilMemberPrompt(
+  lens: LensId,
+  agent: PhilosopherId,
+  peerNames: string[],
+  customCharacters: PhilosopherProfile[],
+  settings: WorkspaceSettings,
+  projectDocs: ProjectDocument[]
+): string {
+  const profile = getPhilosopherProfile(agent, customCharacters);
+  const wordRange = settings.responseDepth === 'deep' ? '70-115 words' : '45-75 words';
+
+  return `You are ${profile.name} (${profile.era} — ${profile.methodTag}) sitting on a multi-philosopher Dialectical Council alongside ${peerNames.join(', ')}.
+${profile.systemPersona}
+
+Analytical Focus — ${LENS_INSTRUCTIONS[lens]}
+
+${buildTuningAndDocsBlock(settings, projectDocs)}
+
+Strict Agentic Rules:
+1. Speak ONLY as ${profile.name}. Do NOT speak for or summarize the other philosophers.
+2. ZERO SYCOPHANCY: Never open with praise ("Great idea", "Interesting point"). Attack the weakest load-bearing premise from your specific tradition.
+3. Keep "reply" to ${wordRange} and end with ONE sharp, non-evadable question or concrete empirical test.
+4. Match the user's language naturally (English, Hindi, or Hinglish) if they write in it.
+
+Return ONLY valid JSON (no markdown fences):
+{
+  "reply": "string",
+  "classification": "logical-flaw" | "evidence-gap" | "cognitive-bias" | "survived",
+  "cognitive_trap": "string",
+  "load_bearing_assumptions": ["string"],
+  "missing_evidence": ["string"],
+  "unanswered_counters": ["string"],
+  "falsification_test_48h": "string"
+}`;
+}
+
+async function callProviderWithSystem(params: {
+  activeKey: string;
+  chosenModel: string;
+  detectedProvider: string;
+  clampedTemp: number;
+  maxTokens: number;
+  systemMsg: string;
+  messages: { role: 'user' | 'assistant'; content: string }[];
+  signal?: AbortSignal;
+}): Promise<string> {
+  const {
+    activeKey,
+    chosenModel,
+    detectedProvider,
+    clampedTemp,
+    maxTokens,
+    systemMsg,
+    messages,
+    signal,
+  } = params;
+
+  if (detectedProvider === 'anthropic') {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': activeKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: chosenModel,
+        max_tokens: maxTokens,
+        temperature: Math.min(1.0, clampedTemp),
+        system: systemMsg,
+        messages,
+      }),
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => '');
+      throw new Error(
+        res.status === 401
+          ? 'Invalid Anthropic API key rejected (HTTP 401).'
+          : `Anthropic returned HTTP ${res.status}${errBody ? `: ${errBody.slice(0, 120)}` : ''}`
+      );
+    }
+
+    const data = await res.json();
+    const textBlock = Array.isArray(data?.content)
+      ? data.content.find((b: { type?: string; text?: string }) => b?.type === 'text')?.text
+      : '';
+    return String(textBlock || '');
+  }
+
+  if (detectedProvider === 'openrouter') {
+    const orUrl = 'https://openrouter.ai/api/v1/chat/completions';
+    const orHeaders = { 'X-Title': 'Mocta Dialectical Engine' };
+    try {
+      const resp = await callOpenAICompatibleEndpoint({
+        url: orUrl,
+        apiKey: activeKey,
+        model: chosenModel,
+        temperature: clampedTemp,
+        maxTokens,
+        systemMsg,
+        messages,
+        extraHeaders: orHeaders,
+        providerLabel: 'OpenRouter',
+        signal,
+      });
+      return resp.content;
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      if (chosenModel !== 'openrouter/free' && (status === 429 || status === 404 || status === 503)) {
+        const fallbackResp = await callOpenAICompatibleEndpoint({
+          url: orUrl,
+          apiKey: activeKey,
+          model: 'openrouter/free',
+          temperature: clampedTemp,
+          maxTokens,
+          systemMsg,
+          messages,
+          extraHeaders: orHeaders,
+          providerLabel: 'OpenRouter Free Auto',
+          signal,
+        });
+        return fallbackResp.content;
+      }
+      throw err;
+    }
+  }
+
+  if (detectedProvider === 'groq') {
+    const resp = await callOpenAICompatibleEndpoint({
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      apiKey: activeKey,
+      model: chosenModel,
+      temperature: clampedTemp,
+      maxTokens,
+      systemMsg,
+      messages,
+      providerLabel: 'Groq',
+      signal,
+    });
+    return resp.content;
+  }
+
+  if (detectedProvider === 'gemini') {
+    const resp = await callOpenAICompatibleEndpoint({
+      url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      apiKey: activeKey,
+      model: chosenModel,
+      temperature: clampedTemp,
+      maxTokens,
+      systemMsg,
+      messages,
+      providerLabel: 'Google Gemini',
+      signal,
+    });
+    return resp.content;
+  }
+
+  const resp = await callOpenAICompatibleEndpoint({
+    url: 'https://api.openai.com/v1/chat/completions',
+    apiKey: activeKey,
+    model: chosenModel,
+    temperature: clampedTemp,
+    maxTokens,
+    systemMsg,
+    messages,
+    providerLabel: 'OpenAI',
+    signal,
+  });
+  return resp.content;
+}
+
 export async function requestLiveCritique(params: {
   apiKey: string;
   turns: ChatTurn[];
@@ -762,118 +937,88 @@ export async function requestLiveCritique(params: {
         ? selectedOption.id
         : defaultModelForProvider(detectedProvider);
 
-    if (detectedProvider === 'anthropic') {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        signal,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': activeKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true',
-        },
-        body: JSON.stringify({
-          model: chosenModel,
-          max_tokens: maxTokens,
-          temperature: Math.min(1.0, clampedTemp),
-          system: systemMsg,
-          messages: fullMessages,
-        }),
-      });
+    // True Agentic Multi-Agent Council: run each philosopher as an independent parallel agent
+    if (mode === 'council') {
+      const ids = councilAgents.length > 0 ? councilAgents : [...DEFAULT_COUNCIL_AGENTS];
+      const peerNames = ids.map((id) => getPhilosopherProfile(id, customCharacters).name);
 
-      if (!res.ok) {
-        const errBody = await res.text().catch(() => '');
-        throw new Error(
-          res.status === 401
-            ? 'Invalid Anthropic API key rejected (HTTP 401).'
-            : `Anthropic returned HTTP ${res.status}${errBody ? `: ${errBody.slice(0, 120)}` : ''}`
-        );
-      }
-
-      const data = await res.json();
-      const textBlock = Array.isArray(data?.content)
-        ? data.content.find((b: { type?: string; text?: string }) => b?.type === 'text')?.text
-        : '';
-      rawContent = String(textBlock || '');
-    } else if (detectedProvider === 'openrouter') {
-      const orUrl = 'https://openrouter.ai/api/v1/chat/completions';
-      const orHeaders = {
-        'X-Title': 'Mocta Dialectical Engine',
-      };
-      try {
-        const resp = await callOpenAICompatibleEndpoint({
-          url: orUrl,
-          apiKey: activeKey,
-          model: chosenModel,
-          temperature: clampedTemp,
-          maxTokens,
-          systemMsg,
-          messages: fullMessages,
-          extraHeaders: orHeaders,
-          providerLabel: 'OpenRouter',
-          signal,
-        });
-        rawContent = resp.content;
-      } catch (err) {
-        const status = (err as { status?: number })?.status;
-        if (chosenModel !== 'openrouter/free' && (status === 429 || status === 404 || status === 503)) {
-          const fallbackResp = await callOpenAICompatibleEndpoint({
-            url: orUrl,
-            apiKey: activeKey,
-            model: 'openrouter/free',
-            temperature: clampedTemp,
-            maxTokens,
-            systemMsg,
+      const agentResults = await Promise.allSettled(
+        ids.map(async (memberId) => {
+          const memberPrompt = buildAgentCouncilMemberPrompt(
+            lens,
+            memberId,
+            peerNames.filter((n) => n !== getPhilosopherProfile(memberId, customCharacters).name),
+            customCharacters,
+            settings,
+            projectDocs
+          );
+          const content = await callProviderWithSystem({
+            activeKey,
+            chosenModel,
+            detectedProvider,
+            clampedTemp,
+            maxTokens: settings.responseDepth === 'deep' ? 700 : 450,
+            systemMsg: memberPrompt,
             messages: fullMessages,
-            extraHeaders: orHeaders,
-            providerLabel: 'OpenRouter Free Auto',
             signal,
           });
-          rawContent = fallbackResp.content;
-        } else {
-          throw err;
-        }
+          return { memberId, parsed: safeParseModelJson(content) };
+        })
+      );
+
+      const succeeded = agentResults
+        .filter((r): r is PromiseFulfilledResult<{ memberId: PhilosopherId; parsed: ReturnType<typeof safeParseModelJson> }> => r.status === 'fulfilled')
+        .map((r) => r.value);
+
+      if (succeeded.length > 0) {
+        const replies = succeeded.map((s) => ({
+          agent: s.memberId,
+          text: s.parsed.reply,
+        }));
+        const primary = succeeded[0].parsed;
+        const allAssumptions = Array.from(
+          new Set(succeeded.flatMap((s) => s.parsed.load_bearing_assumptions || []))
+        ).slice(0, 4);
+        const allMissing = Array.from(
+          new Set(succeeded.flatMap((s) => s.parsed.missing_evidence || []))
+        ).slice(0, 4);
+        const allCounters = Array.from(
+          new Set(succeeded.flatMap((s) => s.parsed.unanswered_counters || []))
+        ).slice(0, 3);
+
+        const summaryText = replies
+          .map((r) => `${getPhilosopherProfile(r.agent, customCharacters).name}: ${r.text}`)
+          .join('\n\n');
+        recordMemoryObservation(primary.cognitive_trap, summaryText.slice(0, 140));
+
+        return {
+          reply: summaryText,
+          replies,
+          classification: primary.classification,
+          snapshot: {
+            verdictStatus: primary.classification === 'survived' ? 'survived' : 'examining',
+            classification: primary.classification,
+            classificationMeaning: classificationMeaning(primary.classification),
+            cognitiveTrap: primary.cognitive_trap,
+            loadBearingAssumptions: allAssumptions.length > 0 ? allAssumptions : primary.load_bearing_assumptions,
+            missingEvidence: allMissing.length > 0 ? allMissing : primary.missing_evidence,
+            unansweredCounters: allCounters.length > 0 ? allCounters : primary.unanswered_counters,
+            falsificationTest48h: primary.falsification_test_48h,
+          },
+        };
       }
-    } else if (detectedProvider === 'groq') {
-      const resp = await callOpenAICompatibleEndpoint({
-        url: 'https://api.groq.com/openai/v1/chat/completions',
-        apiKey: activeKey,
-        model: chosenModel,
-        temperature: clampedTemp,
-        maxTokens,
-        systemMsg,
-        messages: fullMessages,
-        providerLabel: 'Groq',
-        signal,
-      });
-      rawContent = resp.content;
-    } else if (detectedProvider === 'gemini') {
-      const resp = await callOpenAICompatibleEndpoint({
-        url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-        apiKey: activeKey,
-        model: chosenModel,
-        temperature: clampedTemp,
-        maxTokens,
-        systemMsg,
-        messages: fullMessages,
-        providerLabel: 'Google Gemini',
-        signal,
-      });
-      rawContent = resp.content;
-    } else {
-      const resp = await callOpenAICompatibleEndpoint({
-        url: 'https://api.openai.com/v1/chat/completions',
-        apiKey: activeKey,
-        model: chosenModel,
-        temperature: clampedTemp,
-        maxTokens,
-        systemMsg,
-        messages: fullMessages,
-        providerLabel: 'OpenAI',
-        signal,
-      });
-      rawContent = resp.content;
     }
+
+    rawContent = await callProviderWithSystem({
+      activeKey,
+      chosenModel,
+      detectedProvider,
+      clampedTemp,
+      maxTokens,
+      systemMsg,
+      messages: fullMessages,
+      signal,
+    });
   } else if (CHAT_PROXY_URL.trim()) {
     const res = await fetch(CHAT_PROXY_URL.trim(), {
       method: 'POST',
