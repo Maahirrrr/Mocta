@@ -1225,7 +1225,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             {/* Anchored Composer — Taller 3-line surface, 1px border turning blue on focus, sharp corners */}
-            <div className="px-3 sm:px-8 pb-3 pt-2 shrink-0 border-t border-[var(--border)] bg-[var(--bg)]">
+            <div className="px-3 sm:px-8 pb-3 pt-2 shrink-0 bg-[var(--bg)]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1245,7 +1245,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 className={`max-w-[820px] mx-auto border p-3 transition-colors duration-150 ${
                   isDraggingDoc
                     ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
-                    : 'border-[var(--border)] focus-within:border-[var(--accent)] bg-[var(--surface)]'
+                    : 'border-[var(--border)] focus-within:border-[#454541] bg-[var(--surface)]'
                 }`}
               >
                 <textarea
