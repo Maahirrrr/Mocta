@@ -877,12 +877,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           <div
             className={`${
               mobileInspectorOpen ? 'hidden xl:flex' : 'flex'
-            } flex-col flex-1 min-h-0`}
+            } relative flex-col flex-1 min-h-0`}
           >
             <div
               ref={chatScrollRef}
               data-lenis-prevent
-              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 flex flex-col"
+              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 pb-36 flex flex-col"
             >
               <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
@@ -975,23 +975,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                   </button>
                                 </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCollapsedGroups((prev) => ({
-                                      ...prev,
-                                      [block.id]: !prev[block.id],
-                                    }))
-                                  }
-                                  className="px-2 py-1 border border-[#2d2d2a] bg-[#20201e] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center gap-1"
-                                >
-                                  <span>{isCollapsed ? 'Expand' : 'Collapse'}</span>
-                                  <ChevronDown
-                                    className={`w-3 h-3 transition-transform ${
-                                      isCollapsed ? '' : 'rotate-180'
-                                    }`}
-                                  />
-                                </button>
+                                
                               </div>
                             </div>
                           )}
@@ -1192,7 +1176,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             {/* Anchored Composer — Taller 3-line surface, 1px border turning blue on focus, sharp corners */}
-            <div className="px-3 sm:px-8 pb-3 pt-2 shrink-0 bg-[var(--bg)]">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 px-4 sm:px-8 pb-4 pt-8 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/90 to-transparent z-10">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1209,7 +1193,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   const file = e.dataTransfer?.files?.[0];
                   if (file) handleUploadFile(file);
                 }}
-                className={`max-w-[740px] mx-auto rounded-2xl border px-4 py-3 shadow-lg transition-colors duration-150 ${
+                className={`pointer-events-auto max-w-[740px] mx-auto rounded-2xl border px-4 py-3 shadow-lg transition-colors duration-150 ${
                   isDraggingDoc
                     ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
                     : 'border-[var(--border)] focus-within:border-[#454541] bg-[var(--surface)]'
