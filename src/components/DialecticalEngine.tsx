@@ -794,7 +794,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         {/* Zone 2: Center Main Conversation Workspace */}
         <div className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716]">
           {/* Minimal Top Header */}
-          <div className={`px-3 sm:px-5 h-[48px] bg-[var(--bg)] flex items-center justify-between gap-2 shrink-0 ${turns.length > 0 ? "border-b border-[var(--border)]/60" : ""}`}>
+          <div className="px-3 sm:px-5 h-[48px] bg-[var(--bg)] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
@@ -848,12 +848,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               {turns.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setConvoEnded(true);
-                    if (window.innerWidth < 1280) {
-                      setMobileInspectorOpen(true);
-                    } else {
-                      setDesktopInspectorOpen(true);
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(compiledPrompt);
+                      pushToast("Brief copied to clipboard", "success");
+                    } catch {
+                      pushToast("Could not copy brief", "info");
                     }
                   }}
                   title="Export Brief"
@@ -1133,18 +1133,32 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   </div>
                 )}
 
-                {/* Active Council Convening State */}
+                {/* Minimal Smooth Thinking Indicator */}
                 {loading && (
-                  <div role="status" aria-live="polite" className="pb-6 space-y-2 arena-shimmer">
-                    <p className="text-[13px] text-[var(--accent)] font-medium">
-                      Convening your council…
-                    </p>
-                    <VoiceChatDisclosure
-                      participants={activeParticipants}
-                      isThinking={true}
-                      modelLabel={activeModelOption?.label || settings.modelId}
-                      defaultOpen={true}
-                    />
+                  <div role="status" aria-live="polite" className="pb-5 arena-fade-in">
+                    <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]">
+                      <span className="flex items-center -space-x-1.5">
+                        {activeParticipants.slice(0, 3).map((p) => (
+                          <PhilosopherAvatar
+                            key={p.profile.id}
+                            id={p.profile.id}
+                            name={p.profile.name}
+                            size={18}
+                            className="ring-1 ring-[var(--surface)]"
+                          />
+                        ))}
+                      </span>
+                      <span className="text-[12.5px] text-[var(--text-muted)]">
+                        {mode === "council"
+                          ? "Council deliberating…"
+                          : `${activeSingleProfile.name} is thinking…`}
+                      </span>
+                      <span className="inline-flex items-end gap-0.5 h-3" aria-hidden="true">
+                        <span className="w-0.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                        <span className="w-0.5 h-3 rounded-full bg-[var(--accent)] animate-pulse [animation-delay:150ms]" />
+                        <span className="w-0.5 h-2 rounded-full bg-[var(--accent)] animate-pulse [animation-delay:300ms]" />
+                      </span>
+                    </div>
                   </div>
                 )}
 
@@ -1293,6 +1307,39 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         </div>
 
         </div>
+
+      <PersonaPopover
+        open={personaPopoverOpen}
+        onClose={() => setPersonaPopoverOpen(false)}
+        mode={mode}
+        agent={agent}
+        councilAgents={councilAgents}
+        allPhilosophers={allPhilosophers}
+        onSelectSingle={(id) => {
+          updateActiveThread((t) => ({ ...t, mode: "single", agent: id }));
+          setPersonaPopoverOpen(false);
+        }}
+        onToggleCouncilAgent={handleToggleCouncilAgent}
+        onSelectAllCouncil={() =>
+          updateActiveThread((t) => ({
+            ...t,
+            councilAgents: allPhilosophers.map((p) => p.id),
+          }))
+        }
+        onClearCouncil={() =>
+          updateActiveThread((t) => ({
+            ...t,
+            councilAgents: ["socrates"],
+          }))
+        }
+        onDeleteCustom={(id) => {
+          setCustomChars((prev) => prev.filter((c) => c.id !== id));
+        }}
+        onOpenAddCharacter={() => {
+          setPersonaPopoverOpen(false);
+          setAddCharOpen(true);
+        }}
+      />
 
       <SettingsModal
         open={settingsOpen}
