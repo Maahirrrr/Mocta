@@ -1253,7 +1253,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           onClick={() => updateActiveThread((t) => ({ ...t, mode: m }))}
                           className={`px-2.5 py-1 rounded-md text-[12px] transition-colors ${
                             mode === m
-                              ? 'bg-[#343431] text-[var(--text)] font-medium'
+                              ? 'bg-[#2b8bf2] text-[#ffffff] font-medium'
                               : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                           }`}
                         >
