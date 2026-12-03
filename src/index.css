@@ -307,6 +307,12 @@ html.lenis body {
   background: var(--border) !important;
 }
 
+/* Smooth fade-out at bottom of chat stream so scrolled bubbles blend behind the composer */
+.arena-scroll-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 38px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 38px), transparent 100%);
+}
+
 @keyframes arena-fade-in {
   from {
     opacity: 0;

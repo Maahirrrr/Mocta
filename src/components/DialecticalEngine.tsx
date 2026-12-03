@@ -1000,7 +1000,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             <div
               ref={chatScrollRef}
               data-lenis-prevent
-              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-3 sm:px-8 pb-4 sm:pb-6 flex flex-col sm:[scrollbar-gutter:stable]"
+              className="arena-scroll arena-scroll-fade flex-1 min-h-0 overflow-y-auto px-3 sm:px-8 pb-4 sm:pb-6 flex flex-col sm:[scrollbar-gutter:stable]"
             >
               <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
@@ -1013,7 +1013,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="py-4 space-y-5">
+                  <div className="pt-4 pb-10 space-y-5">
                     {conversationBlocks.map((block) => {
                       if (block.type === 'user') {
                         return (
@@ -1310,8 +1310,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             {/* Anchored Composer — Responsive thumb-friendly padding and native keyboard handling */}
-            <div className="relative z-30 shrink-0 bg-[var(--bg)] px-3 sm:px-8 pb-3 sm:pb-4 pt-0 sm:[scrollbar-gutter:stable]">
-              <div className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-[var(--bg)] to-transparent" />
+            <div className="relative z-30 shrink-0 bg-[var(--bg)] px-3 sm:px-8 pb-3 sm:pb-4 pt-1 sm:[scrollbar-gutter:stable]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
