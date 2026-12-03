@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   ArrowUpRight,
   Check,
   ChevronDown,
@@ -179,15 +180,26 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
         </span>
 
         {onCollapse && (
-          <button
-            type="button"
-            onClick={onCollapse}
-            title="Collapse Blindspot Sheet"
-            aria-label="Collapse Blindspot Sheet"
-            className="w-7 h-7 border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0"
-          >
-            <PanelRightClose className="w-3.5 h-3.5" />
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onCollapse}
+              aria-label="Back to chat"
+              className="xl:hidden h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[13px] font-medium inline-flex items-center gap-1.5 shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-[#2b8bf2]" />
+              <span>Chat</span>
+            </button>
+            <button
+              type="button"
+              onClick={onCollapse}
+              title="Collapse Blindspot Sheet"
+              aria-label="Collapse Blindspot Sheet"
+              className="hidden xl:inline-flex w-7 h-7 border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] items-center justify-center shrink-0"
+            >
+              <PanelRightClose className="w-3.5 h-3.5" />
+            </button>
+          </>
         )}
       </div>
 

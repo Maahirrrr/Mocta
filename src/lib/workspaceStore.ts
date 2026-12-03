@@ -121,42 +121,36 @@ export function loadThreads(): ConversationThread[] {
       if (Array.isArray(parsed) && parsed.length > 0) {
         const cleaned = parsed.filter(
           (t) =>
+            t &&
             t.id !== 'thread-initial-sample' &&
-            !(Array.isArray(t.turns) && t.turns.length > 0 && t.turns.every((turn: { isSample?: boolean }) => turn.isSample))
+            Array.isArray(t.turns) &&
+            t.turns.length > 0 &&
+            !t.turns.every((turn: { isSample?: boolean }) => turn.isSample)
         );
-        if (cleaned.length > 0) {
-          return cleaned.map((t) => ({
-            ...t,
-            archived: Boolean(t.archived),
-            verifiedAssumptions: t.verifiedAssumptions || {},
-            councilAgents:
-              Array.isArray(t.councilAgents) && t.councilAgents.length > 0
-                ? t.councilAgents
-                : [...DEFAULT_COUNCIL_AGENTS],
-          }));
-        }
+        return cleaned.map((t) => ({
+          ...t,
+          archived: Boolean(t.archived),
+          verifiedAssumptions: t.verifiedAssumptions || {},
+          councilAgents:
+            Array.isArray(t.councilAgents) && t.councilAgents.length > 0
+              ? t.councilAgents
+              : [...DEFAULT_COUNCIL_AGENTS],
+        }));
       }
     }
   } catch {
     // fallback below
   }
 
-  return [
-    {
-      ...createThread({
-        title: 'New session',
-        mode: 'council',
-        agent: 'socrates',
-        useSampleSeed: false,
-      }),
-      id: 'thread-initial',
-    },
-  ];
+  return [];
 }
 
 export function saveThreads(threads: ConversationThread[]): void {
   try {
-    window.localStorage.setItem(THREADS_KEY, JSON.stringify(threads.slice(0, 50)));
+    const nonEmpty = threads.filter(
+      (t) => Array.isArray(t.turns) && t.turns.length > 0
+    );
+    window.localStorage.setItem(THREADS_KEY, JSON.stringify(nonEmpty.slice(0, 50)));
   } catch {
     // ignore storage quota
   }
@@ -171,7 +165,7 @@ export function loadActiveThreadId(threads: ConversationThread[]): string {
   } catch {
     // ignore
   }
-  return threads[0]?.id || 'thread-initial';
+  return threads[0]?.id || '';
 }
 
 export function saveActiveThreadId(id: string): void {

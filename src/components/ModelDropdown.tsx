@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
 import { AVAILABLE_MODELS, detectKeyProvider, ModelOption } from '../lib/models';
 import {
@@ -30,7 +31,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
       setUsage(getStoredProxyUsage());
       fetchProxyUsage().then(setUsage).catch(() => {});
     }
-    const onDocClick = (e: MouseEvent) => {
+    const onDocClick = (e: PointerEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
@@ -45,11 +46,11 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
       e.preventDefault();
       setOpen(false);
     };
-    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('pointerdown', onDocClick);
     document.addEventListener('keydown', onKey);
     window.addEventListener('mocta:backbutton', onBack);
     return () => {
-      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('pointerdown', onDocClick);
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('mocta:backbutton', onBack);
     };
@@ -82,12 +83,17 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
         />
       </button>
 
-      {open && (
-        <div
-          role="listbox"
-          aria-label="Available models"
-          className="arena-fade-in absolute bottom-full right-0 mb-2 w-60 rounded-xl border border-[#343430] bg-[#1c1c1a] shadow-[0_16px_48px_rgba(0,0,0,0.75)] overflow-hidden z-50"
-        >
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="listbox"
+            aria-label="Available models"
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            className="absolute bottom-full right-0 mb-2 w-64 max-w-[calc(100vw-24px)] rounded-2xl border border-[#343430] bg-[#1c1c1a] shadow-[0_16px_48px_rgba(0,0,0,0.8)] overflow-hidden z-50"
+          >
           {/* Usage & Limit Header */}
           <div className="px-3.5 py-2.5 border-b border-[var(--border)] bg-[#141413] space-y-1.5">
             {byoKey ? (
@@ -131,13 +137,13 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
                   role="option"
                   aria-selected={isSelected}
                   onClick={() => handleSelect(opt)}
-                  className={`w-full px-2.5 py-2 rounded-lg text-left flex items-center justify-between gap-2 transition-colors ${
+                  className={`w-full px-3 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-left flex items-center justify-between gap-2 transition-colors active:bg-[#2a2a27] ${
                     isSelected
                       ? 'bg-[#262624] text-[var(--text)]'
                       : 'text-[var(--text-muted)] hover:bg-[#222220] hover:text-[var(--text)]'
                   }`}
                 >
-                  <span className="text-[13px] truncate">{opt.label}</span>
+                  <span className="text-[13.5px] sm:text-[13px] truncate">{opt.label}</span>
                   {isSelected && (
                     <Check
                       className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
@@ -148,8 +154,9 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
               );
             })}
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 };

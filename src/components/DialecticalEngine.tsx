@@ -199,10 +199,43 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   const { setTurns: syncContextTurns, setSnapshot: syncContextSnapshot } =
     useEngineSession();
 
-  const [threads, setThreads] = useState<ConversationThread[]>(() => loadThreads());
-  const [activeThreadId, setActiveThreadId] = useState<string>(() =>
-    loadActiveThreadId(loadThreads())
-  );
+  const [bootstrap] = useState<{
+    threads: ConversationThread[];
+    activeId: string;
+  }>(() => {
+    const saved = loadThreads();
+    const SESSION_KEY = 'mocta_session_live_v1';
+    let isOngoingSession = false;
+    try {
+      isOngoingSession = window.sessionStorage.getItem(SESSION_KEY) === '1';
+      if (!isOngoingSession) {
+        window.sessionStorage.setItem(SESSION_KEY, '1');
+      }
+    } catch {
+      isOngoingSession = false;
+    }
+
+    if (isOngoingSession && saved.length > 0) {
+      const savedActive = loadActiveThreadId(saved);
+      if (savedActive && saved.some((t) => t.id === savedActive)) {
+        return { threads: saved, activeId: savedActive };
+      }
+    }
+
+    const latest = saved[0];
+    const freshDraft = createThread({
+      title: 'New session',
+      mode: latest?.mode || 'council',
+      agent: latest?.agent || 'socrates',
+      councilAgents: latest?.councilAgents,
+      lens: latest?.lens || 'first-principles',
+      useSampleSeed: false,
+    });
+    return { threads: [freshDraft, ...saved], activeId: freshDraft.id };
+  });
+
+  const [threads, setThreads] = useState<ConversationThread[]>(() => bootstrap.threads);
+  const [activeThreadId, setActiveThreadId] = useState<string>(() => bootstrap.activeId);
   const [projectDocs, setProjectDocs] = useState<ProjectDocument[]>(() =>
     loadProjectDocs()
   );
@@ -325,7 +358,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
   useEffect(() => {
     if (activeThread) {
-      saveActiveThreadId(activeThread.id);
+      if (activeThread.turns.length > 0) {
+        saveActiveThreadId(activeThread.id);
+      } else {
+        saveActiveThreadId('');
+      }
       syncContextTurns(activeThread.turns);
       syncContextSnapshot(activeThread.snapshot);
     }
@@ -496,23 +533,32 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
   const handleNewChat = () => {
     if (loading) return;
+    setConvoEnded(false);
+    setCopied(false);
+    setApiNotice('');
+    setInput('');
+    if (composerRef.current) composerRef.current.style.height = 'auto';
+
+    if (activeThread && activeThread.turns.length === 0) {
+      composerRef.current?.focus();
+      return;
+    }
+
     const fresh = createThread({
+      title: 'New session',
       mode,
       agent,
       councilAgents,
       lens,
       useSampleSeed: false,
     });
-    setThreads((prev) => [fresh, ...prev]);
+    setThreads((prev) => [fresh, ...prev.filter((t) => t.turns.length > 0)]);
     setActiveThreadId(fresh.id);
-    setConvoEnded(false);
-    setCopied(false);
-    setApiNotice('');
-    setInput('');
   };
 
   const handleSelectThread = (id: string) => {
     if (loading) return;
+    setThreads((prev) => prev.filter((t) => t.id === id || t.turns.length > 0));
     setActiveThreadId(id);
     setConvoEnded(false);
     setCopied(false);

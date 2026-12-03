@@ -1,4 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Capacitor } from '@capacitor/core';
 import { Link } from '../lib/router';
 import {
   Archive,
@@ -95,11 +97,12 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
   const [showArchived, setShowArchived] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const drawerTouchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isNative = Capacitor.isNativePlatform();
 
   const visibleThreads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return threads.filter((t) => {
+      if (!Array.isArray(t.turns) || t.turns.length === 0) return false;
       if (Boolean(t.archived) !== showArchived) return false;
       if (!q) return true;
       return (
@@ -125,7 +128,10 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
   }, [visibleThreads]);
 
   const archivedCount = useMemo(
-    () => threads.filter((t) => Boolean(t.archived)).length,
+    () =>
+      threads.filter(
+        (t) => Array.isArray(t.turns) && t.turns.length > 0 && Boolean(t.archived)
+      ).length,
     [threads]
   );
 
@@ -145,7 +151,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
       <div
         key={t.id}
         data-thread-id={t.id}
-        className={`group mx-2 flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors duration-150 ${
+        className={`group mx-2 flex items-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg transition-colors duration-150 ${
           isActive
             ? 'bg-[#262624] text-[#f7f6f2]'
             : 'hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -201,11 +207,11 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onClick={() => onTogglePin(t.id)}
               title={t.pinned ? 'Unpin' : 'Pin'}
               aria-label={t.pinned ? `Unpin ${t.title}` : `Pin ${t.title}`}
-              className={`w-6 h-6 inline-flex items-center justify-center transition-colors ${
+              className={`w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md transition-colors ${
                 t.pinned ? 'text-[#2b8bf2]' : 'text-[#a3a29a] hover:text-[#f7f6f2]'
               }`}
             >
-              {t.pinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />}
+              {t.pinned ? <PinOff className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> : <Pin className="w-3.5 h-3.5 sm:w-3 sm:h-3" />}
             </button>
             <button
               type="button"
@@ -215,21 +221,21 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               }}
               title="Rename"
               aria-label={`Rename ${t.title}`}
-              className="w-6 h-6 inline-flex items-center justify-center text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
+              className="w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
             >
-              <Pencil className="w-3 h-3" />
+              <Pencil className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
             </button>
             <button
               type="button"
               onClick={() => onToggleArchive(t.id)}
               title={t.archived ? 'Restore' : 'Archive'}
               aria-label={t.archived ? `Restore ${t.title}` : `Archive ${t.title}`}
-              className="w-6 h-6 inline-flex items-center justify-center text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
+              className="w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
             >
               {t.archived ? (
-                <ArchiveRestore className="w-3 h-3" />
+                <ArchiveRestore className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
               ) : (
-                <Archive className="w-3 h-3" />
+                <Archive className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
               )}
             </button>
             <button
@@ -237,9 +243,9 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onClick={() => onDeleteThread(t.id)}
               title="Delete"
               aria-label={`Delete ${t.title}`}
-              className="w-6 h-6 inline-flex items-center justify-center text-[#a3a29a] hover:text-[#d9603a] transition-colors"
+              className="w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md text-[#a3a29a] hover:text-[#d9603a] transition-colors"
             >
-              <Trash2 className="w-3 h-3" />
+              <Trash2 className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
             </button>
           </div>
         )}
@@ -252,7 +258,8 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
       {/* Brand + Collapse Header (Unified Claude/ChatGPT Rail) */}
       <div className="px-3.5 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0">
         <Link
-          to="/"
+          to={isNative ? '/engine' : '/'}
+          onClick={onCloseMobile}
           aria-label="Mocta home"
           className="text-[19px] font-medium tracking-[-0.03em] leading-none text-[#f7f6f2] hover:opacity-80 transition-opacity py-1"
         >
@@ -263,7 +270,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation drawer"
-            className="rounded-lg min-[900px]:hidden w-8 h-8 hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center shrink-0 transition-colors"
+            className="rounded-xl min-[900px]:hidden w-9 h-9 hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center shrink-0 transition-colors active:scale-95"
           >
             <X className="w-4 h-4" />
           </button>
@@ -395,7 +402,11 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
 
         {visibleThreads.length === 0 && (
           <p className="px-3 py-3 text-[12.5px] text-[#a3a29a]">
-            {showArchived ? 'No archived conversations.' : 'No matching conversations.'}
+            {showArchived
+              ? 'No archived conversations.'
+              : searchQuery.trim()
+              ? 'No matching conversations.'
+              : 'No conversations yet.'}
           </p>
         )}
 
@@ -565,36 +576,40 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
         {desktopCollapsed ? collapsedRail : expandedBody}
       </aside>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 min-[900px]:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/75"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <aside
-            aria-label="Mobile workspace sidebar"
-            onTouchStart={(e) => {
-              const t = e.touches[0];
-              if (t) drawerTouchStartRef.current = { x: t.clientX, y: t.clientY };
-            }}
-            onTouchEnd={(e) => {
-              const start = drawerTouchStartRef.current;
-              drawerTouchStartRef.current = null;
-              const t = e.changedTouches[0];
-              if (!start || !t) return;
-              const deltaX = t.clientX - start.x;
-              const deltaY = t.clientY - start.y;
-              if (deltaX < -55 && Math.abs(deltaY) < 45) {
-                onCloseMobile();
-              }
-            }}
-            className="relative z-10 w-[86vw] max-w-[300px] h-full bg-[#141413] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col border-r border-[#2d2d2a] overscroll-contain shadow-2xl"
-          >
-            {expandedBody}
-          </aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 min-[900px]:hidden flex overflow-hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="fixed inset-0 bg-black/75 backdrop-blur-[1px]"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+            <motion.aside
+              aria-label="Mobile workspace sidebar"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 400, damping: 38, mass: 0.85 }}
+              drag="x"
+              dragConstraints={{ left: -300, right: 0 }}
+              dragElastic={0.04}
+              dragDirectionLock
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -70 || info.velocity.x < -300) {
+                  onCloseMobile();
+                }
+              }}
+              className="relative z-10 w-[84vw] max-w-[300px] h-full bg-[#141413] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col border-r border-[#2d2d2a] overscroll-contain shadow-2xl"
+            >
+              {expandedBody}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 };
