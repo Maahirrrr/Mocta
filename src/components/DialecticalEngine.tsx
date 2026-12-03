@@ -871,6 +871,16 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   <span className="hidden sm:inline">Export</span>
                 </button>
               )}
+
+              {fullPage && (
+                <Link
+                  to="/"
+                  className="h-8 px-2.5 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[12.5px] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <span>Home</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           </div>
 
@@ -903,18 +913,16 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="py-5 space-y-5">
+                  <div className="py-4 space-y-5">
                     {conversationBlocks.map((block) => {
                       if (block.type === 'user') {
                         return (
                           <div key={block.turn.id} className="flex justify-end arena-fade-in">
-                            <div className="max-w-[85%] sm:max-w-[76%] flex flex-col items-end gap-1">
-                              <div className="px-4 py-2.5 rounded-xl bg-[#262624] border border-[#2d2d2a] text-[#f7f6f2] text-[15px] leading-[1.6] whitespace-pre-line break-words">
-                                {block.turn.text}
-                              </div>
-                              <span className="text-[11.5px] text-[#a3a29a] tabular">
-                                You · {block.turn.timestamp}
-                              </span>
+                            <div
+                              title={`You · ${block.turn.timestamp}`}
+                              className="max-w-[84%] sm:max-w-[72%] px-4 py-2.5 rounded-2xl bg-[#262624] border border-[#2d2d2a] text-[#f7f6f2] text-[15px] leading-[1.55] whitespace-pre-line break-words"
+                            >
+                              {block.turn.text}
                             </div>
                           </div>
                         );
@@ -1021,45 +1029,47 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                         : 'py-4'
                                     }`}
                                   >
-                                    {/* Philosopher Identity Row */}
-                                    <div className="flex items-start justify-between gap-3 mb-2">
-                                      <div className="flex items-center gap-3 min-w-0">
-                                        <PhilosopherAvatar
-                                          id={philosopher?.id || 'socrates'}
-                                          name={philosopher?.name || 'Mocta'}
-                                          size={36}
-                                        />
-                                        <div className="min-w-0">
-                                          <span className="font-serif-editorial text-[19px] leading-tight text-[var(--text)] block truncate">
-                                            {philosopher ? philosopher.name : 'Mocta'}
-                                          </span>
-                                          {philosopher && (
-                                            <span className="text-[12px] text-[var(--text-muted)] block truncate">
-                                              {philosopher.methodTag}
+                                    {/* Unified Aligned Column (Avatar left, Name + Prose + Actions right) */}
+                                    <div className="flex items-start gap-3">
+                                      <PhilosopherAvatar
+                                        id={philosopher?.id || 'socrates'}
+                                        name={philosopher?.name || 'Mocta'}
+                                        size={32}
+                                        className="mt-0.5 shrink-0"
+                                      />
+                                      <div className="flex-1 min-w-0">
+                                        <div className="flex items-baseline justify-between gap-3 mb-1.5">
+                                          <div className="flex flex-wrap items-baseline gap-2 min-w-0">
+                                            <span className="font-serif-editorial text-[18px] leading-tight text-[var(--text)] truncate">
+                                              {philosopher ? philosopher.name : 'Mocta'}
                                             </span>
-                                          )}
+                                            {philosopher && (
+                                              <span className="text-[12px] text-[var(--text-muted)] truncate">
+                                                {philosopher.methodTag}
+                                              </span>
+                                            )}
+                                          </div>
+
+                                          <div className="flex items-center gap-2.5 shrink-0 text-right">
+                                            {showClass && turn.classification && (
+                                              <span className="text-[11.5px] font-medium text-[var(--accent)] whitespace-nowrap">
+                                                {classTaxonomyLabel(turn.classification)}
+                                              </span>
+                                            )}
+                                            <span className="text-[11.5px] text-[var(--text-muted)] tabular">
+                                              {turn.timestamp}
+                                            </span>
+                                          </div>
+                                        </div>
+
+                                        <div className="text-[15.5px] leading-[1.65] text-[var(--text)] whitespace-pre-line break-words max-w-[66ch]">
+                                          {turn.text}
                                         </div>
                                       </div>
-
-                                      <div className="flex items-center gap-3 shrink-0 text-right">
-                                        {showClass && turn.classification && (
-                                          <span className="text-[12px] font-medium text-[var(--accent)] whitespace-nowrap">
-                                            {classTaxonomyLabel(turn.classification)}
-                                          </span>
-                                        )}
-                                        <span className="text-[11.5px] text-[var(--text-muted)] tabular">
-                                          {turn.timestamp}
-                                        </span>
-                                      </div>
-                                    </div>
-
-                                    {/* Clean Readable Prose (16px, line-height 1.6, max ~68ch) */}
-                                    <div className="pl-[48px] text-[16px] leading-[1.6] text-[var(--text)] whitespace-pre-line break-words max-w-[68ch]">
-                                      {turn.text}
                                     </div>
 
                                     {/* Subtle Hover/Focus Response Actions */}
-                                    <div className="pl-[48px] mt-2.5 flex flex-wrap items-center gap-3 text-[12px] text-[var(--text-muted)] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
+                                    <div className="pl-[44px] mt-2 flex flex-wrap items-center gap-3 text-[12px] text-[var(--text-muted)] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
                                       <button
                                         type="button"
                                         onClick={() => handleCopyTurn(turn)}
@@ -1200,7 +1210,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             </div>
 
             {/* Anchored Composer — Taller 3-line surface, 1px border turning blue on focus, sharp corners */}
-            <div className="relative shrink-0 bg-[var(--bg)] px-4 sm:px-8 pb-4 pt-0 [scrollbar-gutter:stable]">
+            <div className="relative z-30 shrink-0 bg-[var(--bg)] px-4 sm:px-8 pb-4 pt-0 [scrollbar-gutter:stable]">
               <div className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-[var(--bg)] to-transparent" />
               <form
                 onSubmit={(e) => {

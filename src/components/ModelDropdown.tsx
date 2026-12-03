@@ -80,7 +80,7 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
         <div
           role="listbox"
           aria-label="Available models"
-          className="arena-fade-in absolute bottom-full right-0 mb-2 w-60 rounded-xl border border-[var(--border)] bg-[#1a1a18] shadow-2xl overflow-hidden z-40"
+          className="arena-fade-in absolute bottom-full right-0 mb-2 w-60 rounded-xl border border-[#343430] bg-[#1c1c1a] shadow-[0_16px_48px_rgba(0,0,0,0.75)] overflow-hidden z-50"
         >
           {/* Usage & Limit Header */}
           <div className="px-3.5 py-2.5 border-b border-[var(--border)] bg-[#141413] space-y-1.5">

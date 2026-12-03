@@ -247,8 +247,39 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
 
   const expandedBody = (
     <div className="flex flex-col h-full bg-[#141413] text-[#f7f6f2]">
+      {/* Brand + Collapse Header (Unified Claude/ChatGPT Rail) */}
+      <div className="px-3.5 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0">
+        <Link
+          to="/"
+          aria-label="Mocta home"
+          className="text-[19px] font-medium tracking-[-0.03em] leading-none text-[#f7f6f2] hover:opacity-80 transition-opacity py-1"
+        >
+          Mocta
+        </Link>
+        {mobileOpen ? (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation drawer"
+            className="rounded-lg min-[900px]:hidden w-8 h-8 hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] inline-flex items-center justify-center shrink-0 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+            className="rounded-lg hidden min-[900px]:inline-flex w-8 h-8 hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] items-center justify-center shrink-0 transition-colors"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
       {/* Top Action Strip */}
-      <div className="p-3 space-y-2 shrink-0">
+      <div className="px-3 py-2 space-y-2 shrink-0">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -256,7 +287,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onNewChat();
               onCloseMobile();
             }}
-            className="flex-1 h-9 px-3 rounded-lg border border-[#2d2d2a] bg-[#1d1d1b] hover:bg-[#242422] text-[#f7f6f2] text-[13.5px] font-medium inline-flex items-center justify-between transition-colors duration-150"
+            className="flex-1 h-9 px-3 rounded-lg border border-[#2d2d2a] bg-[#1d1d1b] hover:bg-[#242422] text-[#f7f6f2] text-[13px] font-medium inline-flex items-center justify-between transition-colors duration-150"
           >
             <span className="inline-flex items-center gap-2">
               <Plus className="w-4 h-4 text-[#2b8bf2]" aria-hidden="true" />
@@ -273,7 +304,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             }}
             title="Search conversations"
             aria-label="Search conversations"
-            className={`w-[38px] h-[38px] rounded-lg border inline-flex items-center justify-center shrink-0 transition-colors ${
+            className={`w-9 h-9 rounded-lg border inline-flex items-center justify-center shrink-0 transition-colors ${
               searchOpen || searchQuery
                 ? 'border-[#2b8bf2] bg-[#1d1d1b] text-[#f7f6f2]'
                 : 'border-[#2d2d2a] bg-[#1d1d1b] text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -281,27 +312,6 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           >
             <Search className="w-4 h-4" />
           </button>
-
-          {mobileOpen ? (
-            <button
-              type="button"
-              onClick={onCloseMobile}
-              aria-label="Close navigation drawer"
-              className="rounded-lg min-[900px]:hidden w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] inline-flex items-center justify-center shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
-              className="rounded-lg hidden min-[900px]:inline-flex w-[38px] h-[38px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] items-center justify-center shrink-0"
-            >
-              <PanelLeftClose className="w-4 h-4" />
-            </button>
-          )}
         </div>
 
         {(searchOpen || searchQuery) && (
