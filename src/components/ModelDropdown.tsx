@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { AVAILABLE_MODELS, ModelOption } from '../lib/models';
+import { AVAILABLE_MODELS, detectKeyProvider, ModelOption } from '../lib/models';
+import {
+  fetchProxyUsage,
+  getStoredProxyUsage,
+  getStoredSessionApiKey,
+  ProxyUsageInfo,
+} from '../lib/dialectics';
 
 interface ModelDropdownProps {
   value: string;
@@ -9,13 +15,21 @@ interface ModelDropdownProps {
 
 export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange }) => {
   const [open, setOpen] = useState(false);
+  const [usage, setUsage] = useState<ProxyUsageInfo>(() => getStoredProxyUsage());
   const containerRef = useRef<HTMLDivElement>(null);
 
   const selected =
     AVAILABLE_MODELS.find((m) => m.id === value) || AVAILABLE_MODELS[0];
 
+  const byoKey = getStoredSessionApiKey().trim();
+  const byoProvider = byoKey ? detectKeyProvider(byoKey) : null;
+
   useEffect(() => {
     if (!open) return;
+    if (!byoKey) {
+      setUsage(getStoredProxyUsage());
+      fetchProxyUsage().then(setUsage).catch(() => {});
+    }
     const onDocClick = (e: MouseEvent) => {
       if (
         containerRef.current &&
@@ -33,12 +47,15 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
       document.removeEventListener('mousedown', onDocClick);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, [open, byoKey]);
 
   const handleSelect = (opt: ModelOption) => {
     onChange(opt.id);
     setOpen(false);
   };
+
+  const pct = usage.limit > 0 ? Math.min(100, Math.round((usage.used / usage.limit) * 100)) : 0;
+  const isLow = usage.remaining <= 3;
 
   return (
     <div ref={containerRef} className="relative">
@@ -63,8 +80,41 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
         <div
           role="listbox"
           aria-label="Available models"
-          className="arena-fade-in absolute bottom-full right-0 mb-2 w-60 max-h-[300px] overflow-y-auto arena-scroll rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-1.5 z-40"
+          className="arena-fade-in absolute bottom-full right-0 mb-2 w-64 max-h-[340px] overflow-y-auto arena-scroll rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-1.5 z-40"
         >
+          {/* Usage & Limit Checker */}
+          <div className="px-2.5 py-2 mb-1.5 rounded-lg bg-[#141413] border border-[#2d2d2a] space-y-1.5">
+            {byoKey ? (
+              <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                <span className="text-[var(--text-muted)]">
+                  BYO Key ({byoProvider ? byoProvider.toUpperCase() : 'Active'})
+                </span>
+                <span className="text-[#8fd4b0] font-medium">Unlimited</span>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                  <span className="text-[var(--text-muted)]">Free daily quota</span>
+                  <span
+                    className={`font-medium tabular ${
+                      isLow ? 'text-[#f2b39c]' : 'text-[var(--text)]'
+                    }`}
+                  >
+                    {usage.used}/{usage.limit} · {usage.remaining} left
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-[#262624] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      isLow ? 'bg-[#d9603a]' : 'bg-[#2b8bf2]'
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+
           {AVAILABLE_MODELS.map((opt) => {
             const isSelected = opt.id === selected.id;
             return (

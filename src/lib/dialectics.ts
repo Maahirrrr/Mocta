@@ -66,6 +66,70 @@ export interface MemoryPattern {
 const BYO_KEY_SESSION_KEY = 'mocta_byo_api_key_session_v1';
 const MEMORY_STORAGE_KEY = 'mocta_anti_reset_memory_v1';
 const CONSENT_STORAGE_KEY = 'mocta_memory_consent_v1';
+const PROXY_USAGE_KEY = 'mocta_proxy_usage_v1';
+
+export interface ProxyUsageInfo {
+  used: number;
+  remaining: number;
+  limit: number;
+}
+
+export function getStoredProxyUsage(): ProxyUsageInfo {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const raw = window.localStorage.getItem(PROXY_USAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.date === today && typeof parsed.limit === 'number') {
+        return {
+          used: Number(parsed.used || 0),
+          remaining: Math.max(0, Number(parsed.remaining ?? parsed.limit)),
+          limit: Number(parsed.limit || 25),
+        };
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return { used: 0, remaining: 25, limit: 25 };
+}
+
+export function saveProxyUsage(info: Partial<ProxyUsageInfo>): ProxyUsageInfo {
+  const prev = getStoredProxyUsage();
+  const limit = Number(info.limit ?? prev.limit) || 25;
+  const used = Math.max(0, Number(info.used ?? prev.used));
+  const remaining = Math.max(0, Number(info.remaining ?? limit - used));
+  const next = { used, remaining, limit };
+  try {
+    window.localStorage.setItem(
+      PROXY_USAGE_KEY,
+      JSON.stringify({ ...next, date: new Date().toISOString().slice(0, 10) })
+    );
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
+export async function fetchProxyUsage(): Promise<ProxyUsageInfo> {
+  const fallback = getStoredProxyUsage();
+  if (!CHAT_PROXY_URL.trim()) return fallback;
+  try {
+    const res = await fetch(CHAT_PROXY_URL.trim(), { method: 'GET' });
+    if (!res.ok) return fallback;
+    const data = await res.json();
+    if (typeof data?.limit === 'number') {
+      return saveProxyUsage({
+        used: Number(data.used ?? 0),
+        remaining: Number(data.remaining ?? data.limit),
+        limit: Number(data.limit),
+      });
+    }
+  } catch {
+    // ignore network errors
+  }
+  return fallback;
+}
 
 export function getStoredSessionApiKey(): string {
   try {
@@ -1099,6 +1163,8 @@ export async function requestLiveCritique(params: {
     });
 
     if (res.status === 429) {
+      const prev = getStoredProxyUsage();
+      saveProxyUsage({ used: prev.limit, remaining: 0, limit: prev.limit });
       throw new Error('DAILY_LIMIT_REACHED');
     }
 
@@ -1108,7 +1174,19 @@ export async function requestLiveCritique(params: {
 
     const data = await res.json();
     if (data?.error === 'DAILY_LIMIT_REACHED') {
+      saveProxyUsage({
+        used: Number(data.used ?? 25),
+        remaining: 0,
+        limit: Number(data.limit ?? 25),
+      });
       throw new Error('DAILY_LIMIT_REACHED');
+    }
+    if (typeof data?.limit === 'number') {
+      saveProxyUsage({
+        used: Number(data.used ?? 0),
+        remaining: Number(data.remaining ?? data.limit),
+        limit: Number(data.limit),
+      });
     }
     rawContent =
       typeof data?.content === 'string'

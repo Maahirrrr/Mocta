@@ -36,7 +36,7 @@ const PROVIDER_CONFIG = {
 function corsHeaders(origin) {
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -66,6 +66,28 @@ function getAllowedOrigin(request, env) {
   return null;
 }
 
+async function getRateLimitStatus(ip, env) {
+  const dailyLimit = Math.max(1, Number(env.DAILY_LIMIT || 25));
+  const today = new Date().toISOString().slice(0, 10);
+  const key = `rl:${today}:${ip}`;
+
+  if (env.RATE_LIMIT_KV) {
+    const current = Number((await env.RATE_LIMIT_KV.get(key)) || '0');
+    return {
+      used: current,
+      remaining: Math.max(0, dailyLimit - current),
+      limit: dailyLimit,
+    };
+  }
+
+  const current = memoryCounts.get(key) || 0;
+  return {
+    used: current,
+    remaining: Math.max(0, dailyLimit - current),
+    limit: dailyLimit,
+  };
+}
+
 async function checkRateLimit(ip, env) {
   const dailyLimit = Math.max(1, Number(env.DAILY_LIMIT || 25));
   const today = new Date().toISOString().slice(0, 10);
@@ -74,10 +96,11 @@ async function checkRateLimit(ip, env) {
   if (env.RATE_LIMIT_KV) {
     const current = Number((await env.RATE_LIMIT_KV.get(key)) || '0');
     if (current >= dailyLimit) {
-      return { allowed: false, remaining: 0 };
+      return { allowed: false, used: current, remaining: 0, limit: dailyLimit };
     }
-    await env.RATE_LIMIT_KV.put(key, String(current + 1), { expirationTtl: 90000 });
-    return { allowed: true, remaining: dailyLimit - (current + 1) };
+    const next = current + 1;
+    await env.RATE_LIMIT_KV.put(key, String(next), { expirationTtl: 90000 });
+    return { allowed: true, used: next, remaining: dailyLimit - next, limit: dailyLimit };
   }
 
   for (const k of memoryCounts.keys()) {
@@ -85,10 +108,11 @@ async function checkRateLimit(ip, env) {
   }
   const current = memoryCounts.get(key) || 0;
   if (current >= dailyLimit) {
-    return { allowed: false, remaining: 0 };
+    return { allowed: false, used: current, remaining: 0, limit: dailyLimit };
   }
-  memoryCounts.set(key, current + 1);
-  return { allowed: true, remaining: dailyLimit - (current + 1) };
+  const next = current + 1;
+  memoryCounts.set(key, next);
+  return { allowed: true, used: next, remaining: dailyLimit - next, limit: dailyLimit };
 }
 
 function clampTemperature(raw) {
@@ -181,6 +205,12 @@ export default {
       return jsonResponse({ error: 'Origin not allowed' }, 403, null);
     }
 
+    if (request.method === 'GET') {
+      const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const status = await getRateLimitStatus(clientIp, env);
+      return jsonResponse(status, 200, allowedOrigin);
+    }
+
     if (request.method !== 'POST') {
       return jsonResponse({ error: 'Method not allowed' }, 405, allowedOrigin);
     }
@@ -226,7 +256,13 @@ export default {
     const rl = await checkRateLimit(clientIp, env);
     if (!rl.allowed) {
       return jsonResponse(
-        { error: 'DAILY_LIMIT_REACHED', message: 'Daily free limit reached.' },
+        {
+          error: 'DAILY_LIMIT_REACHED',
+          message: 'Daily free limit reached.',
+          used: rl.used,
+          remaining: 0,
+          limit: rl.limit,
+        },
         429,
         allowedOrigin
       );
@@ -247,7 +283,11 @@ export default {
               env
             );
 
-      return jsonResponse({ content }, 200, allowedOrigin);
+      return jsonResponse(
+        { content, used: rl.used, remaining: rl.remaining, limit: rl.limit },
+        200,
+        allowedOrigin
+      );
     } catch (err) {
       return jsonResponse(
         { error: 'Upstream provider error', detail: String(err?.message || 'UPSTREAM_ERROR') },
