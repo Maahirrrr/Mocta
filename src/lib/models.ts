@@ -15,63 +15,32 @@ export interface ModelOption {
 
 export const AVAILABLE_MODELS: ModelOption[] = [
   {
-    id: 'openrouter/free',
-    label: 'OpenRouter Auto',
-    provider: 'openrouter',
-    tierNote: 'Free · Auto-Fallback Router',
+    id: 'openai/gpt-oss-120b',
+    label: 'GPT-OSS 120B',
+    provider: 'groq',
+    tierNote: 'Free · Reasoning',
+    isFreeTier: true,
+  },
+  {
+    id: 'qwen/qwen3.8-27b',
+    label: 'Qwen 3.8 27B',
+    provider: 'groq',
+    tierNote: 'Free · Fast',
     isFreeTier: true,
   },
   {
     id: 'nousresearch/hermes-3-llama-3.1-405b:free',
     label: 'Hermes 3 405B',
     provider: 'openrouter',
-    tierNote: 'Free · Unfiltered Roleplay',
-    isFreeTier: true,
-  },
-  {
-    id: 'openai/gpt-oss-120b',
-    label: 'GPT-OSS 120B (Groq)',
-    provider: 'groq',
-    tierNote: 'Free · Fast Reasoning',
-    isFreeTier: true,
-  },
-  {
-    id: 'qwen/qwen3.8-27b',
-    label: 'Qwen 3.8 27B (Groq)',
-    provider: 'groq',
-    tierNote: 'Free · Ultra-Fast',
+    tierNote: 'Free · Dialectic',
     isFreeTier: true,
   },
   {
     id: 'gemini-2.5-flash',
     label: 'Gemini 2.5 Flash',
     provider: 'gemini',
-    tierNote: 'Free · High Daily Quota',
+    tierNote: 'Free · BYO Key',
     isFreeTier: true,
-  },
-  {
-    id: 'gpt-4o-mini',
-    label: 'GPT-4o Mini',
-    provider: 'openai',
-    tierNote: 'Paid · OpenAI',
-  },
-  {
-    id: 'gpt-4o',
-    label: 'GPT-4o',
-    provider: 'openai',
-    tierNote: 'Paid · Deep Reasoning',
-  },
-  {
-    id: 'claude-3-5-haiku-latest',
-    label: 'Claude 3.5 Haiku',
-    provider: 'anthropic',
-    tierNote: 'Paid · Anthropic',
-  },
-  {
-    id: 'claude-sonnet-4-20250514',
-    label: 'Claude Sonnet 4',
-    provider: 'anthropic',
-    tierNote: 'Paid · Flagship',
   },
 ];
 
@@ -87,7 +56,7 @@ export interface WorkspaceSettings {
 }
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
-  modelId: 'nousresearch/hermes-3-llama-3.1-405b:free',
+  modelId: 'openai/gpt-oss-120b',
   temperature: 0.78,
   unfilteredLevel: 'raw',
   responseDepth: 'concise',
