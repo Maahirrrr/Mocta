@@ -3,9 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-01-01"
 
 [vars]
-# Supported providers: "openrouter" (free Hermes/openrouter/free), "groq" (free Llama 3.3), "gemini" (free Flash), "openai", or "anthropic"
-LLM_PROVIDER = "openrouter"
-LLM_MODEL = "nousresearch/hermes-3-llama-3.1-405b:free"
+# Supported providers: "openrouter" (free Hermes/openrouter/free), "groq" (free GPT-OSS 120B), "gemini" (free Flash), "openai", or "anthropic"
+LLM_PROVIDER = "groq"
+LLM_MODEL = "openai/gpt-oss-120b"
 DAILY_LIMIT = "25"
 
 # Recommended for persistent per-IP daily limits across edge isolates:

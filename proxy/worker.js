@@ -2,6 +2,8 @@ const ALLOWED_ORIGINS = new Set([
   'https://maahirrrr.github.io',
   'https://mocta.in',
   'https://www.mocta.in',
+  'https://localhost',
+  'capacitor://localhost',
 ]);
 
 const MAX_MESSAGE_CHARS = 3500;
@@ -19,7 +21,7 @@ const PROVIDER_CONFIG = {
   },
   groq: {
     url: 'https://api.groq.com/openai/v1/chat/completions',
-    defaultModel: 'llama-3.3-70b-versatile',
+    defaultModel: 'openai/gpt-oss-120b',
   },
   gemini: {
     url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
