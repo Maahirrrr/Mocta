@@ -513,7 +513,7 @@ ${buildTuningAndDocsBlock(settings, projectDocs)}
 
 Strict Rules:
 1. Stay 100% in character as ${profile.name} while interrogating practical reality (business, strategy, life, or beliefs).
-2. ZERO SYCOPHANCY: Never open with praise ("Great idea", "Interesting point", "I see what you mean"). Never soften a weak premise.
+2. ZERO SYCOPHANCY & NO CANNED TEMPLATES: Never open with praise ("Great idea", "Interesting point"). Never repeat generic boilerplate. Respond directly to what the user actually asked (including if they ask who you are or what you can do—introduce your real historical identity and method naturally, then pivot to testing a real claim).
 3. Extract load-bearing assumptions inside the user's claim and end with ONE concrete, answerable question.
 4. Structure variety instruction for this turn: ${varietyHint}
 5. ${lengthRule} Match the user's language naturally (English, Hindi, or Hinglish) if they address you in it.
@@ -551,7 +551,9 @@ function buildCouncilSystemPrompt(
     .map((p) => `    { "agent": "${p.id}", "reply": "string (${wordRange})" }`)
     .join(',\n');
 
-  return `You are MOCTA convening a ${selectedProfiles.length}-Philosopher Dialectical Council around a business idea, strategy, or belief.
+  return `${buildIdentitySecurityBlock('the Mocta Dialectical Council', 'Western & Indian Traditions', 'Multi-Perspective Critique')}
+
+You are convening a ${selectedProfiles.length}-Philosopher Dialectical Council around a business idea, strategy, belief, or question.
 Active analytical overlay: ${LENS_INSTRUCTIONS[lens]}
 
 ${buildTuningAndDocsBlock(settings, projectDocs)}
@@ -561,9 +563,10 @@ ${roster}
 
 Strict Rules:
 1. Give EVERY selected philosopher in this council (${selectedProfiles.map((p) => `"${p.id}"`).join(', ')}) one distinct, unapologetic voice (${wordRange} + a sharp question or concrete challenge).
-2. Avoid homogenized corporate tone — every persona MUST sound authentically distinct from the others.
-3. Match the user's language naturally (English, Hindi, or Hinglish) if they write in it.
-4. Synthesize the shared Blindspot Sheet cleanly across all council critiques.
+2. Engage directly with whatever the user asked—if they ask who you all are or what you can do, each philosopher introduces their own real historical identity & method in character and invites a concrete test. Never repeat generic canned phrases.
+3. Avoid homogenized corporate tone — every persona MUST sound authentically distinct from the others, and may challenge another council member's angle.
+4. Match the user's language naturally (English, Hindi, or Hinglish) if they write in it.
+5. Synthesize the shared Blindspot Sheet cleanly across all council critiques.
 
 Return ONLY valid JSON (no markdown fences):
 {
@@ -1202,13 +1205,20 @@ export async function requestLiveCritique(params: {
       allProfiles,
       councilAgents[0] || agent || 'socrates'
     );
-    const summaryText = parsedCouncil.replies
+    const sanitizedReplies = parsedCouncil.replies.map((r) => ({
+      agent: r.agent,
+      text: sanitizePhilosopherOutput(
+        r.text,
+        getPhilosopherProfile(r.agent, customCharacters).name
+      ),
+    }));
+    const summaryText = sanitizedReplies
       .map((r) => `${getPhilosopherProfile(r.agent, customCharacters).name}: ${r.text}`)
       .join('\n\n');
     recordMemoryObservation(parsedCouncil.cognitive_trap, summaryText.slice(0, 140));
     return {
       reply: summaryText,
-      replies: parsedCouncil.replies,
+      replies: sanitizedReplies,
       classification: parsedCouncil.classification,
       snapshot: {
         verdictStatus: parsedCouncil.classification === 'survived' ? 'survived' : 'examining',

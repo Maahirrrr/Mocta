@@ -992,7 +992,9 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                             <div
                               className={
                                 isMulti && councilViewMode === 'compare'
-                                  ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
+                                  ? 'grid grid-cols-1 md:grid-cols-2 gap-3'
+                                  : isMulti
+                                  ? 'relative pl-3 sm:pl-4 border-l border-[#2d2d2a] space-y-5'
                                   : 'divide-y divide-[var(--border)]/60'
                               }
                             >
@@ -1006,12 +1008,21 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                     block.turns[tIdx - 1]?.classification !==
                                       turn.classification);
                                 return (
-                                  <article
+                                  <motion.article
                                     key={turn.id}
-                                    className={`arena-fade-in group py-4 transition-colors ${
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{
+                                      duration: 0.28,
+                                      delay: Math.min(tIdx * 0.08, 0.36),
+                                      ease: [0.16, 1, 0.3, 1],
+                                    }}
+                                    className={`group transition-colors ${
                                       isMulti && councilViewMode === 'compare'
-                                        ? 'border border-[var(--border)] p-4 bg-[var(--surface)]'
-                                        : ''
+                                        ? 'rounded-xl border border-[var(--border)] p-4 bg-[#1a1a18]'
+                                        : isMulti
+                                        ? 'py-2'
+                                        : 'py-4'
                                     }`}
                                   >
                                     {/* Philosopher Identity Row */}
@@ -1114,7 +1125,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                         <span>Save insight</span>
                                       </button>
                                     </div>
-                                  </article>
+                                  </motion.article>
                                 );
                               })}
                             </div>
@@ -1125,33 +1136,42 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   </div>
                 )}
 
-                {/* Minimal Smooth Thinking Indicator */}
+                {/* Animated Thinking / Council Deliberation Indicator */}
                 {loading && (
-                  <div role="status" aria-live="polite" className="pb-5 arena-fade-in">
-                    <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]">
-                      <span className="flex items-center -space-x-1.5">
-                        {activeParticipants.slice(0, 3).map((p) => (
-                          <PhilosopherAvatar
-                            key={p.profile.id}
-                            id={p.profile.id}
-                            name={p.profile.name}
-                            size={18}
-                            className="ring-1 ring-[var(--surface)]"
-                          />
-                        ))}
-                      </span>
-                      <span className="text-[12.5px] text-[var(--text-muted)]">
-                        {mode === "council"
-                          ? "Council deliberating…"
-                          : `${activeSingleProfile.name} is thinking…`}
-                      </span>
-                      <span className="inline-flex items-end gap-0.5 h-3" aria-hidden="true">
-                        <span className="w-0.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                        <span className="w-0.5 h-3 rounded-full bg-[var(--accent)] animate-pulse [animation-delay:150ms]" />
-                        <span className="w-0.5 h-2 rounded-full bg-[var(--accent)] animate-pulse [animation-delay:300ms]" />
-                      </span>
-                    </div>
-                  </div>
+                  <motion.div
+                    role="status"
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    className="pb-5"
+                  >
+                    {mode === 'council' ? (
+                      <VoiceChatDisclosure
+                        participants={activeParticipants}
+                        isThinking={true}
+                        modelLabel={activeModelOption?.label || settings.modelId}
+                        defaultOpen={false}
+                      />
+                    ) : (
+                      <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#1a1a18] border border-[#2d2d2a] shadow-sm">
+                        <PhilosopherAvatar
+                          id={activeSingleProfile.id}
+                          name={activeSingleProfile.name}
+                          size={20}
+                          className="ring-1 ring-[#2b8bf2]/60"
+                        />
+                        <span className="text-[12.5px] text-[var(--text)]">
+                          {activeSingleProfile.name} is thinking…
+                        </span>
+                        <span className="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
+                          <span style={{ animationDelay: '0s' }} className="mocta-eq-bar w-[2px] h-full rounded-full bg-[#2b8bf2]" />
+                          <span style={{ animationDelay: '0.18s' }} className="mocta-eq-bar w-[2px] h-full rounded-full bg-[#2b8bf2]" />
+                          <span style={{ animationDelay: '0.36s' }} className="mocta-eq-bar w-[2px] h-full rounded-full bg-[#2b8bf2]" />
+                        </span>
+                      </div>
+                    )}
+                  </motion.div>
                 )}
 
                 {apiNotice && (

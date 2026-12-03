@@ -9,7 +9,7 @@ const ALLOWED_ORIGINS = new Set([
 const MAX_MESSAGE_CHARS = 3500;
 const MAX_SYSTEM_CHARS = 12000;
 const MAX_MESSAGES = 24;
-const MAX_TOKENS = 1600;
+const MAX_TOKENS = 3500;
 
 // Isolate-local fallback rate tracker when RATE_LIMIT_KV is not yet bound.
 const memoryCounts = new Map();
@@ -137,18 +137,22 @@ async function callOpenAICompatible(provider, system, messages, requestedModel, 
   }
 
   const doCall = async (modelId) => {
+    const bodyPayload = {
+      model: modelId,
+      temperature,
+      max_tokens: MAX_TOKENS,
+      messages: [
+        ...(system ? [{ role: 'system', content: system }] : []),
+        ...messages,
+      ],
+    };
+    if (provider === 'groq' && String(modelId).includes('gpt-oss')) {
+      bodyPayload.reasoning_effort = 'low';
+    }
     const res = await fetch(cfg.url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        model: modelId,
-        temperature,
-        max_tokens: MAX_TOKENS,
-        messages: [
-          ...(system ? [{ role: 'system', content: system }] : []),
-          ...messages,
-        ],
-      }),
+      body: JSON.stringify(bodyPayload),
     });
     return res;
   };
