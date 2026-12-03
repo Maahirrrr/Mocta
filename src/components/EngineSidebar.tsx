@@ -10,6 +10,7 @@ import {
   FileSearch,
   FileText,
   KeyRound,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Pencil,
@@ -91,6 +92,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
   onOpenAddCharacter,
 }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [menuThreadId, setMenuThreadId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -146,109 +148,145 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
   const renderThreadRow = (t: ConversationThread) => {
     const isActive = t.id === activeThreadId;
     const isEditing = editingId === t.id;
+    const isMenuOpen = menuThreadId === t.id;
 
     return (
-      <div
-        key={t.id}
-        data-thread-id={t.id}
-        className={`group mx-2 flex items-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg transition-colors duration-150 ${
-          isActive
-            ? 'bg-[#262624] text-[#f7f6f2]'
-            : 'hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2]'
-        }`}
-      >
-        {isEditing ? (
-          <input
-            type="text"
-            autoFocus
-            value={draftTitle}
-            aria-label="Rename conversation title"
-            onChange={(e) => setDraftTitle(e.target.value)}
-            onBlur={() => commitRename(t.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                commitRename(t.id);
-              } else if (e.key === 'Escape') {
-                setEditingId(null);
-              }
-            }}
-            className="rounded-lg flex-1 min-w-0 bg-[#111110] border border-[#2b8bf2] px-2 py-1 text-[13px] text-[#f7f6f2] focus:outline-none"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              onSelectThread(t.id);
-              onCloseMobile();
-            }}
-            className="flex-1 min-w-0 text-left py-0.5 focus:outline-none"
-          >
-            <span
-              className={`block truncate text-[13.5px] leading-snug ${
-                isActive ? 'font-medium text-[#f7f6f2]' : ''
-              }`}
-            >
-              {t.title}
-            </span>
-          </button>
-        )}
-
-        {!isEditing && (
-          <div
-            className={`flex items-center shrink-0 transition-opacity duration-150 ${
-              t.pinned
-                ? 'opacity-100'
-                : 'opacity-80 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => onTogglePin(t.id)}
-              title={t.pinned ? 'Unpin' : 'Pin'}
-              aria-label={t.pinned ? `Unpin ${t.title}` : `Pin ${t.title}`}
-              className={`w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md transition-colors ${
-                t.pinned ? 'text-[#2b8bf2]' : 'text-[#a3a29a] hover:text-[#f7f6f2]'
-              }`}
-            >
-              {t.pinned ? <PinOff className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> : <Pin className="w-3.5 h-3.5 sm:w-3 sm:h-3" />}
-            </button>
+      <div key={t.id} data-thread-id={t.id} className="mx-2 space-y-1">
+        <div
+          className={`group min-h-[44px] sm:min-h-[36px] flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-xl sm:rounded-lg transition-colors duration-150 ${
+            isActive
+              ? 'bg-[#262624] text-[#f7f6f2]'
+              : 'hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2]'
+          }`}
+        >
+          {isEditing ? (
+            <input
+              type="text"
+              autoFocus
+              value={draftTitle}
+              aria-label="Rename conversation title"
+              onChange={(e) => setDraftTitle(e.target.value)}
+              onBlur={() => commitRename(t.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitRename(t.id);
+                } else if (e.key === 'Escape') {
+                  setEditingId(null);
+                }
+              }}
+              className="rounded-lg flex-1 min-w-0 bg-[#111110] border border-[#2b8bf2] px-2.5 py-1.5 text-[13.5px] text-[#f7f6f2] focus:outline-none"
+            />
+          ) : (
             <button
               type="button"
               onClick={() => {
-                setEditingId(t.id);
-                setDraftTitle(t.title);
+                setMenuThreadId(null);
+                onSelectThread(t.id);
+                onCloseMobile();
               }}
-              title="Rename"
-              aria-label={`Rename ${t.title}`}
-              className="w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
+              className="flex-1 min-w-0 min-h-[40px] sm:min-h-[30px] flex items-center gap-1.5 text-left focus:outline-none"
             >
-              <Pencil className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleArchive(t.id)}
-              title={t.archived ? 'Restore' : 'Archive'}
-              aria-label={t.archived ? `Restore ${t.title}` : `Archive ${t.title}`}
-              className="w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md text-[#a3a29a] hover:text-[#f7f6f2] transition-colors"
-            >
-              {t.archived ? (
-                <ArchiveRestore className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-              ) : (
-                <Archive className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+              {t.pinned && (
+                <Pin className="w-3 h-3 text-[#2b8bf2] shrink-0" aria-hidden="true" />
               )}
+              <span
+                className={`block truncate text-[14px] sm:text-[13.5px] leading-snug ${
+                  isActive ? 'font-medium text-[#f7f6f2]' : ''
+                }`}
+              >
+                {t.title}
+              </span>
             </button>
+          )}
+
+          {!isEditing && (
             <button
               type="button"
-              onClick={() => onDeleteThread(t.id)}
-              title="Delete"
-              aria-label={`Delete ${t.title}`}
-              className="w-7 h-7 sm:w-6 sm:h-6 inline-flex items-center justify-center rounded-md text-[#a3a29a] hover:text-[#d9603a] transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuThreadId((prev) => (prev === t.id ? null : t.id));
+              }}
+              aria-label={`Options for ${t.title}`}
+              aria-expanded={isMenuOpen}
+              className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg inline-flex items-center justify-center shrink-0 transition-colors ${
+                isMenuOpen
+                  ? 'bg-[#2e2e2b] text-[#f7f6f2]'
+                  : 'text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#2a2a27]'
+              }`}
             >
-              <Trash2 className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+              <MoreHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
-          </div>
-        )}
+          )}
+        </div>
+
+        <AnimatePresence>
+          {isMenuOpen && !isEditing && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.16 }}
+              className="overflow-hidden px-1 pb-1"
+            >
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#1a1a18] border border-[#2d2d2a]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onTogglePin(t.id);
+                    setMenuThreadId(null);
+                  }}
+                  className={`h-9 rounded-lg text-[11.5px] inline-flex items-center justify-center gap-1 transition-colors ${
+                    t.pinned
+                      ? 'text-[#2b8bf2] bg-[#2b8bf2]/10'
+                      : 'text-[#c7c5bc] hover:bg-[#242422]'
+                  }`}
+                >
+                  {t.pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
+                  <span>{t.pinned ? 'Unpin' : 'Pin'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingId(t.id);
+                    setDraftTitle(t.title);
+                    setMenuThreadId(null);
+                  }}
+                  className="h-9 rounded-lg text-[11.5px] text-[#c7c5bc] hover:bg-[#242422] inline-flex items-center justify-center gap-1 transition-colors"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleArchive(t.id);
+                    setMenuThreadId(null);
+                  }}
+                  className="h-9 rounded-lg text-[11.5px] text-[#c7c5bc] hover:bg-[#242422] inline-flex items-center justify-center gap-1 transition-colors"
+                >
+                  {t.archived ? (
+                    <ArchiveRestore className="w-3.5 h-3.5" />
+                  ) : (
+                    <Archive className="w-3.5 h-3.5" />
+                  )}
+                  <span>{t.archived ? 'Open' : 'Hide'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteThread(t.id);
+                    setMenuThreadId(null);
+                  }}
+                  className="h-9 rounded-lg text-[11.5px] text-[#f2b39c] hover:bg-[#d9603a]/15 inline-flex items-center justify-center gap-1 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   };
@@ -296,7 +334,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
               onNewChat();
               onCloseMobile();
             }}
-            className="flex-1 h-9 px-3 rounded-lg border border-[#2d2d2a] bg-[#1d1d1b] hover:bg-[#242422] text-[#f7f6f2] text-[13px] font-medium inline-flex items-center justify-between transition-colors duration-150"
+            className="flex-1 h-11 sm:h-9 px-3 rounded-xl sm:rounded-lg border border-[#2d2d2a] bg-[#1d1d1b] hover:bg-[#242422] text-[#f7f6f2] text-[13.5px] sm:text-[13px] font-medium inline-flex items-center justify-between transition-colors duration-150 active:scale-[0.98]"
           >
             <span className="inline-flex items-center gap-2">
               <Plus className="w-4 h-4 text-[#2b8bf2]" aria-hidden="true" />
@@ -313,7 +351,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             }}
             title="Search conversations"
             aria-label="Search conversations"
-            className={`w-9 h-9 rounded-lg border inline-flex items-center justify-center shrink-0 transition-colors ${
+            className={`w-11 h-11 sm:w-9 sm:h-9 rounded-xl sm:rounded-lg border inline-flex items-center justify-center shrink-0 transition-colors active:scale-95 ${
               searchOpen || searchQuery
                 ? 'border-[#2b8bf2] bg-[#1d1d1b] text-[#f7f6f2]'
                 : 'border-[#2d2d2a] bg-[#1d1d1b] text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -358,24 +396,24 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           <Link
             to="/engines"
             onClick={onCloseMobile}
-            className="flex items-center justify-between px-2 py-2 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
+            className="min-h-[44px] sm:min-h-[34px] flex items-center justify-between px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
           >
-            <span className="inline-flex items-center gap-2">
-              <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2.5 sm:gap-2">
+              <Compass className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
               <span>Philosophers</span>
             </span>
-            <ChevronRight className="w-3 h-3" aria-hidden="true" />
+            <ChevronRight className="w-3.5 h-3.5 sm:w-3 sm:h-3" aria-hidden="true" />
           </Link>
           <Link
             to="/compliance"
             onClick={onCloseMobile}
-            className="flex items-center justify-between px-2 py-2 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
+            className="min-h-[44px] sm:min-h-[34px] flex items-center justify-between px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
           >
-            <span className="inline-flex items-center gap-2">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2.5 sm:gap-2">
+              <ShieldCheck className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
               <span>Safety &amp; Limits</span>
             </span>
-            <ChevronRight className="w-3 h-3" aria-hidden="true" />
+            <ChevronRight className="w-3.5 h-3.5 sm:w-3 sm:h-3" aria-hidden="true" />
           </Link>
           
           
@@ -462,10 +500,10 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             onOpenAddCharacter();
             onCloseMobile();
           }}
-          className="w-full h-9 px-2.5 rounded-lg hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] text-[13px] flex items-center justify-between transition-colors"
+          className="w-full h-11 sm:h-9 px-2.5 rounded-xl sm:rounded-lg hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] text-[13.5px] sm:text-[13px] flex items-center justify-between transition-colors"
         >
-          <span className="inline-flex items-center gap-2">
-            <UserPlus className="w-3.5 h-3.5 text-[#a3a29a]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2.5 sm:gap-2">
+            <UserPlus className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#a3a29a]" aria-hidden="true" />
             <span>Custom Personas</span>
           </span>
           {customCharCount > 0 && (
@@ -479,10 +517,10 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
             onOpenSettings();
             onCloseMobile();
           }}
-          className="w-full h-9 px-2.5 rounded-lg hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] text-[13px] flex items-center justify-between transition-colors"
+          className="w-full h-11 sm:h-9 px-2.5 rounded-xl sm:rounded-lg hover:bg-[#1e1e1c] text-[#a3a29a] hover:text-[#f7f6f2] text-[13.5px] sm:text-[13px] flex items-center justify-between transition-colors"
         >
-          <span className="inline-flex items-center gap-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#a3a29a]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2.5 sm:gap-2">
+            <SlidersHorizontal className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#a3a29a]" aria-hidden="true" />
             <span>Settings</span>
           </span>
           <span

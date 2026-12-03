@@ -22,6 +22,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Square,
+  SquarePen,
   Swords,
   Share2,
 } from 'lucide-react';
@@ -167,9 +168,9 @@ function getDynamicArenaHeadline(): string {
     "Fresh coffee won’t save a fragile thesis. Put it on the stand.",
   ];
   const afternoon = [
-    "{emptyHeadline}",
-    `Midday in ${city}—let’s audit what you’re still avoiding.`,
+    `Midday in ${city} · audit what you’re still avoiding.`,
     "Polite feedback is expensive. Get the unvarnished counter-case.",
+    "One sharp objection now saves months of rebuilding later.",
   ];
   const evening = [
     "End the day with truth, not comfort. State your thesis.",
@@ -969,8 +970,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716] relative"
         >
           {/* Minimal Top Header */}
-          <div className="px-3 sm:px-5 h-[50px] bg-[var(--bg)] border-b border-[#242422]/70 sm:border-b-0 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="px-2.5 sm:px-5 h-[52px] bg-[var(--bg)] border-b border-[#242422]/70 sm:border-b-0 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -983,19 +984,23 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 }}
                 aria-label="Toggle navigation sidebar"
                 title="Toggle sidebar"
-                className="min-[900px]:hidden w-9 h-9 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors active:scale-95"
+                className="min-[900px]:hidden w-10 h-10 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors active:scale-95"
               >
                 <PanelLeft className="w-[18px] h-[18px]" />
               </button>
 
-              {turns.length > 0 && (
-                <span className="text-[14px] font-medium text-[var(--text)] truncate max-w-[160px] sm:max-w-[300px]">
+              {turns.length > 0 ? (
+                <span className="text-[14px] font-medium text-[var(--text)] truncate max-w-[140px] sm:max-w-[300px]">
                   {activeThread?.title || "New session"}
+                </span>
+              ) : (
+                <span className="min-[900px]:hidden text-[15px] font-medium tracking-[-0.02em] text-[#c7c5bc]">
+                  Mocta
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1003,7 +1008,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   setPersonaPopoverOpen(true);
                 }}
                 aria-label="Select council philosophers"
-                className="h-9 sm:h-8 pl-2 pr-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors"
+                className="h-10 sm:h-8 pl-2 pr-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors active:scale-95"
               >
                 <span className="flex items-center -space-x-1.5">
                   {activeParticipants.slice(0, 3).map((p) => (
@@ -1025,23 +1030,37 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </button>
 
               {turns.length > 0 && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(compiledPrompt);
-                      pushToast("Brief copied to clipboard", "success");
-                    } catch {
-                      pushToast("Could not copy brief", "info");
-                    }
-                  }}
-                  title="Export Brief"
-                  aria-label="Export Brief"
-                  className="inline-flex h-9 sm:h-8 px-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Export</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dismissKeyboard();
+                      handleNewChat();
+                    }}
+                    title="New Chat"
+                    aria-label="New Chat"
+                    className="min-[900px]:hidden w-10 h-10 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors active:scale-95"
+                  >
+                    <SquarePen className="w-[17px] h-[17px]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(compiledPrompt);
+                        pushToast("Brief copied to clipboard", "success");
+                      } catch {
+                        pushToast("Could not copy brief", "info");
+                      }
+                    }}
+                    title="Export Brief"
+                    aria-label="Export Brief"
+                    className="inline-flex h-10 sm:h-8 px-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors active:scale-95"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Export</span>
+                  </button>
+                </>
               )}
 
               {fullPage && !isNative && (
@@ -1154,7 +1173,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
 
                               </div>
 
-                              <div className="flex items-center gap-1.5 shrink-0">
+                              <div className="hidden md:flex items-center gap-1.5 shrink-0">
                                 <div className="inline-flex rounded-lg p-0.5 border border-[#2d2d2a] bg-[#141413]">
                                   <button
                                     type="button"
@@ -1260,12 +1279,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                         </div>
                                       </div>
 
-                                      {/* Single-Row Compact Non-Wrapping Actions */}
-                                      <div className="pl-[38px] sm:pl-[40px] mt-1.5 flex items-center gap-3.5 sm:gap-4 flex-nowrap overflow-x-auto text-[12px] text-[var(--text-muted)] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
+                                      {/* Single-Row Compact Non-Wrapping Touch-Friendly Actions */}
+                                      <div className="pl-[36px] sm:pl-[40px] mt-1.5 flex items-center gap-1 sm:gap-2 flex-nowrap overflow-x-auto text-[12px] text-[var(--text-muted)] opacity-90 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
                                         <button
                                           type="button"
                                           onClick={() => handleCopyTurn(turn)}
-                                          className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 transition-colors"
+                                          className="min-h-[36px] px-2.5 rounded-xl hover:bg-[#222220] active:bg-[#262624] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
                                         >
                                           {copiedTurnId === turn.id ? (
                                             <>
@@ -1289,7 +1308,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                                 replaceGroupTurnsStartingAtId: turn.id,
                                               })
                                             }
-                                            className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 disabled:opacity-40 transition-colors"
+                                            className="min-h-[36px] px-2.5 rounded-xl hover:bg-[#222220] active:bg-[#262624] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1.5 disabled:opacity-40 transition-colors"
                                           >
                                             <RefreshCw className="w-3.5 h-3.5" />
                                             <span>Retry</span>
@@ -1303,7 +1322,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                               `Challenge ${philosopher?.name || 'Mocta'}: `
                                             )
                                           }
-                                          className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 transition-colors"
+                                          className="min-h-[36px] px-2.5 rounded-xl hover:bg-[#222220] active:bg-[#262624] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
                                         >
                                           <Swords className="w-3.5 h-3.5" />
                                           <span>Challenge</span>
@@ -1317,7 +1336,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                               philosopher?.name || 'Mocta'
                                             )
                                           }
-                                          className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 transition-colors"
+                                          className="min-h-[36px] px-2.5 rounded-xl hover:bg-[#222220] active:bg-[#262624] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1.5 transition-colors"
                                         >
                                           <BookmarkPlus className="w-3.5 h-3.5" />
                                           <span>Save</span>
@@ -1375,14 +1394,14 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 {apiNotice && (
                   <div
                     role="alert"
-                    className="mb-4 text-[13.5px] text-[#f2b39c] bg-[#20201e] border border-[#d9603a]/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3"
+                    className="mb-4 rounded-2xl text-[13.5px] text-[#f2b39c] bg-[#20201e] border border-[#d9603a]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
                   >
                     <span>{apiNotice}</span>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setSettingsOpen(true)}
-                        className="text-[13px] font-medium text-[#2b8bf2] underline min-h-[34px] px-1"
+                        className="text-[13px] font-medium text-[#2b8bf2] hover:bg-[#2b8bf2]/10 rounded-xl min-h-[38px] px-3 transition-colors"
                       >
                         Settings
                       </button>
@@ -1390,7 +1409,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         <button
                           type="button"
                           onClick={openWaitlistFromNotice}
-                          className="text-[13px] font-medium bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] px-3 py-1.5"
+                          className="text-[13px] font-medium bg-[#2b8bf2] hover:bg-[#1f78dc] text-[#ffffff] rounded-xl min-h-[38px] px-3.5 transition-colors"
                         >
                           Waitlist
                         </button>

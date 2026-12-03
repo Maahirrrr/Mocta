@@ -114,7 +114,7 @@ export const EnginesPage: React.FC = () => {
                 A possible systematic distortion observed in argument framing (non-clinical).
               </p>
             </div>
-            <div className="border border-[#2f6e49] bg-[#1a2920] p-5">
+            <div className="rounded-xl border border-[#2f6e49] bg-[#1a2920] p-5">
               <span className="text-[14px] text-[#b4e7c6] font-medium block mb-1">04 · Strong Defense</span>
               <h3 className="text-[17px] font-medium text-[#f7f6f2] mb-2">Thesis survived</h3>
               <p className="text-[14px] text-[#d5e9dd]">
