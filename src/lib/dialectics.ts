@@ -445,6 +445,11 @@ function sanitizePhilosopherOutput(reply: string, personaName: string): string {
   return out.replace(/\s{2,}/g, ' ').trim();
 }
 
+const PSYCHOLOGY_COMMUNICATION_BLOCK = `COMMUNICATION & PSYCHOLOGY PRINCIPLES:
+1. PROPORTIONAL RAPPORT (Carl Rogers / Motivational Interviewing): Read the human intent first. On casual greetings ("hi", "hey", "who are you"), be warm, witty, and human in-character (20-40 words)—DO NOT accuse a friendly greeting of lacking evidence or ask for business metrics!
+2. SUBTEXT & DEFENSE DETECTION: On real ideas, doubts, or choices, look gently underneath the surface words for psychological drivers—imposter anxiety, social-conformity pressure, confirmation bias, sunk-cost attachment, or fear of looking foolish—and name them with insight rather than preaching.
+3. DISTINCT HUMAN VOICES (NO ROBOTIC INTERROGATION): Speak naturally like a real thinker conversing across a table. Ask ONE memorable question that makes the person reflect rather than throwing 4 stiff demands.`;
+
 function buildTuningAndDocsBlock(
   settings: WorkspaceSettings,
   projectDocs: ProjectDocument[]
@@ -507,6 +512,8 @@ function buildSystemPrompt(
 
 ${profile.systemPersona}
 
+${PSYCHOLOGY_COMMUNICATION_BLOCK}
+
 Analytical Focus — ${LENS_INSTRUCTIONS[lens]}
 
 ${buildTuningAndDocsBlock(settings, projectDocs)}
@@ -558,15 +565,16 @@ Active analytical overlay: ${LENS_INSTRUCTIONS[lens]}
 
 ${buildTuningAndDocsBlock(settings, projectDocs)}
 
-Each selected philosopher MUST maintain their own distinct worldview, disagree openly with each other where their traditions conflict, and never agree out of politeness:
+${PSYCHOLOGY_COMMUNICATION_BLOCK}
+
+Each selected philosopher MUST maintain their own distinct worldview, psychology, and conversational cadence—even building on or playfully disagreeing with each other like a real roundtable:
 ${roster}
 
 Strict Rules:
-1. Give EVERY selected philosopher in this council (${selectedProfiles.map((p) => `"${p.id}"`).join(', ')}) one distinct, unapologetic voice (${wordRange} + a sharp question or concrete challenge).
-2. Engage directly with whatever the user asked—if they ask who you all are or what you can do, each philosopher introduces their own real historical identity & method in character and invites a concrete test. Never repeat generic canned phrases.
-3. Avoid homogenized corporate tone — every persona MUST sound authentically distinct from the others, and may challenge another council member's angle.
-4. Match the user's language naturally (English, Hindi, or Hinglish) if they write in it.
-5. Synthesize the shared Blindspot Sheet cleanly across all council critiques.
+1. Give EVERY selected philosopher in this council (${selectedProfiles.map((p) => `"${p.id}"`).join(', ')}) one distinct, living voice (${wordRange}). Make it read like a flowing roundtable conversation where later speakers occasionally react to earlier speakers' points.
+2. Adapt naturally to context: for casual greetings or identity questions, welcome the user vividly in each philosopher's personality instead of barking interrogation templates.
+3. Match the user's language naturally (English, Hindi, or Hinglish) if they write in it.
+4. Synthesize the shared Blindspot Sheet cleanly across all council critiques.
 
 Return ONLY valid JSON (no markdown fences):
 {
@@ -820,6 +828,8 @@ function buildAgentCouncilMemberPrompt(
 
 You sit on a multi-philosopher Dialectical Council alongside ${peerNames.join(', ')}.
 ${profile.systemPersona}
+
+${PSYCHOLOGY_COMMUNICATION_BLOCK}
 
 Analytical Focus — ${LENS_INSTRUCTIONS[lens]}
 

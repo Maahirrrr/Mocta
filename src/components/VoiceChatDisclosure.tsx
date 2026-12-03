@@ -56,43 +56,31 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
         className="w-full flex items-center justify-between gap-3 text-left focus:outline-none"
       >
         <div className="flex items-center gap-3 min-w-0">
-          {/* Overlapping Avatar Stack with isolated sonar pulse rings */}
+          {/* Overlapping Active Avatar Stack */}
           <div className="flex items-center -space-x-2 overflow-visible py-0.5 pl-0.5 shrink-0">
-            {participants.slice(0, 7).map((item, idx) => (
+            {activeList.slice(0, 6).map((item, idx) => (
               <div
                 key={item.profile.id}
                 style={{ isolation: 'isolate' }}
-                className={`relative rounded-full transition-transform duration-300 ${
-                  item.active ? 'z-20 scale-105' : 'z-10 scale-95 opacity-65'
-                }`}
+                className="relative rounded-full z-10"
               >
-                {item.active && isThinking && (
+                {isThinking && (
                   <span
                     aria-hidden="true"
                     style={{ animationDelay: `${(idx % 3) * 0.35}s` }}
-                    className="mocta-avatar-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#2b8bf2]"
+                    className="mocta-avatar-ring pointer-events-none absolute inset-0 rounded-full border border-[#2b8bf2]/80"
                   />
                 )}
                 <PhilosopherAvatar
                   id={item.profile.id}
                   name={item.profile.name}
-                  size={compact ? 26 : 32}
+                  size={compact ? 26 : 28}
                   className={
-                    item.active
-                      ? 'ring-2 ring-[#2b8bf2] ring-offset-1 ring-offset-[#1a1a18]'
+                    isThinking
+                      ? 'ring-2 ring-[#2b8bf2]/80 ring-offset-1 ring-offset-[#1a1a18]'
                       : 'ring-2 ring-[#1a1a18]'
                   }
                 />
-                {item.active && isThinking && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#2b8bf2] border border-[#1a1a18] flex items-end justify-center gap-[1px] p-[2px]"
-                  >
-                    <span style={{ animationDelay: '0s' }} className="mocta-eq-bar w-[1.5px] h-full bg-[#ffffff]" />
-                    <span style={{ animationDelay: '0.2s' }} className="mocta-eq-bar w-[1.5px] h-full bg-[#ffffff]" />
-                    <span style={{ animationDelay: '0.4s' }} className="mocta-eq-bar w-[1.5px] h-full bg-[#ffffff]" />
-                  </span>
-                )}
               </div>
             ))}
           </div>
@@ -136,7 +124,7 @@ export const VoiceChatDisclosure: React.FC<VoiceChatDisclosureProps> = ({
             className="overflow-hidden"
           >
             <div className="mt-2.5 pt-2.5 border-t border-[#2d2d2a] grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {participants.map((item, idx) => {
+              {activeList.map((item, idx) => {
                 const hint =
                   item.statusLine ||
                   DEFAULT_STATUS_HINTS[item.profile.id] ||

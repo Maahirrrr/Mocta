@@ -946,22 +946,18 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                 <span className="font-medium text-[#f7f6f2]">
                                   Council · {block.turns.length} responses
                                 </span>
-                                {block.isLatest && snapshot.cognitiveTrap && (
-                                  <span className="hidden md:inline text-[#a3a29a] truncate max-w-[260px]">
-                                    · {snapshot.cognitiveTrap}
-                                  </span>
-                                )}
+
                               </div>
 
                               <div className="flex items-center gap-1.5 shrink-0">
-                                <div className="hidden md:inline-flex rounded-lg overflow-hidden border border-[#2d2d2a] bg-[#111110]">
+                                <div className="inline-flex rounded-lg p-0.5 border border-[#2d2d2a] bg-[#141413]">
                                   <button
                                     type="button"
                                     onClick={() => setCouncilViewMode('sequence')}
                                     aria-label="Sequence view"
-                                    className={`px-2 py-1 inline-flex items-center gap-1 ${
+                                    className={`px-2.5 py-1 rounded-md text-[12px] inline-flex items-center gap-1.5 transition-colors ${
                                       councilViewMode === 'sequence'
-                                        ? 'bg-[#20201e] text-[#f7f6f2]'
+                                        ? 'bg-[#262624] text-[#f7f6f2] font-medium'
                                         : 'text-[#a3a29a]'
                                     }`}
                                   >
@@ -972,9 +968,9 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                     type="button"
                                     onClick={() => setCouncilViewMode('compare')}
                                     aria-label="Compare side by side"
-                                    className={`px-2 py-1 inline-flex items-center gap-1 ${
+                                    className={`px-2.5 py-1 rounded-md text-[12px] inline-flex items-center gap-1.5 transition-colors ${
                                       councilViewMode === 'compare'
-                                        ? 'bg-[#20201e] text-[#f7f6f2]'
+                                        ? 'bg-[#262624] text-[#f7f6f2] font-medium'
                                         : 'text-[#a3a29a]'
                                     }`}
                                   >
