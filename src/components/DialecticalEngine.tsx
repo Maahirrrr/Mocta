@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import { Link } from '../lib/router';
 import {
+  ArrowDown,
+  ArrowUp,
   ArrowUpRight,
   BookmarkPlus,
   Check,
@@ -283,6 +285,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     loadMemoryPatterns()
   );
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [showScrollDown, setShowScrollDown] = useState(false);
 
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -494,10 +497,21 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     );
   };
 
+  const dismissKeyboard = () => {
+    composerRef.current?.blur();
+    if (isNative) {
+      Keyboard.hide().catch(() => {});
+    }
+  };
+
   const scrollChatBottom = () => {
     window.setTimeout(() => {
       if (chatScrollRef.current) {
-        chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+        chatScrollRef.current.scrollTo({
+          top: chatScrollRef.current.scrollHeight,
+          behavior: 'smooth',
+        });
+        setShowScrollDown(false);
       }
     }, 30);
   };
@@ -918,8 +932,14 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           onDeleteDoc={(id) =>
             setProjectDocs((prev) => prev.filter((d) => d.id !== id))
           }
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenAddCharacter={() => setAddCharOpen(true)}
+          onOpenSettings={() => {
+            dismissKeyboard();
+            setSettingsOpen(true);
+          }}
+          onOpenAddCharacter={() => {
+            dismissKeyboard();
+            setAddCharOpen(true);
+          }}
         />
 
         {/* Zone 2: Center Main Conversation Workspace */}
@@ -927,10 +947,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           onTouchStart={(e) => {
             if (mobileSidebarOpen || window.innerWidth >= 900) return;
             const t = e.touches[0];
-            if (t && t.clientX >= 16 && t.clientX <= 180) {
+            if (t) {
               swipeTouchStartRef.current = { x: t.clientX, y: t.clientY };
-            } else {
-              swipeTouchStartRef.current = null;
             }
           }}
           onTouchEnd={(e) => {
@@ -940,11 +958,15 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             if (!start || !t) return;
             const deltaX = t.clientX - start.x;
             const deltaY = t.clientY - start.y;
-            if (deltaX > 65 && Math.abs(deltaY) < 45) {
+
+            if (deltaX > 65 && Math.abs(deltaY) < 48 && start.x >= 12 && start.x <= 220) {
+              dismissKeyboard();
               setMobileSidebarOpen(true);
+            } else if (deltaX < -50 && Math.abs(deltaY) < 48) {
+              dismissKeyboard();
             }
           }}
-          className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716]"
+          className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716] relative"
         >
           {/* Minimal Top Header */}
           <div className="px-3 sm:px-5 h-[50px] bg-[var(--bg)] border-b border-[#242422]/70 sm:border-b-0 flex items-center justify-between gap-2 shrink-0">
@@ -952,6 +974,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  dismissKeyboard();
                   if (window.innerWidth < 900) {
                     setMobileSidebarOpen((v) => !v);
                   } else {
@@ -960,13 +983,13 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 }}
                 aria-label="Toggle navigation sidebar"
                 title="Toggle sidebar"
-                className="min-[900px]:hidden w-9 h-9 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors"
+                className="min-[900px]:hidden w-9 h-9 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors active:scale-95"
               >
                 <PanelLeft className="w-[18px] h-[18px]" />
               </button>
 
               {turns.length > 0 && (
-                <span className="text-[14px] font-medium text-[var(--text)] truncate max-w-[155px] sm:max-w-[300px]">
+                <span className="text-[14px] font-medium text-[var(--text)] truncate max-w-[160px] sm:max-w-[300px]">
                   {activeThread?.title || "New session"}
                 </span>
               )}
@@ -975,7 +998,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setPersonaPopoverOpen(true)}
+                onClick={() => {
+                  dismissKeyboard();
+                  setPersonaPopoverOpen(true);
+                }}
                 aria-label="Select council philosophers"
                 className="h-9 sm:h-8 pl-2 pr-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors"
               >
@@ -1041,21 +1067,46 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           <div
             className={`${
               mobileInspectorOpen ? 'hidden xl:flex' : 'flex'
-            } flex-col flex-1 min-h-0`}
+            } flex-col flex-1 min-h-0 relative`}
           >
             <div
               ref={chatScrollRef}
               data-lenis-prevent
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+                setShowScrollDown(dist > 140 && turns.length > 0);
+              }}
               className="arena-scroll arena-scroll-fade flex-1 min-h-0 overflow-y-auto px-3 sm:px-8 pb-4 sm:pb-6 flex flex-col sm:[scrollbar-gutter:stable]"
             >
               <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
-                  /* Empty state matching Mocta landing headline + starter rows */
-                  <div className="my-auto py-6 space-y-6">
-                    <div className="space-y-2 text-center max-w-[44ch] mx-auto">
-                      <h1 className="font-serif-editorial text-[clamp(26px,3vw,38px)] leading-[1.04] tracking-[-0.03em] text-[var(--text)]">
+                  /* Calm ChatGPT/Claude-inspired Empty State + Low-Load Quick Starters */
+                  <div className="my-auto py-6 space-y-5 px-2">
+                    <div className="space-y-2 text-center max-w-[36ch] mx-auto">
+                      <h1 className="font-serif-editorial text-[clamp(25px,5.5vw,38px)] leading-[1.08] tracking-[-0.03em] text-[var(--text)]">
                         {emptyHeadline}
                       </h1>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-2 max-w-[440px] mx-auto pt-1">
+                      {[
+                        'Audit my startup idea',
+                        'Challenge a hard decision',
+                        'Expose blindspots in my plan',
+                      ].map((starter) => (
+                        <button
+                          key={starter}
+                          type="button"
+                          onClick={() => {
+                            setInput(`${starter}: `);
+                            window.setTimeout(() => composerRef.current?.focus(), 20);
+                          }}
+                          className="px-3.5 py-2 rounded-full border border-[#2d2d2a] bg-[#1b1b19] hover:bg-[#232321] text-[12.5px] text-[#c7c5bc] hover:text-[#f7f6f2] transition-colors active:scale-95"
+                        >
+                          {starter}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 ) : (
@@ -1066,7 +1117,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           <div key={block.turn.id} className="flex justify-end arena-fade-in">
                             <div
                               title={`You · ${block.turn.timestamp}`}
-                              className="max-w-[84%] sm:max-w-[72%] px-4 py-2.5 rounded-2xl bg-[#262624] border border-[#2d2d2a] text-[#f7f6f2] text-[15px] leading-[1.55] whitespace-pre-line break-words"
+                              className="max-w-[84%] sm:max-w-[72%] px-4 py-2.5 rounded-[20px] rounded-br-[6px] bg-[#262624] text-[#f7f6f2] text-[15px] leading-[1.52] whitespace-pre-line break-words"
                             >
                               {block.turn.text}
                             </div>
@@ -1175,108 +1226,103 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                         : 'py-4'
                                     }`}
                                   >
-                                    {/* Unified Aligned Column (Avatar left, Name + Prose + Actions right) */}
-                                    <div className="flex items-start gap-3">
-                                      <PhilosopherAvatar
-                                        id={philosopher?.id || 'socrates'}
-                                        name={philosopher?.name || 'Mocta'}
-                                        size={32}
-                                        className="mt-0.5 shrink-0"
-                                      />
-                                      <div className="flex-1 min-w-0">
-                                        <div className="flex items-baseline justify-between gap-3 mb-1.5">
-                                          <div className="flex flex-wrap items-baseline gap-2 min-w-0">
-                                            <span className="font-serif-editorial text-[18px] leading-tight text-[var(--text)] truncate">
-                                              {philosopher ? philosopher.name : 'Mocta'}
-                                            </span>
-                                            {philosopher && (
-                                              <span className="text-[12px] text-[var(--text-muted)] truncate">
-                                                {philosopher.methodTag}
+                                      {/* Unified Aligned Column (Avatar left, Low-Load Name + Prose + Single-Row Actions right) */}
+                                      <div className="flex items-start gap-2.5 sm:gap-3">
+                                        <PhilosopherAvatar
+                                          id={philosopher?.id || 'socrates'}
+                                          name={philosopher?.name || 'Mocta'}
+                                          size={28}
+                                          className="mt-0.5 shrink-0"
+                                        />
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex items-center justify-between gap-2 mb-1">
+                                            <div className="flex items-baseline gap-1.5 min-w-0">
+                                              <span className="font-serif-editorial text-[16.5px] sm:text-[18px] leading-tight text-[var(--text)] truncate">
+                                                {philosopher ? philosopher.name : 'Mocta'}
                                               </span>
-                                            )}
-                                          </div>
+                                              {philosopher && (
+                                                <span className="text-[11.5px] text-[var(--text-muted)] truncate">
+                                                  · {philosopher.methodTag}
+                                                </span>
+                                              )}
+                                            </div>
 
-                                          <div className="flex items-center gap-2.5 shrink-0 text-right">
                                             {showClass && turn.classification && (
-                                              <span className="text-[11.5px] font-medium text-[var(--accent)] whitespace-nowrap">
+                                              <span className="text-[11px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0">
                                                 {classTaxonomyLabel(turn.classification)}
                                               </span>
                                             )}
-                                            <span className="text-[11.5px] text-[var(--text-muted)] tabular">
-                                              {turn.timestamp}
-                                            </span>
+                                          </div>
+
+                                          <div className="text-[15px] sm:text-[15.5px] leading-[1.62] text-[var(--text)] whitespace-pre-line break-words max-w-[66ch]">
+                                            {turn.text}
                                           </div>
                                         </div>
-
-                                        <div className="text-[15.5px] leading-[1.65] text-[var(--text)] whitespace-pre-line break-words max-w-[66ch]">
-                                          {turn.text}
-                                        </div>
                                       </div>
-                                    </div>
 
-                                    {/* Subtle Hover/Focus Response Actions */}
-                                    <div className="pl-[44px] mt-2 flex flex-wrap items-center gap-3 text-[12px] text-[var(--text-muted)] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleCopyTurn(turn)}
-                                        className="hover:text-[#f7f6f2] inline-flex items-center gap-1"
-                                      >
-                                        {copiedTurnId === turn.id ? (
-                                          <>
-                                            <Check className="w-3.5 h-3.5 text-[#b4e7c6]" />
-                                            <span>Copied</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <Copy className="w-3.5 h-3.5" />
-                                            <span>Copy</span>
-                                          </>
-                                        )}
-                                      </button>
-
-                                      {tIdx === 0 && !turn.isSample && block.userPromptText && (
+                                      {/* Single-Row Compact Non-Wrapping Actions */}
+                                      <div className="pl-[38px] sm:pl-[40px] mt-1.5 flex items-center gap-3.5 sm:gap-4 flex-nowrap overflow-x-auto text-[12px] text-[var(--text-muted)] opacity-85 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150">
                                         <button
                                           type="button"
-                                          disabled={loading}
-                                          onClick={() =>
-                                            submitThesisOrReply(block.userPromptText, {
-                                              replaceGroupTurnsStartingAtId: turn.id,
-                                            })
-                                          }
-                                          className="hover:text-[#f7f6f2] inline-flex items-center gap-1 disabled:opacity-40"
+                                          onClick={() => handleCopyTurn(turn)}
+                                          className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 transition-colors"
                                         >
-                                          <RefreshCw className="w-3.5 h-3.5" />
-                                          <span>Regenerate</span>
+                                          {copiedTurnId === turn.id ? (
+                                            <>
+                                              <Check className="w-3.5 h-3.5 text-[#b4e7c6]" />
+                                              <span>Copied</span>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Copy className="w-3.5 h-3.5" />
+                                              <span>Copy</span>
+                                            </>
+                                          )}
                                         </button>
-                                      )}
 
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handlePrefillFollowUp(
-                                            `Challenge ${philosopher?.name || 'Mocta'}: `
-                                          )
-                                        }
-                                        className="hover:text-[#f7f6f2] inline-flex items-center gap-1"
-                                      >
-                                        <Swords className="w-3.5 h-3.5" />
-                                        <span>Challenge this</span>
-                                      </button>
+                                        {tIdx === 0 && !turn.isSample && block.userPromptText && (
+                                          <button
+                                            type="button"
+                                            disabled={loading}
+                                            onClick={() =>
+                                              submitThesisOrReply(block.userPromptText, {
+                                                replaceGroupTurnsStartingAtId: turn.id,
+                                              })
+                                            }
+                                            className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 disabled:opacity-40 transition-colors"
+                                          >
+                                            <RefreshCw className="w-3.5 h-3.5" />
+                                            <span>Retry</span>
+                                          </button>
+                                        )}
 
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleSaveInsight(
-                                            turn,
-                                            philosopher?.name || 'Mocta'
-                                          )
-                                        }
-                                        className="hover:text-[#f7f6f2] inline-flex items-center gap-1"
-                                      >
-                                        <BookmarkPlus className="w-3.5 h-3.5" />
-                                        <span>Save insight</span>
-                                      </button>
-                                    </div>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handlePrefillFollowUp(
+                                              `Challenge ${philosopher?.name || 'Mocta'}: `
+                                            )
+                                          }
+                                          className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 transition-colors"
+                                        >
+                                          <Swords className="w-3.5 h-3.5" />
+                                          <span>Challenge</span>
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleSaveInsight(
+                                              turn,
+                                              philosopher?.name || 'Mocta'
+                                            )
+                                          }
+                                          className="min-h-[30px] whitespace-nowrap shrink-0 hover:text-[#f7f6f2] inline-flex items-center gap-1 transition-colors"
+                                        >
+                                          <BookmarkPlus className="w-3.5 h-3.5" />
+                                          <span>Save</span>
+                                        </button>
+                                      </div>
                                   </motion.article>
                                 );
                               })}
@@ -1355,12 +1401,35 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </div>
             </div>
 
-            {/* Anchored Composer — Responsive thumb-friendly padding and native keyboard handling */}
+            {/* Floating Scroll-to-Bottom Pill (ChatGPT/Claude style) */}
+            <AnimatePresence>
+              {showScrollDown && (
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: 8, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.9 }}
+                  transition={{ duration: 0.16 }}
+                  onClick={scrollChatBottom}
+                  aria-label="Scroll to bottom"
+                  className="absolute bottom-[112px] left-1/2 -translate-x-1/2 z-40 w-9 h-9 rounded-full bg-[#222220]/95 backdrop-blur-md border border-[#3a3a36] text-[#f7f6f2] shadow-xl inline-flex items-center justify-center active:scale-95"
+                >
+                  <ArrowDown className="w-4 h-4" />
+                </motion.button>
+              )}
+            </AnimatePresence>
+
+            {/* Anchored Composer — ChatGPT/Claude-inspired expandable pill bar */}
             <div className="relative z-30 shrink-0 bg-[var(--bg)] px-3 sm:px-8 pb-3 sm:pb-4 pt-1 sm:[scrollbar-gutter:stable]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   submitThesisOrReply();
+                }}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    composerRef.current?.focus();
+                  }
                 }}
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -1373,15 +1442,15 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   const file = e.dataTransfer?.files?.[0];
                   if (file) handleUploadFile(file);
                 }}
-                className={`max-w-[740px] w-full mx-auto rounded-2xl border px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg transition-colors duration-150 ${
+                className={`max-w-[740px] w-full mx-auto rounded-[24px] border px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-[0_6px_28px_rgba(0,0,0,0.45)] transition-colors duration-150 ${
                   isDraggingDoc
                     ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
-                    : 'border-[var(--border)] focus-within:border-[#454541] bg-[var(--surface)]'
+                    : 'border-[#2f2f2b] focus-within:border-[#4b4b46] bg-[#1e1e1c]'
                 }`}
               >
                 <textarea
                   ref={composerRef}
-                  rows={2}
+                  rows={1}
                   value={input}
                   disabled={loading}
                   enterKeyHint="send"
@@ -1389,7 +1458,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   onChange={(e) => {
                     setInput(e.target.value);
                     e.target.style.height = 'auto';
-                    e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
+                    e.target.style.height = `${Math.min(e.target.scrollHeight, 140)}px`;
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -1397,12 +1466,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       submitThesisOrReply();
                     }
                   }}
-                  placeholder="State a thesis or assumption…"
+                  placeholder="Ask anything or state a thesis…"
                   aria-label="Enter thesis or response"
-                  className="arena-scroll w-full min-h-[48px] max-h-[160px] resize-none bg-transparent px-0.5 py-0.5 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
+                  className="arena-scroll w-full min-h-[38px] max-h-[140px] resize-none bg-transparent px-1 py-1 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-2 flex items-center justify-between gap-1.5 sm:gap-2">
+                <div className="mt-1.5 flex items-center justify-between gap-1.5 sm:gap-2">
                   <div className="flex items-center gap-1 sm:gap-2 text-[12px] sm:text-[12.5px] shrink-0">
                     <input
                       ref={composerFileInputRef}
@@ -1417,21 +1486,24 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     />
                     <button
                       type="button"
-                      onClick={() => composerFileInputRef.current?.click()}
+                      onClick={() => {
+                        dismissKeyboard();
+                        composerFileInputRef.current?.click();
+                      }}
                       title="Upload file"
                       aria-label="Upload file"
-                      className="w-9 h-9 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors"
+                      className="w-9 h-9 rounded-full hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors active:scale-95"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
 
-                    <div className="inline-flex items-center rounded-lg bg-[#1c1c1a] p-0.5 border border-[var(--border)]">
+                    <div className="inline-flex items-center rounded-full bg-[#151513] p-0.5 border border-[var(--border)]">
                       {(['single', 'council'] as const).map((m) => (
                         <button
                           key={m}
                           type="button"
                           onClick={() => updateActiveThread((t) => ({ ...t, mode: m }))}
-                          className={`relative px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[12px] transition-colors duration-200 ${
+                          className={`relative px-2.5 py-1 rounded-full text-[12px] transition-colors duration-200 ${
                             mode === m
                               ? 'text-[#ffffff] font-medium'
                               : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -1441,7 +1513,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                             <motion.span
                               layoutId="composer-mode-pill"
                               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                              className="absolute inset-0 rounded-md bg-[#2b8bf2]"
+                              className="absolute inset-0 rounded-full bg-[#2b8bf2]"
                               aria-hidden="true"
                             />
                           )}
@@ -1468,7 +1540,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         type="button"
                         onClick={stopGeneration}
                         aria-label="Stop"
-                        className="w-9 h-9 rounded-xl border border-[#d9603a] bg-[#231915] text-[#f2b39c] inline-flex items-center justify-center transition-colors shrink-0"
+                        className="w-9 h-9 rounded-full border border-[#d9603a] bg-[#231915] text-[#f2b39c] inline-flex items-center justify-center transition-colors shrink-0 active:scale-95"
                       >
                         <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                       </button>
@@ -1477,13 +1549,13 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         type="submit"
                         disabled={!input.trim()}
                         aria-label="Send"
-                        className={`w-9 h-9 rounded-xl inline-flex items-center justify-center transition-colors disabled:opacity-35 shrink-0 ${
+                        className={`w-9 h-9 rounded-full inline-flex items-center justify-center transition-colors disabled:opacity-35 shrink-0 active:scale-95 ${
                           input.trim()
                             ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff]'
-                            : 'bg-[var(--surface-2)] text-[var(--text-muted)]'
+                            : 'bg-[#2a2a27] text-[var(--text-muted)]'
                         }`}
                       >
-                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                        <ArrowUp className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
                       </button>
                     )}
                   </div>
