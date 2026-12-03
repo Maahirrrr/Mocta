@@ -94,7 +94,7 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-3 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Select philosophical personas"
@@ -299,7 +299,7 @@ export const LensPopover: React.FC<LensPopoverProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center sm:p-4"
+      className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Select analytical lens"

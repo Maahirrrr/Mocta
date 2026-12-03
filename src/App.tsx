@@ -1,6 +1,9 @@
 import React, { useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
+import { StatusBar, Style } from '@capacitor/status-bar';
 
-import { RouterProvider, useLocation } from './lib/router';
+import { RouterProvider, useLocation, useNavigate } from './lib/router';
 import { EngineSessionProvider } from './lib/engineContext';
 import { HomePage } from './pages/HomePage';
 import { EnginesPage } from './pages/EnginesPage';
@@ -85,11 +88,47 @@ const ActiveView: React.FC = () => {
 
 const AppChrome: React.FC = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const isNative = Capacitor.isNativePlatform();
   const isFullArena = pathname === '/engine';
+
+  useEffect(() => {
+    if (!isNative) return;
+    StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: '#141413' }).catch(() => {});
+    StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+  }, [isNative]);
+
+  useEffect(() => {
+    if (!isNative) return;
+    const listener = CapApp.addListener('backButton', () => {
+      const evt = new CustomEvent('mocta:backbutton', { cancelable: true });
+      const notCanceled = window.dispatchEvent(evt);
+      if (!notCanceled) return;
+      if (pathname !== '/engine') {
+        navigate('/engine', { replace: true });
+      } else {
+        CapApp.minimizeApp().catch(() => {});
+      }
+    });
+    return () => {
+      listener.then((l) => l.remove()).catch(() => {});
+    };
+  }, [isNative, pathname, navigate]);
 
   if (isFullArena) {
     return (
       <div className="min-h-[100dvh] bg-[#111110] font-sans text-[#f7f6f2]">
+        <main id="main-content" tabIndex={-1}>
+          <ActiveView />
+        </main>
+      </div>
+    );
+  }
+
+  if (isNative) {
+    return (
+      <div className="min-h-[100dvh] bg-[#141413] pb-[env(safe-area-inset-bottom)] font-sans text-[#f7f6f2]">
         <main id="main-content" tabIndex={-1}>
           <ActiveView />
         </main>

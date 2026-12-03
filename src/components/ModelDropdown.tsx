@@ -41,11 +41,17 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
+    const onBack = (e: Event) => {
+      e.preventDefault();
+      setOpen(false);
+    };
     document.addEventListener('mousedown', onDocClick);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('mocta:backbutton', onBack);
     return () => {
       document.removeEventListener('mousedown', onDocClick);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('mocta:backbutton', onBack);
     };
   }, [open, byoKey]);
 
@@ -65,9 +71,9 @@ export const ModelDropdown: React.FC<ModelDropdownProps> = ({ value, onChange })
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Select model"
-        className="h-8 px-2.5 rounded-lg text-[12.5px] text-[var(--text)] hover:bg-[var(--surface-2)] inline-flex items-center gap-1.5 transition-colors"
+        className="h-9 sm:h-8 px-2 sm:px-2.5 rounded-xl sm:rounded-lg text-[12.5px] text-[var(--text)] hover:bg-[var(--surface-2)] inline-flex items-center gap-1 sm:gap-1.5 transition-colors"
       >
-        <span className="truncate max-w-[105px] sm:max-w-[140px]">{selected.label}</span>
+        <span className="truncate max-w-[92px] sm:max-w-[140px]">{selected.label}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
             open ? 'rotate-180' : ''

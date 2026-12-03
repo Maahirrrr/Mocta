@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { ArrowLeft } from 'lucide-react';
 import { Link, useLocation } from '../lib/router';
 
 const NAV_ITEMS = [
@@ -12,6 +14,7 @@ const NAV_ITEMS = [
 export const SubPageNav: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const isNative = Capacitor.isNativePlatform();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -24,6 +27,31 @@ export const SubPageNav: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  if (isNative) {
+    const pageTitle =
+      pathname === '/engines'
+        ? 'Philosophers'
+        : pathname === '/compliance'
+        ? 'Safety & Privacy'
+        : pathname === '/pricing'
+        ? 'Quota & Info'
+        : 'Mocta';
+    return (
+      <header className="sticky top-0 z-40 w-full bg-[#141413] border-b border-[#2d2d2a] pt-[env(safe-area-inset-top)]">
+        <div className="h-14 px-3 flex items-center justify-between gap-2">
+          <Link
+            to="/engine"
+            className="h-10 px-3 rounded-lg hover:bg-[#1e1e1c] text-[#f7f6f2] text-[14px] font-medium inline-flex items-center gap-2 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#2b8bf2]" />
+            <span>Back to Chat</span>
+          </Link>
+          <span className="text-[14px] font-medium text-[#a3a29a] pr-2">{pageTitle}</span>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="rounded-lg sticky top-0 z-40 w-full bg-[#171716]/95 backdrop-blur-md border-b border-[#2d2d2a] pt-[max(12px,env(safe-area-inset-top))] pb-3 pl-[max(14px,env(safe-area-inset-left))] pr-[max(14px,env(safe-area-inset-right))] flex items-center justify-between gap-3">

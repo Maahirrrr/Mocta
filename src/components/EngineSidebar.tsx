@@ -15,6 +15,7 @@ import {
   PinOff,
   Plus,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Trash2,
   Upload,
@@ -94,6 +95,7 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
   const [showArchived, setShowArchived] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const drawerTouchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const visibleThreads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -349,11 +351,22 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           <Link
             to="/engines"
             onClick={onCloseMobile}
-            className="flex items-center justify-between px-2 py-1.5 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
+            className="flex items-center justify-between px-2 py-2 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
           >
             <span className="inline-flex items-center gap-2">
               <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Explore Engines</span>
+              <span>Philosophers</span>
+            </span>
+            <ChevronRight className="w-3 h-3" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/compliance"
+            onClick={onCloseMobile}
+            className="flex items-center justify-between px-2 py-2 rounded-lg text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1e1e1c] transition-colors"
+          >
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Safety &amp; Limits</span>
             </span>
             <ChevronRight className="w-3 h-3" aria-hidden="true" />
           </Link>
@@ -561,7 +574,22 @@ export const EngineSidebar: React.FC<EngineSidebarProps> = ({
           />
           <aside
             aria-label="Mobile workspace sidebar"
-            className="rounded-lg relative z-10 w-[86vw] max-w-[300px] h-full border-r border-[#2d2d2a]"
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              if (t) drawerTouchStartRef.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchEnd={(e) => {
+              const start = drawerTouchStartRef.current;
+              drawerTouchStartRef.current = null;
+              const t = e.changedTouches[0];
+              if (!start || !t) return;
+              const deltaX = t.clientX - start.x;
+              const deltaY = t.clientY - start.y;
+              if (deltaX < -55 && Math.abs(deltaY) < 45) {
+                onCloseMobile();
+              }
+            }}
+            className="relative z-10 w-[86vw] max-w-[300px] h-full bg-[#141413] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col border-r border-[#2d2d2a] overscroll-contain shadow-2xl"
           >
             {expandedBody}
           </aside>

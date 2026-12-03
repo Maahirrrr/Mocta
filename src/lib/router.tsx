@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 
 interface RouterContextValue {
   pathname: string;
@@ -12,9 +13,10 @@ const RouterContext = createContext<RouterContextValue>({
 
 function parseHashPath(): string {
   const h = window.location.hash;
-  if (!h || h === '#' || h === '#/') return '/';
-  if (h.startsWith('#/')) return h.slice(1).split('?')[0] || '/';
-  return '/';
+  const isNative = Capacitor.isNativePlatform();
+  if (!h || h === '#' || h === '#/') return isNative ? '/engine' : '/';
+  if (h.startsWith('#/')) return h.slice(1).split('?')[0] || (isNative ? '/engine' : '/');
+  return isNative ? '/engine' : '/';
 }
 
 export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

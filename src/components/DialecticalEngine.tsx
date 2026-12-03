@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Capacitor } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
 import { Link } from '../lib/router';
 import {
   ArrowUpRight,
@@ -253,6 +255,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const composerFileInputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const swipeTouchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isNative = Capacitor.isNativePlatform();
 
   const activeThread = useMemo(() => {
     return threads.find((t) => t.id === activeThreadId) || threads[0];
@@ -338,6 +342,77 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   useEffect(() => {
     saveCustomCharacters(customChars);
   }, [customChars]);
+
+  useEffect(() => {
+    const handleBackButton = (e: Event) => {
+      if (settingsOpen) {
+        e.preventDefault();
+        setSettingsOpen(false);
+      } else if (addCharOpen) {
+        e.preventDefault();
+        setAddCharOpen(false);
+      } else if (addDocOpen) {
+        e.preventDefault();
+        setAddDocOpen(false);
+      } else if (personaPopoverOpen) {
+        e.preventDefault();
+        setPersonaPopoverOpen(false);
+      } else if (lensPopoverOpen) {
+        e.preventDefault();
+        setLensPopoverOpen(false);
+      } else if (mobileInspectorOpen) {
+        e.preventDefault();
+        setMobileInspectorOpen(false);
+      } else if (mobileSidebarOpen) {
+        e.preventDefault();
+        setMobileSidebarOpen(false);
+      }
+    };
+    window.addEventListener('mocta:backbutton', handleBackButton);
+    return () => window.removeEventListener('mocta:backbutton', handleBackButton);
+  }, [
+    settingsOpen,
+    addCharOpen,
+    addDocOpen,
+    personaPopoverOpen,
+    lensPopoverOpen,
+    mobileInspectorOpen,
+    mobileSidebarOpen,
+  ]);
+
+  useEffect(() => {
+    const scrollToBottom = () => {
+      const el = chatScrollRef.current;
+      if (!el) return;
+      window.setTimeout(() => {
+        el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+      }, 60);
+    };
+
+    const vv = window.visualViewport;
+    const onViewportResize = () => {
+      if (document.activeElement === composerRef.current) {
+        scrollToBottom();
+      }
+    };
+    vv?.addEventListener('resize', onViewportResize);
+
+    let kbHandle: { remove: () => Promise<void> } | null = null;
+    if (isNative) {
+      Keyboard.addListener('keyboardDidShow', scrollToBottom)
+        .then((handle) => {
+          kbHandle = handle;
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      vv?.removeEventListener('resize', onViewportResize);
+      if (kbHandle) {
+        kbHandle.remove().catch(() => {});
+      }
+    };
+  }, [isNative]);
 
   const pushToast = (message: string, tone: ToastItem['tone'] = 'info') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -742,7 +817,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       onCopyPrompt={handleCopyPrompt}
       onDownloadBrief={handleDownloadBrief}
       onNewChat={handleNewChat}
-      onCollapse={() => setDesktopInspectorOpen(false)}
+      onCollapse={() => {
+        setDesktopInspectorOpen(false);
+        setMobileInspectorOpen(false);
+      }}
     />
   );
 
@@ -799,9 +877,31 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         />
 
         {/* Zone 2: Center Main Conversation Workspace */}
-        <div className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716]">
+        <div
+          onTouchStart={(e) => {
+            if (mobileSidebarOpen || window.innerWidth >= 900) return;
+            const t = e.touches[0];
+            if (t && t.clientX >= 16 && t.clientX <= 180) {
+              swipeTouchStartRef.current = { x: t.clientX, y: t.clientY };
+            } else {
+              swipeTouchStartRef.current = null;
+            }
+          }}
+          onTouchEnd={(e) => {
+            const start = swipeTouchStartRef.current;
+            swipeTouchStartRef.current = null;
+            const t = e.changedTouches[0];
+            if (!start || !t) return;
+            const deltaX = t.clientX - start.x;
+            const deltaY = t.clientY - start.y;
+            if (deltaX > 65 && Math.abs(deltaY) < 45) {
+              setMobileSidebarOpen(true);
+            }
+          }}
+          className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716]"
+        >
           {/* Minimal Top Header */}
-          <div className="px-3 sm:px-5 h-[48px] bg-[var(--bg)] flex items-center justify-between gap-2 shrink-0">
+          <div className="px-3 sm:px-5 h-[50px] bg-[var(--bg)] border-b border-[#242422]/70 sm:border-b-0 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
@@ -814,13 +914,13 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 }}
                 aria-label="Toggle navigation sidebar"
                 title="Toggle sidebar"
-                className="min-[900px]:hidden w-8 h-8 rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors"
+                className="min-[900px]:hidden w-9 h-9 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors"
               >
-                <PanelLeft className="w-4 h-4" />
+                <PanelLeft className="w-[18px] h-[18px]" />
               </button>
 
               {turns.length > 0 && (
-                <span className="text-[14px] font-medium text-[var(--text)] truncate max-w-[180px] sm:max-w-[300px]">
+                <span className="text-[14px] font-medium text-[var(--text)] truncate max-w-[155px] sm:max-w-[300px]">
                   {activeThread?.title || "New session"}
                 </span>
               )}
@@ -831,7 +931,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 type="button"
                 onClick={() => setPersonaPopoverOpen(true)}
                 aria-label="Select council philosophers"
-                className="h-8 pl-2 pr-2.5 rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                className="h-9 sm:h-8 pl-2 pr-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors"
               >
                 <span className="flex items-center -space-x-1.5">
                   {activeParticipants.slice(0, 3).map((p) => (
@@ -865,14 +965,14 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   }}
                   title="Export Brief"
                   aria-label="Export Brief"
-                  className="inline-flex h-8 px-2 sm:px-2.5 rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors"
+                  className="inline-flex h-9 sm:h-8 px-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Export</span>
                 </button>
               )}
 
-              {fullPage && (
+              {fullPage && !isNative && (
                 <Link
                   to="/"
                   className="h-8 px-2.5 rounded-lg border border-[#2d2d2a] bg-[#1a1a18] hover:bg-[#242422] text-[12.5px] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center gap-1.5 transition-colors"
@@ -900,7 +1000,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
             <div
               ref={chatScrollRef}
               data-lenis-prevent
-              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 pb-6 flex flex-col [scrollbar-gutter:stable]"
+              className="arena-scroll flex-1 min-h-0 overflow-y-auto px-3 sm:px-8 pb-4 sm:pb-6 flex flex-col sm:[scrollbar-gutter:stable]"
             >
               <div className="max-w-[740px] w-full mx-auto flex-1 flex flex-col">
                 {turns.length === 0 ? (
@@ -1209,8 +1309,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </div>
             </div>
 
-            {/* Anchored Composer — Taller 3-line surface, 1px border turning blue on focus, sharp corners */}
-            <div className="relative z-30 shrink-0 bg-[var(--bg)] px-4 sm:px-8 pb-4 pt-0 [scrollbar-gutter:stable]">
+            {/* Anchored Composer — Responsive thumb-friendly padding and native keyboard handling */}
+            <div className="relative z-30 shrink-0 bg-[var(--bg)] px-3 sm:px-8 pb-3 sm:pb-4 pt-0 sm:[scrollbar-gutter:stable]">
               <div className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-[var(--bg)] to-transparent" />
               <form
                 onSubmit={(e) => {
@@ -1228,7 +1328,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   const file = e.dataTransfer?.files?.[0];
                   if (file) handleUploadFile(file);
                 }}
-                className={`max-w-[740px] w-full mx-auto rounded-2xl border px-4 py-3 shadow-lg transition-colors duration-150 ${
+                className={`max-w-[740px] w-full mx-auto rounded-2xl border px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg transition-colors duration-150 ${
                   isDraggingDoc
                     ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
                     : 'border-[var(--border)] focus-within:border-[#454541] bg-[var(--surface)]'
@@ -1239,6 +1339,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   rows={2}
                   value={input}
                   disabled={loading}
+                  enterKeyHint="send"
+                  onFocus={scrollChatBottom}
                   onChange={(e) => {
                     setInput(e.target.value);
                     e.target.style.height = 'auto';
@@ -1252,11 +1354,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   }}
                   placeholder="State a thesis or assumption…"
                   aria-label="Enter thesis or response"
-                  className="arena-scroll w-full min-h-[52px] max-h-[160px] resize-none bg-transparent px-0.5 py-0.5 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
+                  className="arena-scroll w-full min-h-[48px] max-h-[160px] resize-none bg-transparent px-0.5 py-0.5 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
                 />
 
                 <div className="mt-2 flex items-center justify-between gap-1.5 sm:gap-2">
-                  <div className="flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[12.5px] shrink-0">
+                  <div className="flex items-center gap-1 sm:gap-2 text-[12px] sm:text-[12.5px] shrink-0">
                     <input
                       ref={composerFileInputRef}
                       type="file"
@@ -1273,7 +1375,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       onClick={() => composerFileInputRef.current?.click()}
                       title="Upload file"
                       aria-label="Upload file"
-                      className="w-8 h-8 rounded-lg hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors"
+                      className="w-9 h-9 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -1284,7 +1386,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           key={m}
                           type="button"
                           onClick={() => updateActiveThread((t) => ({ ...t, mode: m }))}
-                          className={`relative px-2.5 py-1 rounded-md text-[12px] transition-colors duration-200 ${
+                          className={`relative px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[12px] transition-colors duration-200 ${
                             mode === m
                               ? 'text-[#ffffff] font-medium'
                               : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -1306,7 +1408,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <ModelDropdown
                       value={settings.modelId}
                       onChange={(id) =>
@@ -1321,7 +1423,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         type="button"
                         onClick={stopGeneration}
                         aria-label="Stop"
-                        className="w-8 h-8 rounded-lg border border-[#d9603a] bg-[#231915] text-[#f2b39c] inline-flex items-center justify-center transition-colors shrink-0"
+                        className="w-9 h-9 rounded-xl border border-[#d9603a] bg-[#231915] text-[#f2b39c] inline-flex items-center justify-center transition-colors shrink-0"
                       >
                         <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                       </button>
@@ -1330,7 +1432,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         type="submit"
                         disabled={!input.trim()}
                         aria-label="Send"
-                        className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors disabled:opacity-35 shrink-0 ${
+                        className={`w-9 h-9 rounded-xl inline-flex items-center justify-center transition-colors disabled:opacity-35 shrink-0 ${
                           input.trim()
                             ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff]'
                             : 'bg-[var(--surface-2)] text-[var(--text-muted)]'
