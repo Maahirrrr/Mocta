@@ -209,7 +209,9 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     const saved = loadThreads();
     const SESSION_KEY = 'mocta_session_live_v1';
     let isOngoingSession = false;
+    let hasPrefill = false;
     try {
+      hasPrefill = Boolean(window.sessionStorage.getItem('mocta_prefill_prompt_v1'));
       isOngoingSession = window.sessionStorage.getItem(SESSION_KEY) === '1';
       if (!isOngoingSession) {
         window.sessionStorage.setItem(SESSION_KEY, '1');
@@ -218,7 +220,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       isOngoingSession = false;
     }
 
-    if (isOngoingSession && saved.length > 0) {
+    if (isOngoingSession && !hasPrefill && saved.length > 0) {
       const savedActive = loadActiveThreadId(saved);
       if (savedActive && saved.some((t) => t.id === savedActive)) {
         return { threads: saved, activeId: savedActive };

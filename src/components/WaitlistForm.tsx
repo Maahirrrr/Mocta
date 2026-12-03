@@ -153,7 +153,7 @@ export const WaitlistForm: React.FC<WaitlistFormProps> = ({
           type="text"
           value={focus}
           onChange={(e) => setFocus(e.target.value)}
-          placeholder="What do you want to stress-test? (optional)"
+          placeholder="Topic to stress-test (optional)"
           className="rounded-lg flex-1 sm:flex-[1.38] min-h-[46px] bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[16px] sm:text-[15px] text-[#f7f6f2] placeholder:text-[#a3a29a]/80 focus:outline-none focus:border-[#2b8bf2]"
         />
 

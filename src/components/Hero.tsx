@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from '../lib/router';
 import { SKY_ASSETS } from '../lib/assets';
 import { mountSkyTearCanvas } from '../lib/skyTearShader';
 
 export const Hero: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const menuWrapRef = useRef<HTMLDivElement>(null);
   const [canvasReady, setCanvasReady] = useState(false);
   const [hintHidden, setHintHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,8 +29,17 @@ export const Hero: React.FC = () => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
     };
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
   }, []);
 
   const routeLinks = [
@@ -55,7 +66,7 @@ export const Hero: React.FC = () => {
 
       {/* Top floating Nav */}
       <header className="absolute top-[max(14px,env(safe-area-inset-top))] left-[max(14px,env(safe-area-inset-left))] right-[max(14px,env(safe-area-inset-right))] z-30 flex items-center justify-between gap-2 sm:gap-3 pointer-events-none">
-        <div className="relative pointer-events-auto">
+        <div ref={menuWrapRef} className="relative pointer-events-auto">
           <div className="rounded-lg w-[min(344px,54vw)] max-[859px]:w-[min(220px,50vw)] max-[639px]:w-[min(176px,48vw)] h-[52px] max-[859px]:h-[48px] bg-[#171716] border border-[#2d2d2a] flex items-center justify-between pl-[14px] sm:pl-[18px] pr-[3px]">
             <Link
               to="/"
@@ -77,36 +88,42 @@ export const Hero: React.FC = () => {
             </button>
           </div>
 
-          {menuOpen && (
-            <nav
-              aria-label="Full site navigation"
-              data-lenis-prevent
-              className="rounded-lg absolute left-0 top-[calc(100%+6px)] w-[min(344px,92vw)] max-h-[calc(100svh-84px)] overflow-y-auto bg-[#171716] border border-[#2d2d2a] p-3 sm:p-4 flex flex-col gap-1 z-40 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"
-            >
-              {routeLinks.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 min-h-[44px] text-[15px] font-medium text-[#f7f6f2] hover:bg-[#1a1a18] hover:text-[#2b8bf2] transition-colors duration-150 flex items-center justify-between"
-                >
-                  <span>{item.label}</span>
-                  <span className="text-[#a3a29a] text-[14px]">-&gt;</span>
-                </Link>
-              ))}
-              <div className="rounded-lg mt-2 pt-2.5 border-t border-[#2d2d2a] flex flex-wrap items-center justify-between gap-2 px-3 text-[14px] text-[#a3a29a]">
-                <Link to="/privacy" onClick={() => setMenuOpen(false)} className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">
-                  Privacy
-                </Link>
-                <Link to="/terms" onClick={() => setMenuOpen(false)} className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">
-                  Terms
-                </Link>
-                <a href="mailto:hello@mocta.in" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">
-                  hello@mocta.in
-                </a>
-              </div>
-            </nav>
-          )}
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.nav
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+                aria-label="Full site navigation"
+                data-lenis-prevent
+                className="rounded-xl absolute left-0 top-[calc(100%+6px)] w-[min(344px,92vw)] max-h-[calc(100svh-84px)] overflow-y-auto bg-[#171716] border border-[#2d2d2a] p-3 sm:p-4 flex flex-col gap-1 z-40 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"
+              >
+                {routeLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-lg px-3 py-2.5 min-h-[44px] text-[15px] font-medium text-[#f7f6f2] hover:bg-[#1a1a18] hover:text-[#2b8bf2] transition-colors duration-150 flex items-center justify-between"
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-[#a3a29a] text-[14px]">-&gt;</span>
+                  </Link>
+                ))}
+                <div className="rounded-lg mt-2 pt-2.5 border-t border-[#2d2d2a] flex flex-wrap items-center justify-between gap-2 px-3 text-[14px] text-[#a3a29a]">
+                  <Link to="/privacy" onClick={() => setMenuOpen(false)} className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">
+                    Privacy
+                  </Link>
+                  <Link to="/terms" onClick={() => setMenuOpen(false)} className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">
+                    Terms
+                  </Link>
+                  <a href="mailto:hello@mocta.in" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">
+                    hello@mocta.in
+                  </a>
+                </div>
+              </motion.nav>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Right: Quick navigation + Test a Thesis CTA */}

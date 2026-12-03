@@ -52,14 +52,14 @@ export const IntroSection: React.FC = () => {
         </p>
       </div>
 
-      <div className="rounded-lg sky-marquee-wrap w-full border-y border-[#2d2d2a] overflow-hidden bg-[#171716]">
+      <div className="sky-marquee-wrap w-full border-y border-[#2d2d2a] overflow-hidden bg-[#171716]">
         <div className="sky-marquee-track flex w-max">
           {[0, 1, 2].map((copy) => (
             <div key={copy} className="flex shrink-0" aria-hidden={copy > 0}>
               {pillars.map((title) => (
                 <div
                   key={`${copy}-${title}`}
-                  className="rounded-lg w-[244px] max-[859px]:w-[186px] max-[639px]:w-[164px] h-[64px] max-[639px]:h-[56px] border-r border-[#2d2d2a] flex items-center justify-center px-3 sm:px-4 text-[14.5px] max-[639px]:text-[14px] font-medium text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1a1a18] transition-colors duration-200 shrink-0 select-none text-center"
+                  className="w-[244px] max-[859px]:w-[186px] max-[639px]:w-[164px] h-[64px] max-[639px]:h-[56px] border-r border-[#2d2d2a] flex items-center justify-center px-3 sm:px-4 text-[14.5px] max-[639px]:text-[14px] font-medium text-[#a3a29a] hover:text-[#f7f6f2] hover:bg-[#1a1a18] transition-colors duration-200 shrink-0 select-none text-center"
                 >
                   {title}
                 </div>

@@ -118,8 +118,8 @@ const AppChrome: React.FC = () => {
 
   if (isFullArena) {
     return (
-      <div className="min-h-[100dvh] bg-[#111110] font-sans text-[#f7f6f2]">
-        <main id="main-content" tabIndex={-1}>
+      <div className="h-[100dvh] overflow-hidden flex flex-col bg-[#111110] font-sans text-[#f7f6f2]">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-h-0 flex flex-col">
           <ActiveView />
         </main>
       </div>
