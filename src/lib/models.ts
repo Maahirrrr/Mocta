@@ -57,7 +57,7 @@ export interface WorkspaceSettings {
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   modelId: 'openai/gpt-oss-120b',
-  temperature: 0.78,
+  temperature: 0.85,
   unfilteredLevel: 'raw',
   responseDepth: 'concise',
   customDirective: '',
