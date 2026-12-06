@@ -172,7 +172,7 @@ export const WaitlistForm: React.FC<WaitlistFormProps> = ({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="founder@company.in"
-          className="rounded-lg flex-1 min-h-[46px] bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[16px] sm:text-[15px] text-[#f7f6f2] placeholder:text-[#a3a29a]/80 focus:outline-none focus:border-[#2b8bf2]"
+          className="rounded-lg flex-1 min-w-0 min-h-[46px] bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[16px] sm:text-[15px] text-[#f7f6f2] placeholder:text-[#a3a29a]/80 focus:outline-none focus:border-[#2b8bf2]"
         />
 
         <label htmlFor={`${idPrefix}-plan`} className="sr-only">
@@ -182,7 +182,7 @@ export const WaitlistForm: React.FC<WaitlistFormProps> = ({
           id={`${idPrefix}-plan`}
           value={plan}
           onChange={(e) => setPlan(e.target.value as WaitlistPlan)}
-          className="rounded-lg sm:w-[190px] min-h-[46px] bg-[#111110] border border-[#2d2d2a] px-3 py-2.5 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
+          className="rounded-lg sm:w-[170px] min-w-0 min-h-[46px] bg-[#111110] border border-[#2d2d2a] px-3 py-2.5 text-[14.5px] text-[#f7f6f2] focus:outline-none focus:border-[#2b8bf2]"
         >
           <option value="pro">Pro (~₹299/mo)</option>
           <option value="report">Stress-Test Report (₹499–999)</option>
@@ -199,7 +199,7 @@ export const WaitlistForm: React.FC<WaitlistFormProps> = ({
           value={focus}
           onChange={(e) => setFocus(e.target.value)}
           placeholder="Topic to stress-test (optional)"
-          className="rounded-lg flex-1 sm:flex-[1.2] min-h-[46px] bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[16px] sm:text-[15px] text-[#f7f6f2] placeholder:text-[#a3a29a]/80 focus:outline-none focus:border-[#2b8bf2]"
+          className="rounded-lg flex-1 min-w-0 sm:flex-[1.1] min-h-[46px] bg-[#111110] border border-[#2d2d2a] px-3.5 py-2.5 text-[16px] sm:text-[15px] text-[#f7f6f2] placeholder:text-[#a3a29a]/80 focus:outline-none focus:border-[#2b8bf2]"
         />
 
         <button
