@@ -560,7 +560,8 @@ export function parseCouncilRoundtable(
     const agentId = normalizeCouncilEntryAgent(b.key, allProfiles);
     if (seenAgents.has(agentId)) continue;
     seenAgents.add(agentId);
-    const cleaned = sanitizeVisibleOutput(joined);
+    const agentName = allProfiles.find((p) => p.id === agentId)?.name;
+    const cleaned = sanitizeVisibleOutput(joined, agentName);
     if (cleaned) {
       replies.push({ agent: agentId, text: cleaned });
     }
