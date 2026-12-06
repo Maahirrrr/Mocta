@@ -168,7 +168,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-3 border border-[var(--border)] bg-[var(--surface-deep)]">
+          <div className="grid grid-cols-3 rounded-xl border border-[var(--border)] bg-[var(--surface-deep)] p-0.5">
             {(
               [
                 { id: 'execution', label: 'Execution' },
@@ -180,7 +180,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                 key={s.id}
                 type="button"
                 onClick={() => setPromptStyle(s.id)}
-                className={`min-h-[34px] py-1 px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[34px] py-1 px-2 rounded-lg text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                   promptStyle === s.id
                     ? 'bg-[var(--accent)] text-[#ffffff]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -191,7 +191,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Target AI format">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Target AI format">
             {(
               [
                 { id: 'generic', label: 'Generic' },
@@ -205,7 +205,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                 key={t.id}
                 type="button"
                 onClick={() => setHandoffTarget(t.id)}
-                className={`px-2 py-1 text-[11.5px] border transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-[11.5px] border transition-colors ${
                   handoffTarget === t.id
                     ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text)] font-medium'
                     : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -222,7 +222,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             data-lenis-prevent
             value={compiledPrompt}
             aria-label="Generated portable intelligence handoff brief"
-            className="arena-scroll w-full flex-1 min-h-[140px] p-3 border border-[var(--border)] bg-[var(--surface-deep)] text-[13px] leading-relaxed text-[var(--text)] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[var(--accent)]"
+            className="arena-scroll w-full flex-1 min-h-[140px] p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-deep)] text-[13px] leading-relaxed text-[var(--text)] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[var(--accent)]"
           />
 
           <div className="flex flex-wrap gap-1.5">
@@ -230,7 +230,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
               type="button"
               disabled={cardBusy}
               onClick={handleDownloadCard}
-              className="flex-1 min-h-[36px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+              className="flex-1 min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
             >
               <ImageIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{cardBusy ? 'Rendering...' : 'Share Card (.PNG)'}</span>
@@ -238,7 +238,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             <button
               type="button"
               onClick={handleCopyPlainSheet}
-              className="min-h-[36px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+              className="min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
             >
               <span>{textCopied ? 'Copied' : 'Copy Text'}</span>
             </button>
@@ -248,7 +248,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                 downloadBlindspotJson(snapshot, threadTitle);
                 trackEvent('handoff_downloaded', { style: 'json' });
               }}
-              className="min-h-[36px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+              className="min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
             >
               <span>.JSON</span>
             </button>
@@ -259,7 +259,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
           <button
             type="button"
             onClick={onCopyPrompt}
-            className="flex-1 min-h-[40px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="flex-1 min-h-[40px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#ffffff] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             {copied ? (
               <>
@@ -277,7 +277,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
           <button
             type="button"
             onClick={onDownloadBrief}
-            className="min-h-[40px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] py-2 px-3 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>.MD</span>
@@ -286,14 +286,14 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
           <button
             type="button"
             onClick={onNewChat}
-            className="min-h-[40px] border border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] py-2 px-3 text-[13.5px] font-medium transition-colors"
+            className="min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] py-2 px-3 text-[13.5px] font-medium transition-colors"
           >
             New
           </button>
         </div>
 
         {!feedbackSent ? (
-          <form onSubmit={handleSubmitFeedback} className="p-3 border border-[var(--border)] bg-[var(--surface)] space-y-2.5">
+          <form onSubmit={handleSubmitFeedback} className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-2.5">
             <p className="text-[12.5px] font-medium text-[var(--text)]">
               Did this change your plan?
             </p>
@@ -303,7 +303,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                   key={opt}
                   type="button"
                   onClick={() => setFeedbackRating(opt)}
-                  className={`py-1.5 text-[12px] border transition-colors ${
+                  className={`py-1.5 rounded-lg text-[12px] border transition-colors ${
                     feedbackRating === opt
                       ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text)] font-medium'
                       : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)]'
@@ -321,12 +321,12 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                   value={feedbackNote}
                   onChange={(e) => setFeedbackNote(e.target.value)}
                   placeholder="Optional: what shifted? (280 chars max)"
-                  className="w-full h-9 px-2.5 border border-[var(--border)] bg-[var(--bg)] text-[12px] text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                  className="w-full h-9 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[12px] text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
                 <button
                   type="submit"
                   disabled={feedbackSending}
-                  className="w-full h-9 bg-[var(--surface-2)] hover:bg-[var(--accent)] hover:text-white border border-[var(--border)] text-[12px] font-medium text-[var(--text)] transition-colors"
+                  className="w-full h-9 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--accent)] hover:text-white border border-[var(--border)] text-[12px] font-medium text-[var(--text)] transition-colors"
                 >
                   {feedbackSending ? 'Sending...' : 'Send quick feedback'}
                 </button>

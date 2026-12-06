@@ -82,7 +82,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 pt-[max(12px,env(safe-area-inset-top))]"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 pt-[max(12px,env(safe-area-inset-top))]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="mocta-settings-title"
@@ -199,69 +199,76 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-6 sm:pt-0 sm:pb-6 space-y-4 sm:space-y-5" data-lenis-prevent>
                 {activeTab === 'general' && (
                   <>
-                    <div>
-                      <div className="text-[12.5px] font-medium text-[#f7f6f2] mb-1">Directness</div>
-                      <p className="text-[11.5px] text-[#a3a29a] mb-2.5">
-                        Adjusts tone of the critique. Blunt stays honest about the idea and is never rude to you.
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        {(
-                          [
-                            {
-                              id: 'gentle',
-                              label: 'Gentle',
-                              desc: 'Curious, careful phrasing.',
-                            },
-                            {
-                              id: 'direct',
-                              label: 'Direct',
-                              desc: 'Plainspoken and clear.',
-                            },
-                            {
-                              id: 'blunt',
-                              label: 'Blunt',
-                              desc: 'Sharpest pushback on flaws.',
-                            },
-                          ] as const
-                        ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() =>
-                              onSettingsChange({ ...settings, unfilteredLevel: opt.id })
-                            }
-                            className={`p-3 rounded-xl border text-left transition-colors active:scale-[0.99] ${
-                              settings.unfilteredLevel === opt.id
-                                ? 'bg-[#2b8bf2]/10 border-[#2b8bf2] text-[#f7f6f2]'
-                                : 'bg-[#1a1a18] border-[#2d2d2a] text-[#a3a29a] hover:border-[#3d3d39]'
-                            }`}
-                          >
-                            <div className="text-[13.5px] font-medium text-[#f7f6f2]">
-                              {opt.label}
-                            </div>
-                            <div className="text-[11.5px] text-[#a3a29a] mt-1 leading-snug">
-                              {opt.desc}
-                            </div>
-                          </button>
-                        ))}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12.5px] font-medium text-[#f7f6f2]">Directness</span>
+                        <span className="text-[11.5px] text-[#2b8bf2] font-medium capitalize">
+                          {settings.unfilteredLevel}
+                        </span>
+                      </div>
+
+                      <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] p-3 space-y-2.5">
+                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#111110] border border-[#2d2d2a]">
+                          {(
+                            [
+                              { id: 'gentle', label: 'Gentle' },
+                              { id: 'direct', label: 'Direct' },
+                              { id: 'blunt', label: 'Blunt' },
+                            ] as const
+                          ).map((opt) => {
+                            const active = settings.unfilteredLevel === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() =>
+                                  onSettingsChange({ ...settings, unfilteredLevel: opt.id })
+                                }
+                                className={`relative py-2 px-2 rounded-lg text-[12.5px] text-center transition-colors ${
+                                  active
+                                    ? 'text-[#f7f6f2] font-medium'
+                                    : 'text-[#a3a29a] hover:text-[#f7f6f2]'
+                                }`}
+                              >
+                                {active && (
+                                  <motion.span
+                                    layoutId="settings-directness-pill"
+                                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                    className="absolute inset-0 rounded-lg bg-[#2b8bf2]/20 border border-[#2b8bf2]/70"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span className="relative z-10">{opt.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[12px] text-[#a3a29a] leading-snug px-0.5">
+                          {settings.unfilteredLevel === 'gentle' &&
+                            'Gentle: Curious, careful phrasing that probes quietly.'}
+                          {settings.unfilteredLevel === 'direct' &&
+                            'Direct: Plainspoken, honest pushback without fluff or hostility.'}
+                          {settings.unfilteredLevel === 'blunt' &&
+                            'Blunt: Sharpest scrutiny on flawed logic; challenges ideas, never you.'}
+                        </p>
                       </div>
                     </div>
 
                     <div>
                       <div className="text-[12.5px] font-medium text-[#f7f6f2] mb-2">Tuning</div>
                       <div className="rounded-xl border border-[#2d2d2a] bg-[#1a1a18] divide-y divide-[#2d2d2a]">
-                        <div className="px-4 py-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                          <div>
+                        <div className="p-3.5 sm:px-4 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
                             <div className="text-[13px] font-medium text-[#f7f6f2]">Response depth</div>
-                            <div className="text-[12px] text-[#a3a29a]">Concise, balanced, or deep critique</div>
+                            <div className="text-[11.5px] text-[#a3a29a]">Critique length</div>
                           </div>
-                          <div className="inline-flex rounded-xl sm:rounded-lg bg-[#111110] border border-[#2d2d2a] p-0.5 self-start sm:self-auto">
+                          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#111110] border border-[#2d2d2a] p-1">
                             {(['concise', 'balanced', 'deep'] as const).map((d) => (
                               <button
                                 key={d}
                                 type="button"
                                 onClick={() => onSettingsChange({ ...settings, responseDepth: d })}
-                                className={`px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded-md text-[12px] capitalize transition-colors ${
+                                className={`py-2 px-2 rounded-lg text-[12.5px] capitalize text-center transition-colors ${
                                   settings.responseDepth === d
                                     ? 'bg-[#262624] text-[#f7f6f2] font-medium'
                                     : 'text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -273,26 +280,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="px-4 py-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                          <div>
-                            <div className="text-[13px] font-medium text-[#f7f6f2]">Temperature</div>
-                            <div className="text-[12px] text-[#a3a29a]">Dialectical sharpness (0.3–1.0)</div>
-                          </div>
-                          <div className="flex items-center gap-3 w-full sm:w-44">
-                            <input
-                              type="range"
-                              min={0.3}
-                              max={1.0}
-                              step={0.05}
-                              value={settings.temperature}
-                              onChange={(e) =>
-                                onSettingsChange({ ...settings, temperature: Number(e.target.value) })
-                              }
-                              className="w-full accent-[#2b8bf2]"
-                            />
-                            <span className="text-[12px] text-[#2b8bf2] font-mono w-9 text-right shrink-0">
+                        <div className="p-3.5 sm:px-4 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <div className="text-[13px] font-medium text-[#f7f6f2]">Temperature</div>
+                              <div className="text-[11.5px] text-[#a3a29a]">Dialectical sharpness</div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-md bg-[#111110] border border-[#2d2d2a] text-[12px] text-[#2b8bf2] font-mono tabular">
                               {settings.temperature.toFixed(2)}
                             </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0.3}
+                            max={1.0}
+                            step={0.05}
+                            value={settings.temperature}
+                            onChange={(e) =>
+                              onSettingsChange({ ...settings, temperature: Number(e.target.value) })
+                            }
+                            aria-label="Temperature"
+                            className="w-full accent-[#2b8bf2]"
+                          />
+                          <div className="flex items-center justify-between text-[11px] text-[#a3a29a]/80">
+                            <span>0.3 Steady</span>
+                            <span>1.0 Exploratory</span>
                           </div>
                         </div>
                       </div>

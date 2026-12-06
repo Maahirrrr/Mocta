@@ -11,6 +11,7 @@ import {
   Check,
   ChevronDown,
   Columns2,
+  Compass,
   Copy,
   FileSearch,
   KeyRound,
@@ -1112,37 +1113,18 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               </button>
 
               {turns.length > 0 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dismissKeyboard();
-                      handleNewChat();
-                    }}
-                    title="New Chat"
-                    aria-label="New Chat"
-                    className="min-[900px]:hidden w-10 h-10 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors active:scale-95"
-                  >
-                    <SquarePen className="w-[17px] h-[17px]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dismissKeyboard();
-                      if (window.innerWidth < 1280) {
-                        setMobileInspectorOpen((v) => !v);
-                      } else {
-                        setDesktopInspectorOpen((v) => !v);
-                      }
-                    }}
-                    title="Open Blindspot Sheet & Export Brief"
-                    aria-label="Open Blindspot Sheet & Export Brief"
-                    className="inline-flex h-10 sm:h-8 px-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors active:scale-95"
-                  >
-                    <FileSearch className="w-3.5 h-3.5 text-[#2b8bf2]" />
-                    <span className="hidden sm:inline">Sheet</span>
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismissKeyboard();
+                    handleNewChat();
+                  }}
+                  title="New Chat"
+                  aria-label="New Chat"
+                  className="min-[900px]:hidden w-10 h-10 rounded-xl hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center shrink-0 transition-colors active:scale-95"
+                >
+                  <SquarePen className="w-[17px] h-[17px]" />
+                </button>
               )}
 
               {fullPage && !isNative && (
@@ -1155,6 +1137,48 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                 </Link>
               )}
             </div>
+          </div>
+
+          {/* Secondary Studio Bar: Lens selector + Mobile Blindspot Sheet pill */}
+          <div className="px-3 sm:px-5 h-10 bg-[#141413]/75 border-b border-[#242422] flex items-center justify-between gap-2 shrink-0 text-[12px]">
+            <button
+              type="button"
+              onClick={() => {
+                dismissKeyboard();
+                setLensPopoverOpen(true);
+              }}
+              aria-label={`Select reasoning lens: ${activeLensMeta.label}`}
+              className="h-7 px-2.5 rounded-full border border-[#2d2d2a] bg-[#1b1b19] hover:border-[#3d3d39] text-[#c7c5bc] hover:text-[#f7f6f2] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors active:scale-95 min-w-0"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2b8bf2] shrink-0" />
+              <span className="text-[#a3a29a] hidden sm:inline">Lens:</span>
+              <span className="font-medium text-[#f7f6f2] truncate max-w-[140px] sm:max-w-none">
+                {activeLensMeta.label}
+              </span>
+              <ChevronDown className="w-3 h-3 opacity-70 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                dismissKeyboard();
+                if (window.innerWidth < 1280) {
+                  setMobileInspectorOpen((v) => !v);
+                } else {
+                  setDesktopInspectorOpen((v) => !v);
+                }
+              }}
+              aria-label="Open Blindspot Sheet and End Convo"
+              className="xl:hidden h-7 px-2.5 rounded-full border border-[#2d2d2a] bg-[#1b1b19] hover:border-[#2b8bf2]/70 text-[#c7c5bc] hover:text-[#f7f6f2] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors active:scale-95 shrink-0"
+            >
+              <FileSearch className="w-3.5 h-3.5 text-[#2b8bf2] shrink-0" />
+              <span>Blindspot Sheet</span>
+              {(snapshot.loadBearingAssumptions.length > 0 || Boolean(snapshot.falsificationTest48h)) && (
+                <span className="px-1.5 py-0.2 rounded-full bg-[#2b8bf2]/20 text-[#2b8bf2] text-[10.5px] font-medium tabular">
+                  {snapshot.loadBearingAssumptions.length}
+                </span>
+              )}
+            </button>
           </div>
 
           {/* Mobile / Tablet Inspector Overlay Switch (< 1280px) */}
@@ -1611,8 +1635,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   className="arena-scroll w-full min-h-[38px] max-h-[140px] resize-none bg-transparent px-1 py-1 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-                  <div className="flex items-center gap-1 sm:gap-2 text-[12px] sm:text-[12.5px] min-w-0">
+                <div className="mt-1.5 flex items-center justify-between gap-1.5 sm:gap-2">
+                  <div className="flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-[12.5px] shrink-0">
                     <input
                       ref={composerFileInputRef}
                       type="file"
@@ -1632,7 +1656,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       }}
                       title="Upload file"
                       aria-label="Upload file"
-                      className="w-9 h-9 rounded-full hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors active:scale-95"
+                      className="w-9 h-9 rounded-full hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center transition-colors active:scale-95 shrink-0"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -1643,7 +1667,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                           key={m}
                           type="button"
                           onClick={() => updateActiveThread((t) => ({ ...t, mode: m }))}
-                          className={`relative px-2.5 py-1 rounded-full text-[12px] transition-colors duration-200 ${
+                          className={`relative px-2.5 py-1 rounded-full text-[12px] transition-colors duration-200 whitespace-nowrap ${
                             mode === m
                               ? 'text-[#ffffff] font-medium'
                               : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -1663,22 +1687,9 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         </button>
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        dismissKeyboard();
-                        setLensPopoverOpen(true);
-                      }}
-                      title="Select reasoning lens"
-                      aria-label={`Select lens: ${activeLensMeta.label}`}
-                      className="h-8 px-2.5 rounded-full border border-[var(--border)] bg-[#151513] hover:border-[#3d3d39] text-[12px] text-[#c7c5bc] hover:text-[#f7f6f2] inline-flex items-center gap-1 whitespace-nowrap transition-colors active:scale-95"
-                    >
-                      <span className="max-w-[92px] sm:max-w-none truncate">{activeLensMeta.label}</span>
-                      <ChevronDown className="w-3 h-3 opacity-70 shrink-0" />
-                    </button>
                   </div>
 
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex items-center gap-1 min-w-0 ml-auto shrink-0">
                     <ModelDropdown
                       value={settings.modelId}
                       onChange={(id) =>
@@ -1764,6 +1775,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           setPersonaPopoverOpen(false);
           setAddCharOpen(true);
         }}
+        onSwitchMode={(m) => updateActiveThread((t) => ({ ...t, mode: m }))}
       />
 
       <LensPopover

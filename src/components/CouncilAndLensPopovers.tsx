@@ -56,6 +56,7 @@ interface PersonaPopoverProps {
   onClearCouncil: () => void;
   onDeleteCustom: (id: PhilosopherId) => void;
   onOpenAddCharacter: () => void;
+  onSwitchMode?: (mode: 'single' | 'council') => void;
 }
 
 export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
@@ -71,6 +72,7 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
   onClearCouncil,
   onDeleteCustom,
   onOpenAddCharacter,
+  onSwitchMode,
 }) => {
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"all" | "western" | "indian" | "custom">("all");
@@ -104,7 +106,7 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 pt-[max(12px,env(safe-area-inset-top))]"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 pt-[max(12px,env(safe-area-inset-top))]"
           role="dialog"
           aria-modal="true"
           aria-label="Select philosophical personas"
@@ -178,29 +180,52 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
             {/* Main Content */}
             <div className="flex-1 min-w-0 min-h-0 flex flex-col">
               {/* Header */}
-              <div className="px-4 sm:px-6 pt-2 pb-3 sm:py-4 flex items-center justify-between gap-2 shrink-0 bg-[#141413] sm:bg-transparent">
+              <div className="px-4 sm:px-6 pt-2 pb-2.5 sm:py-4 flex items-center justify-between gap-2 shrink-0 bg-[#141413] sm:bg-transparent">
                 <div className="min-w-0">
-                  <h3 className="text-[16px] font-semibold text-[#f7f6f2] truncate">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-[16px] font-semibold text-[#f7f6f2] truncate">
+                      {mode === "council"
+                        ? `Council (${councilAgents.length}/6)`
+                        : "Select Philosopher"}
+                    </h3>
+                  </div>
+                  <p className="text-[12px] sm:text-[12.5px] text-[#a3a29a] mt-0.5 truncate">
                     {mode === "council"
-                      ? `Council · ${councilAgents.length} selected`
-                      : "Select Philosopher"}
-                  </h3>
-                  <p className="text-[12px] sm:text-[12.5px] text-[#a3a29a] mt-0.5">
-                    {mode === "council" ? "Pick up to 6 active voices." : "Tap any voice for 1-on-1."}
+                      ? "Multi-voice debate panel"
+                      : "Single-voice critique"}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
+                  {onSwitchMode && (
+                    <div className="inline-flex items-center rounded-xl bg-[#1a1a18] border border-[#2d2d2a] p-0.5 text-[11.5px]">
+                      {(["single", "council"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => onSwitchMode(m)}
+                          className={`px-2 py-1 rounded-lg transition-colors ${
+                            mode === m
+                              ? "bg-[#2b8bf2] text-white font-medium"
+                              : "text-[#a3a29a] hover:text-[#f7f6f2]"
+                          }`}
+                        >
+                          {m === "single" ? "1-on-1" : "Council"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
                       onClose();
                       onOpenAddCharacter();
                     }}
-                    className="sm:hidden h-9 px-2.5 rounded-xl border border-[#2d2d2a] bg-[#1d1d1b] hover:bg-[#242422] text-[12.5px] font-medium text-[#f7f6f2] inline-flex items-center gap-1 transition-colors active:scale-95"
+                    className="sm:hidden h-9 px-2.5 rounded-xl border border-[#2d2d2a] bg-[#1d1d1b] hover:bg-[#242422] text-[12px] font-medium text-[#f7f6f2] inline-flex items-center gap-1 transition-colors active:scale-95"
                   >
                     <Plus className="w-3.5 h-3.5 text-[#2b8bf2]" />
-                    <span>Custom</span>
+                    <span>New</span>
                   </button>
 
                   {mode === "council" && (
@@ -320,8 +345,10 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
                               onClose();
                             }
                           }}
-                          className={`px-3.5 sm:px-4 py-3.5 sm:py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors active:bg-[#242422] ${
-                            isSelected ? "bg-[#2b8bf2]/8" : "hover:bg-[#222220]"
+                          className={`px-3.5 sm:px-4 py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors active:bg-[#242422] ${
+                            isSelected
+                              ? "bg-[#2b8bf2]/10 border-l-2 border-l-[#2b8bf2]"
+                              : "hover:bg-[#222220]"
                           }`}
                         >
                           <div className="flex items-start gap-3 min-w-0">
@@ -332,15 +359,13 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
                               className="mt-0.5 shrink-0"
                             />
                             <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                <span className="text-[14px] sm:text-[13.5px] font-medium text-[#f7f6f2]">
-                                  {p.name}
-                                </span>
-                                <span className="text-[11.5px] text-[#2b8bf2]">
-                                  {p.methodTag}
-                                </span>
-                              </div>
-                              <p className="text-[12.5px] sm:text-[12px] text-[#a3a29a] leading-snug mt-0.5 line-clamp-2">
+                              <span className="block text-[14px] font-medium text-[#f7f6f2] leading-snug truncate">
+                                {p.name}
+                              </span>
+                              <span className="block text-[11.5px] text-[#2b8bf2] truncate mt-0.5">
+                                {p.methodTag}
+                              </span>
+                              <p className="text-[12px] text-[#a3a29a] leading-snug mt-1 line-clamp-2">
                                 {p.summary}
                               </p>
                             </div>
@@ -360,16 +385,27 @@ export const PersonaPopover: React.FC<PersonaPopoverProps> = ({
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             )}
-                            <span
-                              aria-hidden="true"
-                              className={`w-5 h-5 rounded-md border inline-flex items-center justify-center transition-colors ${
-                                isSelected
-                                  ? "bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]"
-                                  : "border-[#2d2d2a] bg-[#111110] text-transparent"
-                              }`}
-                            >
-                              <Check className="w-3 h-3" />
-                            </span>
+                            {mode === "council" ? (
+                              <span
+                                aria-hidden="true"
+                                className={`w-5 h-5 rounded-md border inline-flex items-center justify-center transition-colors ${
+                                  isSelected
+                                    ? "bg-[#2b8bf2] border-[#2b8bf2] text-[#ffffff]"
+                                    : "border-[#383834] bg-[#111110] text-transparent"
+                                }`}
+                              >
+                                <Check className="w-3 h-3" />
+                              </span>
+                            ) : (
+                              isSelected && (
+                                <span
+                                  aria-label="Selected"
+                                  className="w-5 h-5 rounded-full bg-[#2b8bf2] text-[#ffffff] inline-flex items-center justify-center"
+                                >
+                                  <Check className="w-3 h-3" />
+                                </span>
+                              )
+                            )}
                           </div>
                         </div>
                       );
@@ -406,7 +442,7 @@ export const LensPopover: React.FC<LensPopoverProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Select analytical lens"
