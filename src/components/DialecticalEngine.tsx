@@ -1689,16 +1689,6 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
           </div>
         </div>
 
-        {/* Zone 3: Desktop Blindspot Sheet & End Convo Panel */}
-        {desktopInspectorOpen && (
-          <aside
-            aria-label="Blindspot Sheet and Export Panel"
-            className="hidden xl:flex flex-col w-[360px] shrink-0 border-l border-[#2d2d2a] h-full min-h-0 bg-[var(--bg)]"
-          >
-            {inspectorNode}
-          </aside>
-        )}
-
         </div>
 
       <PersonaPopover
