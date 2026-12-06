@@ -6,27 +6,68 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mocta-proxy.maahirkadia.workers.dev https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mocta-proxy.maahirkadia.workers.dev https://formspree.io https://plausible.io https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io;"
     />
     <meta name="theme-color" content="#171716" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" href="./assets/mocta-logo-cream-128-BRDpKH_H.png" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon-Dy4EtfL4.png" />
-    <title>Mocta: AI that refuses to agree with you.</title>
-    <meta name="description" content="Mocta is an open-source dialectical AI arena that stress-tests your ideas using 9 philosophical voices, 5 reasoning engines, and structured blindspot analysis." />
+    <title>Mocta — AI that refuses to agree with you.</title>
+    <meta name="description" content="AI that refuses to agree with you. Mocta stress-tests a belief or startup idea through Socratic lenses, builds a Blindspot Sheet with a 48-hour test, and exports a portable brief." />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Mocta",
-        "applicationCategory": "ProductivityApplication",
-        "operatingSystem": "Web, Android",
-        "url": "https://mocta.in/",
-        "description": "Dialectical AI reasoning workspace that stress-tests arguments across 9 philosophical traditions and 5 structured analytical engines without sycophancy.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Mocta",
+            "url": "https://mocta.in/",
+            "email": "hello@mocta.in",
+            "logo": "https://maahirrrr.github.io/Mocta/brand/mocta-logo-cream-128.png"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Mocta",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web, Android",
+            "url": "https://mocta.in/",
+            "description": "AI that refuses to agree with you. Dialectical thinking workspace with First-Principles, Steelman, Behavioral, and Pre-mortem lenses, Blindspot Sheet, and portable End Convo handoff.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Mocta store my ideas?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Conversations and Blindspot Sheets stay locally inside browser storage on your device with one-click Delete. Hosted trial requests pass statelessly through our Cloudflare Worker proxy without training storage."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use my own API key?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Paste an OpenRouter, Groq, Google Gemini, OpenAI, or Anthropic key in Settings -> API & Keys. It stays strictly in browser sessionStorage."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I move the output into ChatGPT, Claude, Cursor, or Gemini?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Click End Convo in the Blindspot Sheet panel to generate a tailored brief for ChatGPT, Claude, Cursor, Gemini, or Generic Markdown, plus PNG Share Card and JSON export."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
     <link rel="canonical" href="https://mocta.in/" />
@@ -60,8 +101,8 @@
       }
     </style>
     <script>document.documentElement.classList.add('js');</script>
-    <script type="module" crossorigin src="./assets/index-BAgs-BIc.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CmP0pr2T.css">
+    <script type="module" crossorigin src="./assets/index-iYSO1YEy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-m-e6_kB8.css">
   </head>
   <body class="bg-[#0c0c0b] text-[#f7f6f2] antialiased selection:bg-[#2b8bf2] selection:text-[#ffffff]">
     <div id="root"></div>

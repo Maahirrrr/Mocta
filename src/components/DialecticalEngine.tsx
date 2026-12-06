@@ -55,13 +55,16 @@ import {
   generateHandoffPrompt,
   getMemoryConsent,
   getStoredSessionApiKey,
+  HandoffTarget,
   loadMemoryPatterns,
   MemoryPattern,
   PromptStyle,
   requestLiveCritique,
+  runBlindspotAnalysis,
   setMemoryConsent,
   setStoredSessionApiKey,
 } from '../lib/dialectics';
+import { trackEvent } from '../lib/analytics';
 import {
   AVAILABLE_MODELS,
   defaultModelForProvider,
@@ -75,6 +78,7 @@ import {
   PhilosopherProfile,
 } from '../lib/philosophers';
 import {
+  clearAllLocalData,
   ConversationThread,
   createThread,
   deriveThreadTitle,
@@ -126,13 +130,13 @@ const nowLabel = () =>
 function classTaxonomyLabel(c: FindingClassification): string {
   switch (c) {
     case 'logical-flaw':
-      return 'Class 01 Logical flaw';
+      return 'Pattern: Logical flaw';
     case 'evidence-gap':
-      return 'Class 02 Evidence gap';
+      return 'Pattern: Evidence gap';
     case 'cognitive-bias':
-      return 'Class 03 Cognitive bias';
+      return 'Pattern: Cognitive bias';
     case 'survived':
-      return 'Class 04 Thesis survived';
+      return 'Pattern: Thesis survived';
   }
 }
 
@@ -278,6 +282,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   const [loading, setLoading] = useState(false);
   const [convoEnded, setConvoEnded] = useState(false);
   const [promptStyle, setPromptStyle] = useState<PromptStyle>('execution');
+  const [handoffTarget, setHandoffTarget] = useState<HandoffTarget>('generic');
   const [copied, setCopied] = useState(false);
   const [copiedTurnId, setCopiedTurnId] = useState<string | null>(null);
   const [apiKey, setApiKey] = useState<string>(() => getStoredSessionApiKey());
@@ -357,6 +362,12 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     }
     return blocks;
   }, [turns]);
+
+  useEffect(() => {
+    trackEvent('session_started', { mode, lens });
+    // fire once on workspace mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     saveThreads(threads);
@@ -483,9 +494,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       snapshot,
       promptStyle,
       modeTag,
-      customChars
+      customChars,
+      handoffTarget
     );
-  }, [turns, snapshot, promptStyle, apiKey, customChars]);
+  }, [turns, snapshot, promptStyle, apiKey, customChars, handoffTarget]);
 
   const promptWordCount = useMemo(
     () => compiledPrompt.trim().split(/\s+/).filter(Boolean).length,
@@ -520,12 +532,16 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   };
 
   const handleApiKeyChange = (val: string) => {
+    const wasEmpty = !apiKey.trim();
     setApiKey(val);
     setStoredSessionApiKey(val);
     if (val.trim()) {
       setApiNotice('');
       setLimitReached(false);
       const prov = detectKeyProvider(val);
+      if (wasEmpty) {
+        trackEvent('key_added', { provider: prov || 'custom' });
+      }
       const currentOpt = AVAILABLE_MODELS.find((m) => m.id === settings.modelId);
       if (prov && (!currentOpt || currentOpt.provider !== prov)) {
         setSettings((prev) => ({
@@ -546,6 +562,27 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   const eraseMemory = () => {
     clearMemoryPatterns();
     setStoredPatterns([]);
+  };
+
+  const handleDeleteAllLocalData = () => {
+    clearAllLocalData();
+    const fresh = createThread({
+      title: 'New session',
+      mode: 'council',
+      agent: 'socrates',
+      lens: 'first-principles',
+      useSampleSeed: false,
+    });
+    setThreads([fresh]);
+    setActiveThreadId(fresh.id);
+    setProjectDocs([]);
+    setCustomChars([]);
+    setStoredPatterns([]);
+    setMemoryOn(false);
+    setApiKey('');
+    setConvoEnded(false);
+    setSettingsOpen(false);
+    pushToast('All local Mocta data deleted from this device.', 'success');
   };
 
   const handleNewChat = () => {
@@ -716,6 +753,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     const controller = new AbortController();
     abortControllerRef.current = controller;
     setLoading(true);
+    trackEvent('user_turn', { mode, lens });
 
     try {
       const res = await requestLiveCritique({
@@ -737,7 +775,9 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         role: 'mocta',
         agent: item.agent,
         lens,
-        classification: res.classification,
+        classification: res.hasNotes ? res.classification : undefined,
+        hasNotes: res.hasNotes,
+        isCrisis: res.isCrisis,
         text: item.text,
         timestamp: nowLabel(),
       }));
@@ -745,15 +785,20 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         ...t,
         updatedAt: Date.now(),
         turns: [...nextTurns, ...newBotTurns],
-        snapshot: res.snapshot,
+        snapshot: res.isCrisis ? t.snapshot : res.snapshot,
+        councilSummary: res.councilSummary ?? t.councilSummary,
       }));
-      if (memoryOn) setStoredPatterns(loadMemoryPatterns());
+      if (res.hasNotes) {
+        trackEvent('blindspot_generated', { mode, lens });
+      }
+      if (memoryOn && !res.isCrisis) setStoredPatterns(loadMemoryPatterns());
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') {
         return;
       }
       if (err instanceof Error && err.message === 'DAILY_LIMIT_REACHED') {
         setLimitReached(true);
+        trackEvent('limit_reached', { mode, lens });
         setApiNotice('Daily limit reached. Add your own free key or join waitlist.');
       } else if (err instanceof Error && err.message === 'NO_KEY_OR_PROXY') {
         setApiNotice('Add an API key in Settings to run live.');
@@ -792,6 +837,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     try {
       await navigator.clipboard.writeText(compiledPrompt);
       setCopied(true);
+      trackEvent('handoff_copied', { style: promptStyle, target: handoffTarget });
       pushToast('Portable brief copied to clipboard', 'success');
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
@@ -800,6 +846,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         el.select();
         document.execCommand('copy');
         setCopied(true);
+        trackEvent('handoff_copied', { style: promptStyle, target: handoffTarget });
         window.setTimeout(() => setCopied(false), 2400);
       }
     }
@@ -835,6 +882,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
   };
 
   const handleDownloadBrief = () => {
+    trackEvent('handoff_downloaded', { style: promptStyle, target: handoffTarget });
     const blob = new Blob([compiledPrompt], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -842,6 +890,34 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
     a.download = `mocta-brief-${Date.now()}.md`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleEndConvo = () => {
+    setConvoEnded(true);
+    setCopied(false);
+    trackEvent('end_convo_clicked', { mode, lens });
+
+    const realTurns = turns.filter((t) => !t.isSample && !t.isCrisis && !t.isError);
+    if (
+      isLiveConfigured &&
+      realTurns.some((t) => t.role === 'user') &&
+      !snapshot.falsificationTest48h
+    ) {
+      runBlindspotAnalysis({
+        apiKey,
+        turns: realTurns,
+        lens,
+        agent,
+        modelId: settings.modelId,
+        customCharacters: customChars,
+      })
+        .then((fresh) => {
+          updateActiveThread((t) => ({ ...t, snapshot: fresh }));
+        })
+        .catch(() => {
+          // keep local snapshot silently if analysis fails
+        });
+    }
   };
 
   const activeSingleProfile = getPhilosopherProfile(agent, customChars);
@@ -870,13 +946,13 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
       storedPatterns={storedPatterns}
       promptStyle={promptStyle}
       setPromptStyle={setPromptStyle}
+      handoffTarget={handoffTarget}
+      setHandoffTarget={setHandoffTarget}
+      threadTitle={activeThread?.title || 'Idea Stress-Test'}
       compiledPrompt={compiledPrompt}
       promptWordCount={promptWordCount}
       copied={copied}
-      onEndConvo={() => {
-        setConvoEnded(true);
-        setCopied(false);
-      }}
+      onEndConvo={handleEndConvo}
       onCopyPrompt={handleCopyPrompt}
       onDownloadBrief={handleDownloadBrief}
       onNewChat={handleNewChat}
@@ -966,7 +1042,11 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
               dismissKeyboard();
               setMobileSidebarOpen(true);
             } else if (deltaX < -50 && Math.abs(deltaY) < 48) {
+              const wasTyping = document.activeElement === composerRef.current;
               dismissKeyboard();
+              if (!wasTyping) {
+                setMobileInspectorOpen(true);
+              }
             }
           }}
           className="flex-1 min-w-0 min-h-0 h-full overflow-hidden flex flex-col bg-[#171716] relative"
@@ -1047,20 +1127,20 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(compiledPrompt);
-                        pushToast("Brief copied to clipboard", "success");
-                      } catch {
-                        pushToast("Could not copy brief", "info");
+                    onClick={() => {
+                      dismissKeyboard();
+                      if (window.innerWidth < 1280) {
+                        setMobileInspectorOpen((v) => !v);
+                      } else {
+                        setDesktopInspectorOpen((v) => !v);
                       }
                     }}
-                    title="Export Brief"
-                    aria-label="Export Brief"
+                    title="Open Blindspot Sheet & Export Brief"
+                    aria-label="Open Blindspot Sheet & Export Brief"
                     className="inline-flex h-10 sm:h-8 px-2.5 rounded-xl sm:rounded-lg hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] text-[12.5px] font-medium items-center gap-1.5 whitespace-nowrap transition-colors active:scale-95"
                   >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Export</span>
+                    <FileSearch className="w-3.5 h-3.5 text-[#2b8bf2]" />
+                    <span className="hidden sm:inline">Sheet</span>
                   </button>
                 </>
               )}
@@ -1110,22 +1190,49 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                       </h1>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-2 max-w-[440px] mx-auto pt-1">
+                    <div className="flex flex-wrap items-center justify-center gap-2 max-w-[540px] mx-auto pt-1">
                       {[
-                        'Audit my startup idea',
-                        'Challenge a hard decision',
-                        'Expose blindspots in my plan',
+                        {
+                          label: 'SaaS before users?',
+                          prompt:
+                            'Should I build a B2B SaaS MVP for 3 months before talking to any paying customers?',
+                        },
+                        {
+                          label: 'Quit job to build?',
+                          prompt:
+                            'Should I quit my job right now to build my startup idea full-time with zero revenue?',
+                        },
+                        {
+                          label: 'Should I do an MBA?',
+                          prompt:
+                            'Is a ₹25L two-year MBA worth it compared to spending those two years building or shipping?',
+                        },
+                        {
+                          label: 'Raise money now?',
+                          prompt:
+                            'Should we raise a pre-seed round right now before proving customer willingness to pay?',
+                        },
+                        {
+                          label: 'UI-only growth?',
+                          prompt:
+                            'Can our product grow purely through clean design and organic word-of-mouth with no sales outreach?',
+                        },
+                        {
+                          label: 'Is my thesis falsifiable?',
+                          prompt:
+                            'Audit whether my core thesis has a real 48-hour falsification test or if I am protecting it.',
+                        },
                       ].map((starter) => (
                         <button
-                          key={starter}
+                          key={starter.label}
                           type="button"
                           onClick={() => {
-                            setInput(`${starter}: `);
+                            setInput(starter.prompt);
                             window.setTimeout(() => composerRef.current?.focus(), 20);
                           }}
                           className="px-3.5 py-2 rounded-full border border-[#2d2d2a] bg-[#1b1b19] hover:bg-[#232321] text-[12.5px] text-[#c7c5bc] hover:text-[#f7f6f2] transition-colors active:scale-95"
                         >
-                          {starter}
+                          {starter.label}
                         </button>
                       ))}
                     </div>
@@ -1225,7 +1332,10 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                   ? getPhilosopherProfile(turn.agent, customChars)
                                   : null;
                                 const showClass =
-                                  turn.classification &&
+                                  Boolean(turn.hasNotes) &&
+                                  !turn.isCrisis &&
+                                  !turn.isError &&
+                                  Boolean(turn.classification) &&
                                   (tIdx === 0 ||
                                     block.turns[tIdx - 1]?.classification !==
                                       turn.classification);
@@ -1347,6 +1457,15 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                                   </motion.article>
                                 );
                               })}
+                            </div>
+                          )}
+
+                          {isMulti && block.isLatest && activeThread?.councilSummary && !loading && (
+                            <div className="px-3.5 py-2.5 border-l-2 border-l-[var(--accent)] bg-[#1a1a18] text-[13px] text-[#d8d7cf]">
+                              <span className="text-[11px] uppercase tracking-[0.06em] text-[var(--accent)] font-medium mr-2">
+                                Council Takeaway
+                              </span>
+                              <span>{activeThread.councilSummary}</span>
                             </div>
                           )}
                         </div>
@@ -1492,8 +1611,8 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   className="arena-scroll w-full min-h-[38px] max-h-[140px] resize-none bg-transparent px-1 py-1 text-[15.5px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]/70 disabled:opacity-50 focus:outline-none"
                 />
 
-                <div className="mt-1.5 flex items-center justify-between gap-1.5 sm:gap-2">
-                  <div className="flex items-center gap-1 sm:gap-2 text-[12px] sm:text-[12.5px] shrink-0">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2 text-[12px] sm:text-[12.5px] min-w-0">
                     <input
                       ref={composerFileInputRef}
                       type="file"
@@ -1544,6 +1663,19 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                         </button>
                       ))}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dismissKeyboard();
+                        setLensPopoverOpen(true);
+                      }}
+                      title="Select reasoning lens"
+                      aria-label={`Select lens: ${activeLensMeta.label}`}
+                      className="h-8 px-2.5 rounded-full border border-[var(--border)] bg-[#151513] hover:border-[#3d3d39] text-[12px] text-[#c7c5bc] hover:text-[#f7f6f2] inline-flex items-center gap-1 whitespace-nowrap transition-colors active:scale-95"
+                    >
+                      <span className="max-w-[92px] sm:max-w-none truncate">{activeLensMeta.label}</span>
+                      <ChevronDown className="w-3 h-3 opacity-70 shrink-0" />
+                    </button>
                   </div>
 
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -1582,9 +1714,22 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
                   </div>
                 </div>
               </form>
+              <p className="max-w-[740px] w-full mx-auto text-center text-[11px] text-[#a3a29a]/75 pt-1.5">
+                AI character. It can be wrong. Not professional advice.
+              </p>
             </div>
           </div>
         </div>
+
+        {/* Zone 3: Desktop Blindspot Sheet & End Convo Panel */}
+        {desktopInspectorOpen && (
+          <aside
+            aria-label="Blindspot Sheet and Export Panel"
+            className="hidden xl:flex flex-col w-[360px] shrink-0 border-l border-[#2d2d2a] h-full min-h-0 bg-[var(--bg)]"
+          >
+            {inspectorNode}
+          </aside>
+        )}
 
         </div>
 
@@ -1621,6 +1766,15 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         }}
       />
 
+      <LensPopover
+        open={lensPopoverOpen}
+        onClose={() => setLensPopoverOpen(false)}
+        activeLens={lens}
+        onSelectLens={(nextLens) => {
+          updateActiveThread((t) => ({ ...t, lens: nextLens }));
+        }}
+      />
+
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -1632,6 +1786,7 @@ export const DialecticalEngine: React.FC<DialecticalEngineProps> = ({
         onToggleMemory={toggleConsent}
         storedPatterns={storedPatterns}
         onEraseMemory={eraseMemory}
+        onDeleteAllLocalData={handleDeleteAllLocalData}
       />
 
       <CustomCharacterModal

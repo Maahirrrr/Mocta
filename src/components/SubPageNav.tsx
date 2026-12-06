@@ -8,7 +8,8 @@ const NAV_ITEMS = [
   { label: '5 Engines', to: '/engines' },
   { label: 'Live Engine', to: '/engine' },
   { label: 'Pricing & Roadmap', to: '/pricing' },
-  { label: 'AI Compliance', to: '/compliance' },
+  { label: 'Brand Kit', to: '/brand' },
+  { label: 'AI Safety', to: '/compliance' },
 ];
 
 export const SubPageNav: React.FC = () => {

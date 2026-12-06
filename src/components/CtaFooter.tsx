@@ -128,55 +128,72 @@ export const CtaFooter: React.FC = () => {
 
         <div className="rounded-xl grid grid-cols-2 md:grid-cols-12 gap-8 pb-10 border-b border-[#2d2d2a] text-[14px]">
           <div className="col-span-1 md:col-span-3 flex flex-col gap-0.5">
-            <span className="font-semibold text-[#f7f6f2] mb-1">Product</span>
-            <Link to="/" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
+            <span className="font-semibold text-[#f7f6f2] mb-1">Product &amp; Guides</span>
+            <Link to="/" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
               Overview
             </Link>
-            <Link to="/engines" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
-              Reasoning Engines
+            <Link to="/engine" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Live Engine
             </Link>
-            <Link to="/engine" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
-              Live Arena
-            </Link>
-            <Link to="/pricing" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
+            <Link to="/pricing" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
               Pricing &amp; Roadmap
+            </Link>
+            <Link to="/brand" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Brand Kit
+            </Link>
+            <Link to="/guides/stress-test-startup-idea" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Startup Stress-Test Guide
+            </Link>
+            <Link to="/guides/premortem-template" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Pre-mortem Template
+            </Link>
+            <Link to="/guides/steelman-argument" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Steelmanning Guide
             </Link>
           </div>
 
           <div className="col-span-1 md:col-span-3 flex flex-col gap-0.5">
-            <span className="font-semibold text-[#f7f6f2] mb-1">Governance &amp; Legal</span>
-            <Link to="/compliance" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
-              EU AI Act &amp; India Governance
+            <span className="font-semibold text-[#f7f6f2] mb-1">Safety &amp; Legal</span>
+            <Link to="/compliance" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              AI Disclosure &amp; Safety
             </Link>
-            <Link to="/privacy" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
-              Privacy Policy (DPDPA / GDPR)
+            <Link to="/privacy" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Privacy Policy (Draft)
             </Link>
-            <Link to="/terms" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center">
-              Terms of Use
+            <Link to="/terms" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Terms of Use (Draft)
+            </Link>
+            <Link to="/refund" className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center">
+              Refund Policy (Draft)
             </Link>
             <a
               href="https://github.com/Maahirrrr/Mocta"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[44px] inline-flex items-center"
+              className="text-[#a3a29a] hover:text-[#f7f6f2] transition-colors min-h-[40px] inline-flex items-center"
             >
               GitHub Repository
             </a>
           </div>
 
           <div className="col-span-2 md:col-span-6 flex flex-col md:items-end justify-between gap-3 text-[#a3a29a]">
-            <div className="md:text-right">
-              <span className="font-semibold text-[#f7f6f2] block mb-1">Contact &amp; Clock</span>
-              <a
-                href="mailto:hello@mocta.in"
-                className="text-[#f7f6f2] underline underline-offset-4 mr-3 min-h-[44px] inline-flex items-center"
-              >
-                hello@mocta.in
-              </a>
-              <span className="tabular text-[#a3a29a]">{timeStr} IST</span>
+            <div className="md:text-right space-y-1">
+              <span className="font-semibold text-[#f7f6f2] block">Contact &amp; Grievance</span>
+              <div>
+                <a
+                  href="mailto:hello@mocta.in"
+                  className="text-[#f7f6f2] underline underline-offset-4 mr-3 min-h-[36px] inline-flex items-center"
+                >
+                  hello@mocta.in
+                </a>
+                <span className="tabular text-[#a3a29a]">{timeStr} IST</span>
+              </div>
+              <p className="text-[12.5px] text-[#a3a29a]">
+                No account, no cookies · Legal/privacy notices in draft review.
+              </p>
             </div>
-            <p className="md:text-right max-w-[44ch]">
-              Not a replacement for professional advice.
+            <p className="md:text-right max-w-[44ch] text-[13px]">
+              AI character. Can make mistakes. Not legal, financial, or medical advice. Emergency India helpline: 112 / Tele-MANAS 14416.
             </p>
           </div>
         </div>
@@ -214,9 +231,11 @@ export const CtaFooter: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px] text-[#a3a29a] pt-2">
           <span>&copy; 2026 Mocta (mocta.in) · Built in India</span>
           <span className="flex flex-wrap items-center gap-3">
-            <Link to="/compliance" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">AI Transparency</Link>
+            <Link to="/brand" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">Brand</Link>
+            <Link to="/compliance" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">AI Safety</Link>
             <Link to="/privacy" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">Privacy</Link>
             <Link to="/terms" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">Terms</Link>
+            <Link to="/refund" className="hover:text-[#f7f6f2] min-h-[44px] inline-flex items-center">Refund</Link>
           </span>
         </div>
       </div>

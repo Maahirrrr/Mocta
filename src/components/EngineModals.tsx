@@ -32,6 +32,7 @@ interface SettingsModalProps {
   onToggleMemory: () => void;
   storedPatterns: MemoryPattern[];
   onEraseMemory: () => void;
+  onDeleteAllLocalData?: () => void;
 }
 
 const PROVIDER_NAMES: Record<string, string> = {
@@ -53,6 +54,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleMemory,
   storedPatterns,
   onEraseMemory,
+  onDeleteAllLocalData,
 }) => {
   const [showKey, setShowKey] = useState(false);
   const [activeTab, setActiveTab] = useState<'general' | 'keys' | 'behavior' | 'memory'>('general');
@@ -198,36 +200,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {activeTab === 'general' && (
                   <>
                     <div>
-                      <div className="text-[12.5px] font-medium text-[#f7f6f2] mb-2.5">Candor Mode</div>
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => onSettingsChange({ ...settings, unfilteredLevel: 'raw' })}
-                          className={`p-3 sm:p-3.5 rounded-xl border text-left transition-colors active:scale-[0.99] ${
-                            settings.unfilteredLevel === 'raw'
-                              ? 'bg-[#2b8bf2]/10 border-[#2b8bf2] text-[#f7f6f2]'
-                              : 'bg-[#1a1a18] border-[#2d2d2a] text-[#a3a29a] hover:border-[#3d3d39]'
-                          }`}
-                        >
-                          <div className="text-[13.5px] font-medium text-[#f7f6f2]">Raw</div>
-                          <div className="text-[11.5px] sm:text-[12px] text-[#a3a29a] mt-1 leading-snug">
-                            Zero sugarcoat. Direct critique.
-                          </div>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onSettingsChange({ ...settings, unfilteredLevel: 'direct' })}
-                          className={`p-3 sm:p-3.5 rounded-xl border text-left transition-colors active:scale-[0.99] ${
-                            settings.unfilteredLevel === 'direct'
-                              ? 'bg-[#2b8bf2]/10 border-[#2b8bf2] text-[#f7f6f2]'
-                              : 'bg-[#1a1a18] border-[#2d2d2a] text-[#a3a29a] hover:border-[#3d3d39]'
-                          }`}
-                        >
-                          <div className="text-[13.5px] font-medium text-[#f7f6f2]">Direct</div>
-                          <div className="text-[11.5px] sm:text-[12px] text-[#a3a29a] mt-1 leading-snug">
-                            Balanced, structured scrutiny.
-                          </div>
-                        </button>
+                      <div className="text-[12.5px] font-medium text-[#f7f6f2] mb-1">Directness</div>
+                      <p className="text-[11.5px] text-[#a3a29a] mb-2.5">
+                        Adjusts tone of the critique. Blunt stays honest about the idea and is never rude to you.
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {(
+                          [
+                            {
+                              id: 'gentle',
+                              label: 'Gentle',
+                              desc: 'Curious, careful phrasing.',
+                            },
+                            {
+                              id: 'direct',
+                              label: 'Direct',
+                              desc: 'Plainspoken and clear.',
+                            },
+                            {
+                              id: 'blunt',
+                              label: 'Blunt',
+                              desc: 'Sharpest pushback on flaws.',
+                            },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() =>
+                              onSettingsChange({ ...settings, unfilteredLevel: opt.id })
+                            }
+                            className={`p-3 rounded-xl border text-left transition-colors active:scale-[0.99] ${
+                              settings.unfilteredLevel === opt.id
+                                ? 'bg-[#2b8bf2]/10 border-[#2b8bf2] text-[#f7f6f2]'
+                                : 'bg-[#1a1a18] border-[#2d2d2a] text-[#a3a29a] hover:border-[#3d3d39]'
+                            }`}
+                          >
+                            <div className="text-[13.5px] font-medium text-[#f7f6f2]">
+                              {opt.label}
+                            </div>
+                            <div className="text-[11.5px] text-[#a3a29a] mt-1 leading-snug">
+                              {opt.desc}
+                            </div>
+                          </button>
+                        ))}
                       </div>
                     </div>
 
@@ -237,15 +253,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className="px-4 py-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                           <div>
                             <div className="text-[13px] font-medium text-[#f7f6f2]">Response depth</div>
-                            <div className="text-[12px] text-[#a3a29a]">Concise or deep forensic</div>
+                            <div className="text-[12px] text-[#a3a29a]">Concise, balanced, or deep critique</div>
                           </div>
                           <div className="inline-flex rounded-xl sm:rounded-lg bg-[#111110] border border-[#2d2d2a] p-0.5 self-start sm:self-auto">
-                            {(['concise', 'deep'] as const).map((d) => (
+                            {(['concise', 'balanced', 'deep'] as const).map((d) => (
                               <button
                                 key={d}
                                 type="button"
                                 onClick={() => onSettingsChange({ ...settings, responseDepth: d })}
-                                className={`px-3.5 sm:px-3 py-1.5 sm:py-1 rounded-lg sm:rounded-md text-[12.5px] sm:text-[12px] capitalize transition-colors ${
+                                className={`px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-lg sm:rounded-md text-[12px] capitalize transition-colors ${
                                   settings.responseDepth === d
                                     ? 'bg-[#262624] text-[#f7f6f2] font-medium'
                                     : 'text-[#a3a29a] hover:text-[#f7f6f2]'
@@ -260,13 +276,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className="px-4 py-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                           <div>
                             <div className="text-[13px] font-medium text-[#f7f6f2]">Temperature</div>
-                            <div className="text-[12px] text-[#a3a29a]">Dialectical sharpness</div>
+                            <div className="text-[12px] text-[#a3a29a]">Dialectical sharpness (0.3–1.0)</div>
                           </div>
                           <div className="flex items-center gap-3 w-full sm:w-44">
                             <input
                               type="range"
-                              min={0.1}
-                              max={1.1}
+                              min={0.3}
+                              max={1.0}
                               step={0.05}
                               value={settings.temperature}
                               onChange={(e) =>
@@ -402,6 +418,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Erase</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {onDeleteAllLocalData && (
+                      <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div className="text-[13px] font-medium text-[#f7f6f2]">Delete my local data</div>
+                          <div className="text-[12px] text-[#a3a29a]">
+                            Clears saved threads, custom personas, docs, and session API key from this browser.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={onDeleteAllLocalData}
+                          className="min-h-[40px] px-3.5 py-2 rounded-xl sm:rounded-lg border border-[#d9603a]/50 bg-[#231915] text-[#f2b39c] hover:bg-[#2d1e18] text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5 shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete all data</span>
                         </button>
                       </div>
                     )}

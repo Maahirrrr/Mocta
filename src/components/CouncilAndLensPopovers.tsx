@@ -22,6 +22,11 @@ export const LENS_OPTIONS: { id: LensId; label: string; desc: string }[] = [
     desc: 'Flag systematic bias, sunk-cost traps, and avoidance patterns.',
   },
   {
+    id: 'premortem',
+    label: 'Pre-mortem',
+    desc: 'Imagine it is six months ahead and the idea failed. Work backwards to why.',
+  },
+  {
     id: 'stoic',
     label: 'Stoic',
     desc: 'Separate internal agency from external noise; audit downside.',

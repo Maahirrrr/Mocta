@@ -50,6 +50,7 @@ export interface ConversationThread {
   lens: LensId;
   turns: ChatTurn[];
   snapshot: CritiqueSnapshot;
+  councilSummary?: string;
   verifiedAssumptions?: Record<string, boolean>;
 }
 
@@ -200,21 +201,31 @@ export function loadWorkspaceSettings(): WorkspaceSettings {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_WORKSPACE_SETTINGS;
     const parsed = JSON.parse(raw);
+    const rawLevel = parsed?.unfilteredLevel;
+    const migratedDirectness: UnfilteredLevel =
+      rawLevel === 'gentle'
+        ? 'gentle'
+        : rawLevel === 'blunt' || rawLevel === 'raw'
+        ? 'blunt'
+        : 'direct';
+    const rawDepth = parsed?.responseDepth;
+    const migratedDepth: ResponseDepth =
+      rawDepth === 'concise' || rawDepth === 'deep' || rawDepth === 'balanced'
+        ? rawDepth
+        : 'balanced';
+    const rawTemp = Number(parsed?.temperature);
+    const clampedTemp = Number.isFinite(rawTemp)
+      ? Math.min(1.0, Math.max(0.3, rawTemp))
+      : DEFAULT_WORKSPACE_SETTINGS.temperature;
+
     return {
       modelId:
         typeof parsed?.modelId === 'string' && parsed.modelId
           ? parsed.modelId
           : DEFAULT_WORKSPACE_SETTINGS.modelId,
-      temperature:
-        typeof parsed?.temperature === 'number' &&
-        parsed.temperature >= 0 &&
-        parsed.temperature <= 1.2
-          ? parsed.temperature
-          : DEFAULT_WORKSPACE_SETTINGS.temperature,
-      unfilteredLevel:
-        parsed?.unfilteredLevel === 'direct' ? 'direct' : 'raw',
-      responseDepth:
-        parsed?.responseDepth === 'deep' ? 'deep' : 'concise',
+      temperature: clampedTemp,
+      unfilteredLevel: migratedDirectness,
+      responseDepth: migratedDepth,
       customDirective:
         typeof parsed?.customDirective === 'string'
           ? parsed.customDirective
@@ -247,6 +258,25 @@ export function loadCustomCharacters(): PhilosopherProfile[] {
 export function saveCustomCharacters(chars: PhilosopherProfile[]): void {
   try {
     window.localStorage.setItem(CUSTOM_CHARS_KEY, JSON.stringify(chars.slice(0, 20)));
+  } catch {
+    // ignore
+  }
+}
+
+export function clearAllLocalData(): void {
+  try {
+    const lsKeys = Object.keys(window.localStorage).filter((k) =>
+      k.startsWith('mocta_')
+    );
+    lsKeys.forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    // ignore
+  }
+  try {
+    const ssKeys = Object.keys(window.sessionStorage).filter((k) =>
+      k.startsWith('mocta_')
+    );
+    ssKeys.forEach((k) => window.sessionStorage.removeItem(k));
   } catch {
     // ignore
   }

@@ -1,6 +1,9 @@
 import React from 'react';
 import { Link } from '../lib/router';
 import { SubPageNav } from '../components/SubPageNav';
+import { LegalDraftBanner } from '../components/LegalDraftBanner';
+
+export const LEGAL_DRAFT = true;
 
 export const CompliancePage: React.FC = () => {
   return (
@@ -18,6 +21,8 @@ export const CompliancePage: React.FC = () => {
             MOCTA is engineered to meet transparency, labeling, and consent obligations under Regulation (EU) 2024/1689 (EU AI Act) and India’s Information Technology Act, 2000, IT Rules (Synthetically Generated Information / SGI framing), MeitY AI Governance Guidelines (Seven Sutras), and the Digital Personal Data Protection Act, 2023 (DPDPA).
           </p>
         </div>
+
+        <LegalDraftBanner version="v0.9 Draft" lastUpdated="December 2026" />
 
         {/* Section 1: EU AI Act */}
         <section className="rounded-xl mb-12 border border-[#2d2d2a] bg-[#1a1a18] p-6 md:p-8">
@@ -121,7 +126,7 @@ export const CompliancePage: React.FC = () => {
               Current Technical Disclosure (Honesty Guarantee)
             </h2>
             <p className="text-[14.5px] text-[#a3a29a] leading-relaxed">
-              Live AI turns on this static GitHub Pages release require your voluntary OpenAI API key (stored strictly in browser <code className="text-[#f7f6f2]">sessionStorage</code> for the current tab) or a self-configured <code className="text-[#f7f6f2]">CHAT_PROXY_URL</code>. No proprietary fine-tuned weights are falsely claimed live yet; backend model inference is scheduled for Version 3.
+              Live AI turns on this static release route via our stateless Cloudflare Worker proxy (`VITE_CHAT_PROXY_URL`) or your voluntary BYO API key stored strictly in browser <code className="text-[#f7f6f2]">sessionStorage</code>. Every user prompt runs through a client-side crisis check (providing India 112 and Tele-MANAS 14416 support before model inference) and identifies assistant personas clearly as fallible AI characters.
             </p>
           </div>
           <Link

@@ -44,9 +44,11 @@ export const AVAILABLE_MODELS: ModelOption[] = [
   },
 ];
 
-export type UnfilteredLevel = 'direct' | 'raw';
-export type ResponseDepth = 'concise' | 'deep';
+export type UnfilteredLevel = 'gentle' | 'direct' | 'blunt';
+export type ResponseDepth = 'concise' | 'balanced' | 'deep';
 
+// Note: mid-size free models can follow nuanced tone rules unevenly.
+// Test stronger affordable proxy models (Claude Haiku/Sonnet class, Gemini Flash) against `npm run eval:chat`.
 export interface WorkspaceSettings {
   modelId: string;
   temperature: number;
@@ -57,9 +59,9 @@ export interface WorkspaceSettings {
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   modelId: 'openai/gpt-oss-120b',
-  temperature: 0.85,
-  unfilteredLevel: 'raw',
-  responseDepth: 'concise',
+  temperature: 0.65,
+  unfilteredLevel: 'direct',
+  responseDepth: 'balanced',
   customDirective: '',
 };
 

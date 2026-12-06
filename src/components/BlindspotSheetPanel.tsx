@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Copy,
   Download,
+  Image as ImageIcon,
   PanelRightClose,
   ShieldCheck,
 } from 'lucide-react';
@@ -13,9 +14,17 @@ import {
   ChatTurn,
   classificationLabel,
   CritiqueSnapshot,
+  HandoffTarget,
   MemoryPattern,
   PromptStyle,
 } from '../lib/dialectics';
+import {
+  downloadBlindspotJson,
+  downloadBlindspotShareCardPng,
+  formatBlindspotPlainText,
+} from '../lib/shareCard';
+import { trackEvent } from '../lib/analytics';
+import { WAITLIST_ENDPOINT } from './WaitlistForm';
 import { SKY_ASSETS } from '../lib/assets';
 
 interface BlindspotSheetPanelProps {
@@ -31,6 +40,9 @@ interface BlindspotSheetPanelProps {
   storedPatterns: MemoryPattern[];
   promptStyle: PromptStyle;
   setPromptStyle: (style: PromptStyle) => void;
+  handoffTarget: HandoffTarget;
+  setHandoffTarget: (target: HandoffTarget) => void;
+  threadTitle: string;
   compiledPrompt: string;
   promptWordCount: number;
   copied: boolean;
@@ -54,6 +66,9 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
   storedPatterns,
   promptStyle,
   setPromptStyle,
+  handoffTarget,
+  setHandoffTarget,
+  threadTitle,
   compiledPrompt,
   promptWordCount,
   copied,
@@ -70,15 +85,70 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
     gaps: true,
     experiment: true,
   });
+  const [textCopied, setTextCopied] = useState(false);
+  const [cardBusy, setCardBusy] = useState(false);
+  const [feedbackRating, setFeedbackRating] = useState<'Yes' | 'Somewhat' | 'No' | null>(null);
+  const [feedbackNote, setFeedbackNote] = useState('');
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [feedbackSending, setFeedbackSending] = useState(false);
 
   const toggleSec = (key: string) =>
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const userTurnCount = turns.filter((t) => t.role === 'user').length;
 
+  const handleCopyPlainSheet = async () => {
+    try {
+      await navigator.clipboard.writeText(formatBlindspotPlainText(snapshot, threadTitle));
+      setTextCopied(true);
+      trackEvent('handoff_copied', { style: 'sheet_text' });
+      window.setTimeout(() => setTextCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDownloadCard = async () => {
+    if (cardBusy) return;
+    setCardBusy(true);
+    try {
+      await downloadBlindspotShareCardPng(snapshot, threadTitle);
+      trackEvent('share_card_downloaded');
+    } finally {
+      setCardBusy(false);
+    }
+  };
+
+  const handleSubmitFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!feedbackRating || feedbackSending) return;
+    setFeedbackSending(true);
+    trackEvent('feedback_submitted', { rating: feedbackRating });
+    try {
+      if (!WAITLIST_ENDPOINT.includes('YOUR_FORM_ID')) {
+        await fetch(WAITLIST_ENDPOINT, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'outcome_feedback',
+            changed_plan: feedbackRating,
+            note: feedbackNote.trim().slice(0, 280),
+            user_turns: userTurnCount,
+            submitted_at: new Date().toISOString(),
+          }),
+        });
+      }
+    } catch {
+      // non-fatal feedback failure
+    } finally {
+      setFeedbackSending(false);
+      setFeedbackSent(true);
+    }
+  };
+
   if (convoEnded) {
     return (
-      <div className="p-4 sm:p-5 flex flex-col justify-between h-full gap-4 bg-[var(--bg)]">
+      <div className="arena-scroll p-4 sm:p-5 flex flex-col justify-between h-full gap-4 overflow-y-auto bg-[var(--bg)]" data-lenis-prevent>
         <div className="flex flex-col gap-3 flex-1 min-h-0">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
             <div>
@@ -86,7 +156,7 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
                 Portable Brief
               </span>
               <span className="text-[12px] text-[var(--text-muted)] tabular mt-1 block">
-                {promptWordCount} words · Ready for any AI
+                {promptWordCount} words · Tailored for {handoffTarget === 'generic' ? 'any AI' : handoffTarget}
               </span>
             </div>
             <button
@@ -121,14 +191,68 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             ))}
           </div>
 
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Target AI format">
+            {(
+              [
+                { id: 'generic', label: 'Generic' },
+                { id: 'chatgpt', label: 'ChatGPT' },
+                { id: 'claude', label: 'Claude' },
+                { id: 'cursor', label: 'Cursor' },
+                { id: 'gemini', label: 'Gemini' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setHandoffTarget(t.id)}
+                className={`px-2 py-1 text-[11.5px] border transition-colors ${
+                  handoffTarget === t.id
+                    ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text)] font-medium'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
           <textarea
             id="mocta-portable-prompt"
             readOnly
             data-lenis-prevent
             value={compiledPrompt}
             aria-label="Generated portable intelligence handoff brief"
-            className="arena-scroll w-full flex-1 min-h-[160px] p-3 border border-[var(--border)] bg-[var(--surface-deep)] text-[13px] leading-relaxed text-[var(--text)] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[var(--accent)]"
+            className="arena-scroll w-full flex-1 min-h-[140px] p-3 border border-[var(--border)] bg-[var(--surface-deep)] text-[13px] leading-relaxed text-[var(--text)] font-mono resize-none overflow-x-auto focus:outline-none focus:border-[var(--accent)]"
           />
+
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              disabled={cardBusy}
+              onClick={handleDownloadCard}
+              className="flex-1 min-h-[36px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+            >
+              <ImageIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>{cardBusy ? 'Rendering...' : 'Share Card (.PNG)'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyPlainSheet}
+              className="min-h-[36px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+            >
+              <span>{textCopied ? 'Copied' : 'Copy Text'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                downloadBlindspotJson(snapshot, threadTitle);
+                trackEvent('handoff_downloaded', { style: 'json' });
+              }}
+              className="min-h-[36px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-[var(--text)] px-2.5 text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+            >
+              <span>.JSON</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -167,6 +291,53 @@ export const BlindspotSheetPanel: React.FC<BlindspotSheetPanelProps> = ({
             New
           </button>
         </div>
+
+        {!feedbackSent ? (
+          <form onSubmit={handleSubmitFeedback} className="p-3 border border-[var(--border)] bg-[var(--surface)] space-y-2.5">
+            <p className="text-[12.5px] font-medium text-[var(--text)]">
+              Did this change your plan?
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(['Yes', 'Somewhat', 'No'] as const).map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setFeedbackRating(opt)}
+                  className={`py-1.5 text-[12px] border transition-colors ${
+                    feedbackRating === opt
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--text)] font-medium'
+                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+            {feedbackRating && (
+              <>
+                <input
+                  type="text"
+                  maxLength={280}
+                  value={feedbackNote}
+                  onChange={(e) => setFeedbackNote(e.target.value)}
+                  placeholder="Optional: what shifted? (280 chars max)"
+                  className="w-full h-9 px-2.5 border border-[var(--border)] bg-[var(--bg)] text-[12px] text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                />
+                <button
+                  type="submit"
+                  disabled={feedbackSending}
+                  className="w-full h-9 bg-[var(--surface-2)] hover:bg-[var(--accent)] hover:text-white border border-[var(--border)] text-[12px] font-medium text-[var(--text)] transition-colors"
+                >
+                  {feedbackSending ? 'Sending...' : 'Send quick feedback'}
+                </button>
+              </>
+            )}
+          </form>
+        ) : (
+          <p className="text-[12px] text-[#b4e7c6] px-1">
+            Thanks. Logged to improve Mocta without saving your conversation.
+          </p>
+        )}
       </div>
     );
   }

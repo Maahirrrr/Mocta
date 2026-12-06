@@ -1,0 +1,21 @@
+{
+  "name": "Mocta — AI that refuses to agree with you.",
+  "short_name": "Mocta",
+  "description": "Stress-test a belief or startup idea through Socratic lenses, surface a Blindspot Sheet with a 48-hour falsification test, and export a portable brief.",
+  "start_url": "./#/engine",
+  "display": "standalone",
+  "background_color": "#171716",
+  "theme_color": "#171716",
+  "icons": [
+    {
+      "src": "./brand/mocta-logo-cream-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

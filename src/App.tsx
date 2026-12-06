@@ -12,13 +12,23 @@ import { PricingRoadmapPage } from './pages/PricingRoadmapPage';
 import { CompliancePage } from './pages/CompliancePage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
+import { RefundPage } from './pages/RefundPage';
+import { BrandPage } from './pages/BrandPage';
+import { GuidePage } from './pages/GuidePage';
 import { CtaFooter } from './components/CtaFooter';
+import { initAnalytics } from './lib/analytics';
+import { applyRouteSeo } from './lib/seo';
 
 const RouteEffects: React.FC = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
     window.scrollTo(0, 0);
+    applyRouteSeo(pathname);
 
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
@@ -80,6 +90,16 @@ const ActiveView: React.FC = () => {
       return <PrivacyPage />;
     case '/terms':
       return <TermsPage />;
+    case '/refund':
+      return <RefundPage />;
+    case '/brand':
+      return <BrandPage />;
+    case '/guides/stress-test-startup-idea':
+      return <GuidePage slug="stress-test-startup-idea" />;
+    case '/guides/premortem-template':
+      return <GuidePage slug="premortem-template" />;
+    case '/guides/steelman-argument':
+      return <GuidePage slug="steelman-argument" />;
     case '/':
     default:
       return <HomePage />;

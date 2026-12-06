@@ -44,10 +44,11 @@ export const Hero: React.FC = () => {
 
   const routeLinks = [
     { label: 'Overview', to: '/' },
-    { label: '5 Reasoning Engines', to: '/engines' },
     { label: 'Live Dialectical Arena', to: '/engine' },
+    { label: 'Lenses & Philosophers', to: '/engines' },
     { label: 'Plans & Roadmap', to: '/pricing' },
-    { label: 'EU & India AI Compliance', to: '/compliance' },
+    { label: 'Brand Kit', to: '/brand' },
+    { label: 'AI Safety & Disclosure', to: '/compliance' },
   ];
 
   return (
